@@ -14,8 +14,6 @@ export function WorkshopPanel() {
     setOliTerbuka((terbuka) => !terbuka);
   };
 
-  const judulDaftar = merekTerpilih ? `Oli ${merekTerpilih}` : "Semua Oli";
-
   return (
     <main className={styles.panelLayout} aria-label="Area inventaris Beranda">
       <nav className={styles.collectionPanel} aria-label="Navigasi jenis barang">
@@ -50,16 +48,13 @@ export function WorkshopPanel() {
       </nav>
 
       <section className={styles.contentPanel} aria-label="Daftar barang">
-        <div className={styles.tableHeading}>
-          <h2>{judulDaftar}</h2>
-        </div>
         <div className={styles.tableViewport}>
           <table className={styles.inventoryTable}>
             <thead>
               <tr>
                 <th scope="col">No.</th>
                 <th scope="col">Kode</th>
-                <th scope="col">Nama Barang</th>
+                <th scope="col">Nama Barang&nbsp;&nbsp;&nbsp;Merk Barang</th>
                 <th scope="col">Tanggal Masuk</th>
                 <th scope="col">Stok Masuk</th>
                 <th scope="col">Sisa Stok</th>
