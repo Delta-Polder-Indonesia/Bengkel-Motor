@@ -1,7 +1,4 @@
 /**
- * Pintu board: komponen area konten (tab kategori + grid masonry).
+ * Pintu board: komponen konten utama aplikasi bengkel.
  */
-
-export { CategoryBar } from "./CategoryBar";
-export { MasonryBoard } from "./MasonryBoard";
-export { PinCard } from "./PinCard";
+export { WorkshopPanel } from "./WorkshopPanel";
