@@ -18,12 +18,9 @@ import styles from "./Sidebar.module.css";
 
 /**
  * Sidebar — panel navigasi kiri yang bisa dibuka/ditutup.
- * --------------------------------------------------------
- * - Tertutup (bawaan): lebar 72px, hanya ikon; tooltip tampil di kanan ikon.
- * - Terbuka: lebar 260px, label teks tampil di samping ikon.
- * State terbukanya dipegang App.tsx (karena .mainWrapper juga harus
- * bergeser mengikuti lebar sidebar); komponen ini hanya menerima props.
- * Tombol paling atas (ikon panel) adalah tombol expand/collapse-nya.
+ * State terbukanya dipegang App.tsx karena .mainWrapper ikut bergeser.
+ * Tombol toggle diposisikan independen dari lebar sidebar agar koordinat
+ * dan ukuran ikon tetap sama pada kedua keadaan.
  */
 
 type NavItemId =
@@ -63,24 +60,15 @@ interface ToggleButtonProps {
   onToggle: () => void;
 }
 
-/** Tombol expand/collapse di paling atas sidebar (ikon panel). */
+/** Tombol toggle tetap berada pada koordinat yang sama saat sidebar berubah lebar. */
 function ToggleButton({ isExpanded, onToggle }: ToggleButtonProps) {
   const toggleLabel = isExpanded ? "Tutup sidebar" : "Expand sidebar";
-
-  const className = [
-    styles.navBtn,
-    styles.logoBtn,
-    isExpanded ? styles.navBtnExpanded : undefined,
-    isExpanded ? styles.toggleBtnExpanded : undefined,
-  ]
-    .filter(Boolean)
-    .join(" ");
 
   return (
     <Tooltip label={toggleLabel} side="right">
       <button
         type="button"
-        className={className}
+        className={`${styles.navBtn} ${styles.logoBtn} ${styles.toggleButton}`}
         aria-label={toggleLabel}
         aria-expanded={isExpanded}
         aria-controls="app-sidebar"
@@ -114,18 +102,21 @@ function NavButton({ item, isActive, isExpanded, onSelect }: NavButtonProps) {
     <button
       type="button"
       className={className}
-      // Saat tertutup tombol hanya ikon, jadi namanya dari aria-label;
-      // saat terbuka nama tombol dibaca dari teks label yang terlihat.
       aria-label={isExpanded ? undefined : item.title}
       onClick={() => onSelect(item.id)}
     >
       <NavIcon />
-      {isExpanded ? <span className={styles.navLabel}>{item.title}</span> : null}
+      <span
+        className={`${styles.navLabel} ${isExpanded ? styles.navLabelVisible : ""}`}
+        aria-hidden={!isExpanded}
+      >
+        {item.title}
+      </span>
       {item.showNotificationDot ? <span className={styles.notificationDot} /> : null}
     </button>
   );
 
-  // Saat terbuka labelnya sudah terlihat, tooltip tidak diperlukan lagi.
+  // Tooltip hanya membungkus tombol pada mode ringkas.
   return isExpanded ? (
     button
   ) : (
@@ -136,14 +127,13 @@ function NavButton({ item, isActive, isExpanded, onSelect }: NavButtonProps) {
 }
 
 export interface SidebarProps {
-  /** true = sidebar terbuka (260px, label tampil); false = tertutup (72px, ikon saja). */
+  /** true = sidebar terbuka (260px, label tampil); false = ringkas (72px). */
   isExpanded: boolean;
   /** Dipanggil saat tombol expand/collapse di paling atas diklik. */
   onToggle: () => void;
 }
 
 export function Sidebar({ isExpanded, onToggle }: SidebarProps) {
-  // Di HTML asli, tombol Beranda (rumah) yang berstatus aktif di awal.
   const [activeNavId, setActiveNavId] = useState<NavItemId>("home");
   const sidebarClassName = [styles.sidebar, isExpanded ? styles.sidebarExpanded : undefined]
     .filter(Boolean)

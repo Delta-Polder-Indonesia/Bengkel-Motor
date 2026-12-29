@@ -1,17 +1,10 @@
 /**
- * Sidebar.module.css — HANYA berisi style milik Sidebar (panel navigasi kiri).
- * Dulu rule-rule ini berada di globals.css; sekarang terikat ke komponennya
- * lewat CSS Module, jadi nama class-nya ter-scope dan tidak bocor ke mana-mana.
- * Nilai setiap rule disalin persis dari CSS asli.
- *
- * Sidebar punya dua keadaan:
- * - Tertutup (bawaan): selebar --sidebar-width (72px), hanya ikon.
- * - Terbuka (.sidebarExpanded): 260px, label teks tampil di samping ikon.
- *   State-nya dipegang App.tsx; di layar <=480px keadaan terbuka menjadi
- *   overlay di atas konten (lebar min(280px, 85vw)), bukan mendorong konten.
+ * Sidebar.module.css — style panel navigasi kiri.
+ * Lebar panel dan margin konten utama memakai timing/easing yang sama.
+ * Tombol toggle diletakkan independen dari alur layout sidebar agar ikon
+ * tidak berpindah ketika panel melebar atau menyusut.
  */
 
-/* ================= SIDEBAR KIRI ================= */
 .sidebar {
   position: fixed;
   top: 0;
@@ -24,16 +17,19 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 0 24px 0;
+  padding: 16px 0 24px;
   z-index: 100;
-  transition: width 0.2s ease;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  overflow: hidden;
+  transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: width;
 }
 
-/* Keadaan terbuka: lebih lebar dan diberi ruang di sisi kiri-kanan
-   agar tombol-tombolnya full-width dengan label di samping ikon. */
 .sidebarExpanded {
   width: 260px;
-  padding: 16px 12px 24px 12px;
+  padding-right: 12px;
+  padding-left: 12px;
 }
 
 .sidebarTop {
@@ -44,7 +40,15 @@
   width: 100%;
 }
 
-/* Saat terbuka, tombol-tombol menempel tepi wadahnya (full-width). */
+/* Wrapper tooltip tetap menyediakan ruang tombol, meskipun tombolnya fixed. */
+.sidebarTop > :first-child {
+  align-self: center;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  margin-bottom: 4px;
+}
+
 .sidebarTopExpanded {
   align-items: stretch;
 }
@@ -52,16 +56,21 @@
 .navBtn {
   width: 48px;
   height: 48px;
+  flex: 0 0 48px;
   border-radius: 14px;
   border: none;
   background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 0;
   cursor: pointer;
   color: var(--text-primary);
   position: relative;
-  transition: background-color 0.2s ease, transform 0.1s ease;
+  overflow: hidden;
+  transition:
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease;
 }
 
 .navBtn:hover {
@@ -69,27 +78,46 @@
 }
 
 .navBtn:active {
-  transform: scale(0.95);
+  transform: scale(0.97);
 }
 
 .navBtn.logoBtn {
   border-radius: 50%;
-  margin-bottom: 4px;
+}
+
+/* Posisi dan ukuran toggle konstan pada mode ringkas maupun terbuka. */
+.navBtn.toggleButton {
+  position: fixed;
+  top: 16px;
+  left: 12px;
+  z-index: 101;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  max-width: 48px;
+  padding: 0;
+  margin: 0;
+  justify-content: center;
+  gap: 0;
+  flex: 0 0 48px;
+  transform: none;
+  transition: background-color 160ms ease;
+}
+
+.navBtn.toggleButton:active {
+  transform: none;
 }
 
 .navBtn.active {
   background-color: #f0f0f0;
 }
 
-/* Semua ikon svg di dalam tombol navigasi berukuran 24px. */
 .navBtn svg {
   width: 24px;
   height: 24px;
+  flex: 0 0 24px;
 }
 
-/* Tombol navigasi saat sidebar terbuka: full-width, ikon di kiri,
-   label teks di sampingnya. Selector dua class agar menang dari
-   .navBtn.logoBtn untuk tombol expand di paling atas. */
 .navBtn.navBtnExpanded {
   width: 100%;
   justify-content: flex-start;
@@ -98,21 +126,40 @@
   border-radius: 14px;
 }
 
-/* Tombol expand/collapse saat terbuka: ikon panelnya rata kanan. */
-.navBtn.toggleBtnExpanded {
-  justify-content: flex-end;
-}
-
-/* Label teks di samping ikon (hanya dirender saat sidebar terbuka). */
+/* Label tetap terpasang; hanya opacity/ukuran visualnya yang dianimasikan.
+   Lebar maksimum dibatasi agar teks tidak mengubah geometri panel. */
 .navLabel {
+  display: block;
+  flex: 0 1 auto;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-4px);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.2;
   color: var(--text-primary);
   white-space: nowrap;
+  transition:
+    max-width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms ease,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 240ms;
 }
 
-/* Titik merah kecil pada ikon lonceng */
+.navLabelVisible {
+  max-width: 160px;
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+  transition:
+    max-width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease 35ms,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
+}
+
 .notificationDot {
   position: absolute;
   top: 10px;
@@ -124,8 +171,6 @@
   border: 1.5px solid #ffffff;
 }
 
-/* Saat terbuka, titik merah tetap menempel di pojok kanan-atas ikon
-   lonceng (bukan di tepi kanan tombol yang sekarang full-width). */
 .navBtnExpanded .notificationDot {
   right: auto;
   left: 32px;
@@ -135,8 +180,6 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* Samakan dengan .sidebarTop: tanpa ini wadah bawah menyusut mengikuti
-     isi tombolnya, sehingga Pengaturan tidak full-width saat terbuka. */
   width: 100%;
 }
 
@@ -144,21 +187,36 @@
   align-items: stretch;
 }
 
-/* ================= RESPONSIF ================= */
 @media (max-width: 480px) {
   .navBtn {
     width: 40px;
     height: 40px;
+    flex-basis: 40px;
   }
 
-  /* Di layar sangat kecil sidebar terbuka melayang sebagai overlay
-     di atas konten, bukan mendorong konten ke kanan. */
+  .navBtn.toggleButton {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    max-width: 48px;
+    flex-basis: 48px;
+  }
+
   .sidebarExpanded {
     width: min(280px, 85vw);
   }
 
-  /* Tombol yang full-width saat terbuka tidak ikut menyusut 40px. */
   .navBtn.navBtnExpanded {
     width: 100%;
+    flex-basis: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .navBtn,
+  .navLabel {
+    transition-duration: 0.01ms;
+    will-change: auto;
   }
 }
