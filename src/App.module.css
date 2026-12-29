@@ -1,7 +1,19 @@
 /**
- * App.module.css — fondasi aplikasi dan pembungkus konten utama.
+ * App.module.css — stylesheet milik komponen App.
+ * --------------------------------------------------
+ * Berisi hanya dua hal:
+ * 1. Fondasi aplikasi yang dulu menempel di `:root`, `*`, dan `body`
+ *    pada globals.css lama. Tiga selector ini memang tidak punya
+ *    komponen pemilik (variabel dipakai semua komponen, reset dan
+ *    body adalah fondasi halaman), jadi mereka dinyatakan global
+ *    secara eksplisit lewat `:global(...)` — bukan satu file global
+ *    berisi semua CSS, dan tidak ada style komponen yang tertinggal di sini.
+ * 2. `.mainWrapper` — pembungkus konten utama di App.tsx.
+ *
+ * Semua style komponen lain pindah ke *.module.css masing-masing.
  */
 
+/* Variabel desain bermain di :root agar bisa dibaca CSS Module komponen lain. */
 :global(:root) {
   --bg-main: #ffffff;
   --bg-search: #f1f1f1;
@@ -16,6 +28,7 @@
   --header-height: 80px;
 }
 
+/* Reset dasar (aslinya selector `*`). */
 :global(*) {
   box-sizing: border-box;
   margin: 0;
@@ -23,6 +36,7 @@
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", Helvetica, sans-serif;
 }
 
+/* Fondasi halaman (aslinya selector `body`). */
 :global(body) {
   background-color: var(--bg-main);
   color: var(--text-primary);
@@ -30,12 +44,20 @@
   overflow-x: hidden;
 }
 
+/**
+ * #root adalah wadah React yang membungkus Sidebar + .mainWrapper.
+ * Di HTML asli, `display: flex` pada `body` langsung membungkus keduanya;
+ * di React peran itu dipegang #root. Tanpa baris ini, #root menjadi
+ * item flex pada body yang menyusut selebar kontennya saja (±630px),
+ * sehingga seluruh konten tampil setengah layar dan kartu-kartu terjepit.
+ */
 :global(#root) {
   display: flex;
   min-height: 100vh;
   min-width: 0;
 }
 
+/* ================= KONTEN UTAMA ================= */
 .mainWrapper {
   margin-left: var(--sidebar-width);
   flex: 1;
@@ -46,15 +68,22 @@
   will-change: margin-left;
 }
 
+/* Saat sidebar kiri terbuka (260px, lihat Sidebar.module.css), konten
+   ikut bergeser dengan menimpa variabel lebar sidebar pada elemen ini saja.
+   Sidebar-nya sendiri membaca lebar 260px dari .sidebarExpanded. */
 .mainWrapperExpanded {
   --sidebar-width: 260px;
 }
 
+/* Lebar sidebar mengecil di layar sangat kecil: cukup ubah variabelnya
+   di sini, Sidebar.module.css otomatis ikut karena membaca variabel yang sama. */
 @media (max-width: 480px) {
   :global(:root) {
     --sidebar-width: 56px;
   }
 
+  /* Di layar sangat kecil sidebar terbuka melayang sebagai overlay,
+     jadi konten tetap diberi margin sidebar tertutup (56px). */
   .mainWrapperExpanded {
     --sidebar-width: 56px;
   }
