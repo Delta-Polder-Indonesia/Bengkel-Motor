@@ -124,10 +124,12 @@ export function Sidebar({ isExpanded: isPinnedOpen }: SidebarProps) {
       onMouseLeave={() => setNavHover(false)}
     >
       <div className={sidebarTopClassName}>
-        <div className={`${styles.brand} ${isExpanded ? styles.brandExpanded : styles.brandCollapsed}`} aria-label="Bengkel Motor">\n          <img className={styles.brandMark} src="/logo-bengkel-motor.svg" alt="" aria-hidden="true" />
+        <div className={`${styles.brand} ${isExpanded ? styles.brandExpanded : styles.brandCollapsed}`} aria-label="Bengkel Motor">
+          <img className={styles.brandMark} src="/logo-bengkel-motor.svg" alt="" aria-hidden="true" />
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            className={styles.brandWordmark}\n            viewBox="0 0 510 90"
+            className={styles.brandWordmark}
+            viewBox="0 0 510 90"
             role="img"
             aria-labelledby="brand-title"
           >
