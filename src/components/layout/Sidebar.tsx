@@ -91,6 +91,7 @@ function NavButton({ item, isActive, isExpanded, onSelect }: NavButtonProps) {
 export interface SidebarProps {
   /** Status terkunci: hover tidak mengubah preferensi ini. */
   isExpanded: boolean;
+  onToggle: () => void;
 }
 
 export function Sidebar({ isExpanded: isPinnedOpen }: SidebarProps) {
