@@ -1,0 +1,51 @@
+name: Permintaan Fitur
+description: Usulkan fitur atau halaman baru untuk panel bengkel.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    attributes:
+      label: Masalah yang ingin diselesaikan
+      description: Ceritakan kebutuhan operasional bengkel yang belum ter-cover panel saat ini.
+      placeholder: Misalnya admin masih mencatat stok sparepart di kertas sehingga mudah salah hitung.
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Usulan solusi
+      description: Jelaskan fitur atau halaman yang diusulkan dan bagaimana alurnya dari sudut pandang pengguna bengkel (pemilik, admin, atau mekanik).
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Alternatif yang dipertimbangkan
+      description: Cara lain menyelesaikan masalah ini, bila ada, dan mengapa usulan di atas lebih dipilih.
+    validations:
+      required: false
+
+  - type: dropdown
+    attributes:
+      label: Modul terkait
+      description: Modul panel mana yang paling berkaitan dengan usulan ini?
+      multiple: false
+      options:
+        - Beranda
+        - Pembukuan
+        - Tabelbase
+        - Tambah produk
+        - Notifikasi
+        - Pesan
+        - Pengaturan
+        - Tampilan umum / template
+        - Lainnya (jelaskan di bawah)
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Konteks tambahan
+      description: Contoh alur kerja bengkel, data yang terlibat (tanpa data nyata), atau referensi lain yang membantu.
+    validations:
+      required: false

@@ -1,0 +1,67 @@
+name: Laporan Bug
+description: Laporkan kerusakan tampilan atau perilaku yang tidak berfungsi pada panel.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    attributes:
+      label: Ringkasan masalah
+      description: Jelaskan kerusakan yang terjadi secara singkat dan jelas.
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Langkah reproduksi
+      description: Tuliskan langkah yang dapat diikuti orang lain untuk melihat masalah yang sama.
+      placeholder: |
+        1. Buka ...
+        2. Klik ...
+        3. Arahkan kursor ke ...
+        4. Terjadi ...
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Perilaku yang diharapkan
+      description: Apa yang seharusnya terjadi?
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Perilaku aktual
+      description: Apa yang benar-benar terjadi? Bila berkaitan dengan ukuran/tampilan, sebutkan ukuran layarnya.
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Tangkapan layar
+      description: Lampirkan tangkapan layar bila ada. Jangan lampirkan data pelanggan nyata — samarkan terlebih dahulu.
+    validations:
+      required: false
+
+  - type: dropdown
+    attributes:
+      label: Lingkungan
+      description: Pilih browser dan perangkat yang digunakan.
+      multiple: false
+      options:
+        - Chrome desktop
+        - Edge desktop
+        - Firefox desktop
+        - Safari desktop
+        - Chrome Android
+        - Safari iOS
+        - Lainnya (jelaskan di bawah)
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Konteks tambahan
+      description: Informasi lain yang membantu, misalnya ukuran viewport, sidebar terbuka/tertutup, atau perubahan terakhir yang berkaitan.
+    validations:
+      required: false
