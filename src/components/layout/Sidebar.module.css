@@ -21,7 +21,7 @@
 }
 
 .sidebarExpanded {
-  width: min(188px, calc(100vw - 16px));
+  width: min(240px, calc(100vw - 16px));
   border-right-color: transparent;
   box-shadow: 8px 0 24px rgb(0 0 0 / 12%);
 }
@@ -175,7 +175,7 @@
 
 @media (max-width: 480px) {
   .sidebarExpanded {
-    width: min(188px, calc(100vw - 56px));
+    width: min(240px, calc(100vw - 56px));
   }
 }
 
