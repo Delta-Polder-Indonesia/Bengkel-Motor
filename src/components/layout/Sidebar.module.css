@@ -50,7 +50,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0;
   width: 48px;
   height: 48px;
@@ -101,32 +101,43 @@
   transform: none;
 }
 
-.navBtn svg {
+/* Slot ikon tidak ikut berubah ukuran/posisi saat lebar sidebar bertransisi. */
+.navIcon {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  width: 24px;
-  height: 24px;
-  flex: 0 0 24px;
+  inset: 0 auto auto 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
   pointer-events: none;
   transform: none;
   transition: none;
-  will-change: auto;
+}
+
+.navIcon svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  transform: none;
+  transition: none;
+  animation: none;
 }
 
 .navBtn.navBtnExpanded {
   width: 100%;
+  min-width: 48px;
   justify-content: flex-start;
-  padding: 0 12px;
+  padding: 0;
   gap: 0;
   border-radius: 8px;
 }
 
-/* Label tidak menggeser ikon; hanya lebar klip dan opacity yang berubah. */
 .navLabel {
   display: block;
   flex: 0 1 auto;
-  margin-left: 36px;
+  margin-left: 60px;
   max-width: 0;
   overflow: hidden;
   opacity: 0;
@@ -155,17 +166,12 @@
 .notificationDot {
   position: absolute;
   top: 10px;
-  right: 10px;
+  left: 31px;
   width: 7px;
   height: 7px;
   background-color: var(--accent-red);
   border: 1.5px solid #ffffff;
   border-radius: 50%;
-}
-
-.navBtnExpanded .notificationDot {
-  right: auto;
-  left: 31px;
 }
 
 .sidebarBottom {
@@ -188,8 +194,11 @@
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
   .navBtn,
-  .navLabel {
-    transition-duration: 0.01ms;
+  .navLabel,
+  .navIcon,
+  .navIcon svg {
+    transition: none;
+    animation: none;
     will-change: auto;
   }
 }
