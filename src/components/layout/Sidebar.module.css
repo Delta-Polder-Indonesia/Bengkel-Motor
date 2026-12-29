@@ -73,7 +73,7 @@
 }
 
 .navBtn:active {
-  transform: scale(0.97);
+  transform: none;
 }
 
 .navBtn.logoBtn {
@@ -104,16 +104,20 @@
 }
 
 .navBtn svg {
+  position: absolute;
+  top: 12px;
+  left: 12px;
   width: 24px;
   height: 24px;
   flex: 0 0 24px;
+  pointer-events: none;
 }
 
 .navBtn.navBtnExpanded {
   width: 100%;
   justify-content: flex-start;
   padding: 0 12px;
-  gap: 12px;
+  gap: 0;
   border-radius: 8px;
 }
 
@@ -121,6 +125,7 @@
 .navLabel {
   display: block;
   flex: 0 1 auto;
+  margin-left: 36px;
   max-width: 0;
   overflow: hidden;
   opacity: 0;
