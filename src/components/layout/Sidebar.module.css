@@ -21,7 +21,7 @@
 }
 
 .sidebarExpanded {
-  width: min(150px, calc(100vw - 16px));
+  width: min(200px, calc(100vw - 16px));
   border-right-color: #000;
   box-shadow: 8px 0 24px rgb(0 0 0 / 12%);
 }
@@ -150,7 +150,7 @@
 }
 
 .navLabelVisible {
-  max-width: 100px;
+  max-width: 150px;
   opacity: 1;
   visibility: visible;
   transition:
@@ -183,7 +183,7 @@
 
 @media (max-width: 480px) {
   .sidebarExpanded {
-    width: min(150px, calc(100vw - 56px));
+    width: min(200px, calc(100vw - 56px));
   }
 }
 
