@@ -6,7 +6,6 @@ import {
   CreateIcon,
   ExploreIcon,
   HomeIcon,
-  LogoIcon,
   MessageIcon,
   SettingsIcon,
   type IconProps,
@@ -44,32 +43,6 @@ const BOTTOM_NAV_ITEM: SidebarNavItem = {
   title: "Pengaturan",
   Icon: SettingsIcon,
 };
-
-interface ToggleButtonProps {
-  isPinnedOpen: boolean;
-  onToggle: () => void;
-}
-
-function ToggleButton({ isPinnedOpen, onToggle }: ToggleButtonProps) {
-  const toggleLabel = isPinnedOpen ? "Tutup sidebar" : "Buka sidebar";
-
-  return (
-    <Tooltip label={toggleLabel} side="right">
-      <button
-        type="button"
-        className={`${styles.navBtn} ${styles.logoBtn} ${styles.toggleButton}`}
-        aria-label={toggleLabel}
-        aria-expanded={isPinnedOpen}
-        aria-controls="app-sidebar"
-        onClick={onToggle}
-      >
-        <span className={styles.navIcon} aria-hidden="true">
-          <LogoIcon />
-        </span>
-      </button>
-    </Tooltip>
-  );
-}
 
 interface NavButtonProps {
   item: SidebarNavItem;
@@ -118,10 +91,9 @@ function NavButton({ item, isActive, isExpanded, onSelect }: NavButtonProps) {
 export interface SidebarProps {
   /** Status terkunci: hover tidak mengubah preferensi ini. */
   isExpanded: boolean;
-  onToggle: () => void;
 }
 
-export function Sidebar({ isExpanded: isPinnedOpen, onToggle }: SidebarProps) {
+export function Sidebar({ isExpanded: isPinnedOpen }: SidebarProps) {
   const [activeNavId, setActiveNavId] = useState<NavItemId>("home");
   const [navHover, setNavHover] = useState(false);
   const isExpanded = isPinnedOpen || navHover;
@@ -151,7 +123,30 @@ export function Sidebar({ isExpanded: isPinnedOpen, onToggle }: SidebarProps) {
       onMouseLeave={() => setNavHover(false)}
     >
       <div className={sidebarTopClassName}>
-        <ToggleButton isPinnedOpen={isPinnedOpen} onToggle={onToggle} />
+        <div className={styles.brand} aria-label="Bengkel Motor">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 510 90"
+            role="img"
+            aria-labelledby="brand-title"
+          >
+            <title id="brand-title">Bengkel Motor</title>
+            <defs>
+              <linearGradient id="brand-metal" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#F8FAFC" />
+                <stop offset="50%" stopColor="#CBD5E1" />
+                <stop offset="100%" stopColor="#64748B" />
+              </linearGradient>
+              <linearGradient id="brand-accent" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#F97316" />
+                <stop offset="55%" stopColor="#EF4444" />
+                <stop offset="100%" stopColor="#B91C1C" />
+              </linearGradient>
+            </defs>
+            <text x="8" y="68" fontFamily="Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif" fontSize="60" fontStyle="italic" letterSpacing="3" stroke="#0F172A" strokeWidth="6" paintOrder="stroke fill" fill="url(#brand-metal)">BENGKEL</text>
+            <text x="294" y="68" fontFamily="Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif" fontSize="60" fontStyle="italic" letterSpacing="3" stroke="#0F172A" strokeWidth="6" paintOrder="stroke fill" fill="url(#brand-accent)">MOTOR</text>
+          </svg>
+        </div>
 
         {TOP_NAV_ITEMS.map((item) => (
           <NavButton
