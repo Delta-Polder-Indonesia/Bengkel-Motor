@@ -1,0 +1,139 @@
+/**
+ * TopHeader.module.css — HANYA berisi style milik TopHeader
+ * (header atas: pencarian & profil). Nilai rule disalin persis
+ * dari CSS asli; nama class diubah ke camelCase versi CSS Module.
+ */
+
+/* ================= HEADER ATAS ================= */
+.topHeader {
+  position: sticky;
+  top: 0;
+  height: var(--header-height);
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  padding: 16px 24px;
+  gap: 16px;
+  z-index: 90;
+}
+
+.searchContainer {
+  flex: 1;
+  height: 48px;
+  background-color: var(--bg-search);
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  gap: 12px;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.searchContainer:hover {
+  background-color: var(--bg-search-hover);
+}
+
+.searchContainer:focus-within {
+  background-color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(0, 132, 255, 0.3);
+}
+
+.searchIcon {
+  color: var(--text-secondary);
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.searchInput {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  color: var(--text-primary);
+  outline: none;
+  width: 100%;
+}
+
+.searchInput::placeholder {
+  color: var(--text-secondary);
+}
+
+.cameraSearchBtn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  padding: 6px;
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+}
+
+.cameraSearchBtn:hover {
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+.profileControls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.avatarBtn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.avatarBtn:hover {
+  background-color: #f0f0f0;
+}
+
+.avatarCircle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: var(--avatar-purple);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dropdownBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: background-color 0.2s ease;
+}
+
+.dropdownBtn:hover {
+  background-color: #f0f0f0;
+}
+
+/* ================= RESPONSIF ================= */
+@media (max-width: 768px) {
+  .topHeader {
+    padding: 12px 16px;
+  }
+}

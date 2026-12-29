@@ -1,0 +1,26 @@
+/**
+ * PINTU IKON (barrel file)
+ * -------------------------
+ * Semua ikon di folder ini HANYA boleh dipanggil melalui file ini.
+ * Komponen lain tidak import langsung ke "LogoIcon.tsx", "HomeIcon.tsx", dst.
+ *
+ * Cara menambah ikon baru:
+ * 1. Buat file komponennya di folder ini (salin SVG-nya persis).
+ * 2. Daftarkan satu baris export di bawah ini.
+ * 3. Pakai dari barrel ini:  import { NamaIconBaru } from "../icons";
+ */
+
+export type { IconProps } from "./icon.types";
+
+export { LogoIcon } from "./LogoIcon";
+export { HomeIcon } from "./HomeIcon";
+export { ExploreIcon } from "./ExploreIcon";
+export { BoardIcon } from "./BoardIcon";
+export { CreateIcon } from "./CreateIcon";
+export { BellIcon } from "./BellIcon";
+export { MessageIcon } from "./MessageIcon";
+export { SettingsIcon } from "./SettingsIcon";
+export { SearchIcon } from "./SearchIcon";
+export { CameraSearchIcon } from "./CameraSearchIcon";
+export { ChevronDownIcon } from "./ChevronDownIcon";
+export { MoreHorizontalIcon } from "./MoreHorizontalIcon";

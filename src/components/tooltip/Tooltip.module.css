@@ -1,0 +1,137 @@
+/**
+ * Tooltip.module.css — HANYA berisi style milik komponen Tooltip.
+ *
+ * Kartu tooltip: hitam (memakai variabel --text-primary dari fondasi),
+ * teks putih, sudut membulat, tanpa panah. Bubble muncul saat area
+ * pembungkusnya di-hover atau saat tombol di dalamnya mendapat fokus
+ * (:focus-within), jadi tooltip juga tampil saat navigasi keyboard.
+ */
+
+.tooltipWrapper {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.tooltipBubble {
+  position: absolute;
+  z-index: 120;
+  background-color: var(--text-primary);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  padding: 8px 12px;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0.15s ease;
+}
+
+/* ---------- Posisi bubble relatif terhadap pemicunya ---------- */
+
+/* Di kanan pemicu (dipakai ikon sidebar). */
+.sideRight {
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translate(-4px, -50%);
+}
+
+/* Di kiri pemicu. */
+.sideLeft {
+  right: calc(100% + 12px);
+  top: 50%;
+  transform: translate(4px, -50%);
+}
+
+/* Di bawah pemicu, rata tengah. */
+.sideBottom {
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translate(-50%, -4px);
+}
+
+/* Di atas pemicu, rata tengah. */
+.sideTop {
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+}
+
+/* Perataan tepi untuk side top/bottom (dipakai tombol di tepi kanan layar
+   agar bubble tidak meluber keluar viewport). */
+.sideBottom.alignStart,
+.sideTop.alignStart {
+  left: 0;
+}
+
+.sideBottom.alignEnd,
+.sideTop.alignEnd {
+  left: auto;
+  right: 0;
+}
+
+.sideBottom.alignStart,
+.sideBottom.alignEnd {
+  transform: translateY(-4px);
+}
+
+.sideTop.alignStart,
+.sideTop.alignEnd {
+  transform: translateY(4px);
+}
+
+/* ---------- Keadaan terlihat: hover / fokus keyboard ---------- */
+
+.tooltipWrapper:hover .tooltipBubble,
+.tooltipWrapper:focus-within .tooltipBubble {
+  opacity: 1;
+  visibility: visible;
+}
+
+.tooltipWrapper:hover .sideRight,
+.tooltipWrapper:focus-within .sideRight {
+  transform: translate(0, -50%);
+}
+
+.tooltipWrapper:hover .sideLeft,
+.tooltipWrapper:focus-within .sideLeft {
+  transform: translate(0, -50%);
+}
+
+.tooltipWrapper:hover .sideBottom,
+.tooltipWrapper:focus-within .sideBottom {
+  transform: translate(-50%, 0);
+}
+
+.tooltipWrapper:hover .sideTop,
+.tooltipWrapper:focus-within .sideTop {
+  transform: translate(-50%, 0);
+}
+
+.tooltipWrapper:hover .sideBottom.alignStart,
+.tooltipWrapper:focus-within .sideBottom.alignStart,
+.tooltipWrapper:hover .sideBottom.alignEnd,
+.tooltipWrapper:focus-within .sideBottom.alignEnd {
+  transform: translateY(0);
+}
+
+.tooltipWrapper:hover .sideTop.alignStart,
+.tooltipWrapper:focus-within .sideTop.alignStart,
+.tooltipWrapper:hover .sideTop.alignEnd,
+.tooltipWrapper:focus-within .sideTop.alignEnd {
+  transform: translateY(0);
+}
+
+/* Perangkat sentuh tidak punya hover; jangan tampilkan bubble yang nyangkut. */
+@media (hover: none) {
+  .tooltipBubble {
+    display: none;
+  }
+}

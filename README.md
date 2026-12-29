@@ -1,0 +1,112 @@
+# Panel Template untuk UMKM Bengkel Motor
+
+Repository ini berisi template antarmuka panel berbasis React, TypeScript,
+dan Vite yang dibangun sebagai fondasi aplikasi operasional untuk
+**UMKM bengkel motor**. Repo ini bukan aplikasi bengkel yang selesai —
+isinya adalah kerangka panel (sidebar, header, area konten) yang tata
+letak, sistem komponen, dan aturan pengembangannya sudah rapi, sehingga
+fitur-fitur bengkel dapat dibangun bertahap di atasnya tanpa mengacak
+struktur yang sudah ada.
+
+## Tujuan Repo
+
+UMKM bengkel motor umumnya masih mencatat pekerjaan secara manual:
+perintah kerja di kertas, stok sparepart tanpa sistem, dan pembukuan kas
+yang terpisah dari operasional. Repository ini dibuat sebagai langkah
+awal digitalisasi alur kerja tersebut melalui satu panel bersama untuk
+pemilik, admin, dan mekanik.
+
+Tujuan tersebut diterjemahkan menjadi modul-modul panel yang namanya
+sudah tercermin pada navigasi kiri:
+
+- **Beranda** — titik masuk utama dan ringkasan aktivitas bengkel.
+- **Pembukuan** — fondasi pencatatan keuangan bengkel (kas masuk/keluar
+  dari jasa servis dan penjualan sparepart).
+- **Tabelbase** — fondasi data terstruktur bengkel: pelanggan, kendaraan,
+  pekerjaan servis, dan histori perbaikannya.
+- **Tambah produk** — jalur penambahan data produk/sparepart ke inventaris.
+- **Notifikasi & Pesan** — jalur komunikasi status pekerjaan dan informasi
+  dari bengkel ke pelanggan.
+- **Pengaturan** — pengaturan panel dan profil bengkel.
+
+Nama-nama di atas adalah label navigasi pada tahap template. Halaman dan
+data nyata di baliknya adalah arah pengembangan selanjutnya (ringkasan di
+bawah, rincian tahapnya ada di [.agent.md](.agent.md)).
+
+## Yang Sudah Tersedia
+
+Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
+
+- Sidebar kiri yang bisa dibuka/ditutup — tertutup menampilkan ikon saja
+  dengan tooltip hitam di sisi kanannya, terbuka menampilkan label teks
+  di samping ikon. Di layar kecil, keadaan terbuka menjadi overlay.
+- Header pencarian dengan tombol cari berdasarkan gambar, serta kontrol
+  profil dan dropdown akun, masing-masing dilengkapi tooltip.
+- Area konten responsif: tab kategori dan grid masonry slot kartu yang
+  lebarnya mengikuti viewport tanpa overflow horizontal.
+- Arsitektur komponen satu pintu: semua komponen hanya diexport melalui
+  `src/components/index.ts`, ikon melalui `src/components/icons/index.ts`,
+  dan data melalui `src/data/index.ts`.
+- CSS per komponen (CSS Module terkurung di file komponennya), bukan satu
+  file CSS global.
+- Tooltip yang dapat dipakai ulang untuk tombol-tombol ikon.
+
+## Status Pengembangan
+
+Repository ini berada pada **tahap template antarmuka**. Halaman-halaman
+modul, data nyata, dan slot gambar pada grid masih berupa placeholder
+template; belum ada backend, database, autentikasi, maupun transaksi yang
+berjalan. Struktur kode sengaja dibuat agar tahap berikutnya tinggal
+mengisi halaman dan data per modul, bukan merombak fondasi.
+
+## Arah Pengembangan
+
+1. Perapihan konten template, termasuk penghapusan slot gambar placeholder
+   yang tidak terpakai.
+2. Halaman per modul navigasi (Beranda, Pembukuan, Tabelbase,
+   Tambah produk, Notifikasi, Pesan, Pengaturan).
+3. Model data bengkel: pelanggan, kendaraan, layanan servis, sparepart,
+   dan transaksi pembukuan.
+4. Backend, database, dan autentikasi pengguna bengkel.
+5. Pengujian dan deployment produksi.
+
+Rincian tahapan, urutan pengerjaan, dan kriteria selesainya ada di
+[.agent.md](.agent.md).
+
+## Kontribusi
+
+Kontribusi dalam bentuk issue maupun pull request diterima — lihat
+[CONTRIBUTING.md](CONTRIBUTING.md) untuk standar kode dan alur kerjanya.
+Perubahan besar sebaiknya didiskusikan dulu lewat Issue sebelum dikerjakan.
+
+## Keamanan
+
+Laporan kerentanan **tidak** disampaikan melalui issue publik. Ikuti
+kebijakan di [SECURITY.md](SECURITY.md). Jangan pula memasukkan kredensial,
+kunci API, atau data pelanggan nyata ke dalam commit.
+
+## Melaporkan Masalah
+
+Gunakan tab **Issues** dan pilih template yang sesuai (laporan bug atau
+permintaan fitur, tersedia di `.github/ISSUE_TEMPLATE/`). Sertakan langkah
+reproduksi dan, bila relevan, tangkapan layar.
+
+## Otomatisasi GitHub
+
+Repository ini dilengkapi workflow GitHub Actions:
+
+- **CI** (`.github/workflows/ci.yml`) — menjalankan pemeriksaan tipe
+  TypeScript dan build produksi pada setiap push dan pull request ke
+  branch `main`.
+- **Deploy GitHub Pages** (`.github/workflows/pages.yml`) — membangun
+  situs dan menerbitkannya ke GitHub Pages pada setiap push ke `main`.
+  Agar deployment berjalan, sumber GitHub Pages pada pengaturan repository
+  perlu diatur ke **GitHub Actions**.
+
+Dependabot (`.github/dependabot.yml`) memeriksa pembaruan dependensi npm
+dan GitHub Actions secara berkala.
+
+## Lisensi
+
+Repository ini dilisensikan di bawah **MIT License** — lihat
+[LICENSE](LICENSE).

@@ -1,0 +1,85 @@
+/**
+ * PinCard.module.css — HANYA berisi style milik PinCard (satu kartu slot).
+ * Nilai rule disalin persis dari CSS asli; nama class tinggi kartu
+ * diubah ke camelCase (.hTall, .hXtall, dst) versi CSS Module.
+ */
+
+.pinCard {
+  break-inside: avoid;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Slot Gambar Dikosongkan untuk Template */
+.pinPlaceholderBox {
+  width: 100%;
+  background-color: var(--bg-card-placeholder);
+  border: 1.5px dashed #d6d6d6;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #9e9e9e;
+  font-size: 12px;
+  font-weight: 500;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.pinPlaceholderBox:hover {
+  border-color: #a3a3a3;
+  background-color: #eeeeee;
+}
+
+/* Variasi tinggi kartu agar mengikuti proporsi Masonry pada gambar */
+.hTall { height: 390px; }
+.hXtall { height: 470px; }
+.hMedium { height: 320px; }
+.hShort { height: 210px; }
+
+.pinFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 4px 0 4px;
+  min-height: 28px;
+}
+
+.pinTitleSlot {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 82%;
+}
+
+.pinTitleEmpty {
+  width: 65%;
+  height: 12px;
+  background-color: #f0f0f0;
+  border-radius: 6px;
+}
+
+.pinMoreBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-primary);
+  flex-shrink: 0;
+  transition: background-color 0.2s ease;
+}
+
+.pinMoreBtn:hover {
+  background-color: #f0f0f0;
+}

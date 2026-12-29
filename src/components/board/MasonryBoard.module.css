@@ -1,0 +1,39 @@
+/**
+ * MasonryBoard.module.css — HANYA berisi style milik MasonryBoard
+ * (wadah grid masonry). Style tiap kartu ada di PinCard.module.css.
+ * Nilai rule disalin persis dari CSS asli.
+ */
+
+/* ================= AREA MASONRY / PANEL KARTU KOSONG ================= */
+.masonryContainer {
+  padding: 0 32px 48px 32px;
+  column-count: 5;
+  column-gap: 16px;
+}
+
+/* ================= RESPONSIF ================= */
+@media (max-width: 1280px) {
+  .masonryContainer {
+    column-count: 4;
+  }
+}
+
+@media (max-width: 1024px) {
+  .masonryContainer {
+    column-count: 3;
+  }
+}
+
+@media (max-width: 768px) {
+  .masonryContainer {
+    column-count: 2;
+    padding: 0 16px 32px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .masonryContainer {
+    column-count: 2;
+    column-gap: 12px;
+  }
+}
