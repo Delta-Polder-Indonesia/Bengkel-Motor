@@ -53,7 +53,7 @@
   box-sizing: border-box;
 }
 
-.brand svg {
+.brandMark {\n  display: block;\n  width: 38px;\n  height: 38px;\n  flex: 0 0 38px;\n  object-fit: contain;\n}\n\n.brandWordmark {\n  display: none;\n  width: 184px;\n  max-width: none;\n  height: auto;\n  flex: 0 0 184px;\n}\n\n.brandExpanded {\n  justify-content: flex-start;\n}\n\n.brandExpanded .brandMark {\n  display: none;\n}\n\n.brandExpanded .brandWordmark {\n  display: block;\n}\n\n.brandCollapsed {\n  justify-content: center;\n  padding: 0;\n}\n\n.brand svg {
   display: block;
   width: 142px;
   max-width: none;
