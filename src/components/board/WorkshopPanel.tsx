@@ -58,9 +58,11 @@ export function WorkshopPanel() {
             <thead>
               <tr>
                 <th scope="col">No.</th>
-                <th scope="col">Nama</th>
-                <th scope="col">Tanggal</th>
-                <th scope="col">Stok</th>
+                <th scope="col">Kode</th>
+                <th scope="col">Nama Barang</th>
+                <th scope="col">Tanggal Masuk</th>
+                <th scope="col">Stok Masuk</th>
+                <th scope="col">Sisa Stok</th>
                 <th scope="col">Harga</th>
               </tr>
             </thead>
