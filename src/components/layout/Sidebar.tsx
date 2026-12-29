@@ -1,5 +1,5 @@
 import { useState, type ComponentType } from "react";
-// Ikon hanya diambil lewat pintu ikon (../icons), tidak langsung ke file ikonnya.
+// Ikon hanya diambil lewat pintu ikon (../icons).
 import {
   BellIcon,
   BoardIcon,
@@ -11,17 +11,8 @@ import {
   SettingsIcon,
   type IconProps,
 } from "../icons";
-// Tooltip hanya diambil lewat pintu tooltip (../tooltip).
 import { Tooltip } from "../tooltip";
-// Style komponen ini terkurung di modulnya sendiri (bukan CSS global).
 import styles from "./Sidebar.module.css";
-
-/**
- * Sidebar — panel navigasi kiri yang bisa dibuka/ditutup.
- * State terbukanya dipegang App.tsx karena .mainWrapper ikut bergeser.
- * Tombol toggle diposisikan independen dari lebar sidebar agar koordinat
- * dan ukuran ikon tetap sama pada kedua keadaan.
- */
 
 type NavItemId =
   | "home"
@@ -36,7 +27,6 @@ interface SidebarNavItem {
   id: NavItemId;
   title: string;
   Icon: ComponentType<IconProps>;
-  /** Hanya untuk Notifikasi: titik merah kecil di pojok ikon lonceng. */
   showNotificationDot?: boolean;
 }
 
@@ -56,13 +46,12 @@ const BOTTOM_NAV_ITEM: SidebarNavItem = {
 };
 
 interface ToggleButtonProps {
-  isExpanded: boolean;
+  isPinnedOpen: boolean;
   onToggle: () => void;
 }
 
-/** Tombol toggle tetap berada pada koordinat yang sama saat sidebar berubah lebar. */
-function ToggleButton({ isExpanded, onToggle }: ToggleButtonProps) {
-  const toggleLabel = isExpanded ? "Tutup sidebar" : "Expand sidebar";
+function ToggleButton({ isPinnedOpen, onToggle }: ToggleButtonProps) {
+  const toggleLabel = isPinnedOpen ? "Tutup sidebar" : "Buka sidebar";
 
   return (
     <Tooltip label={toggleLabel} side="right">
@@ -70,7 +59,7 @@ function ToggleButton({ isExpanded, onToggle }: ToggleButtonProps) {
         type="button"
         className={`${styles.navBtn} ${styles.logoBtn} ${styles.toggleButton}`}
         aria-label={toggleLabel}
-        aria-expanded={isExpanded}
+        aria-expanded={isPinnedOpen}
         aria-controls="app-sidebar"
         onClick={onToggle}
       >
@@ -89,7 +78,6 @@ interface NavButtonProps {
 
 function NavButton({ item, isActive, isExpanded, onSelect }: NavButtonProps) {
   const NavIcon = item.Icon;
-
   const className = [
     styles.navBtn,
     isExpanded ? styles.navBtnExpanded : undefined,
@@ -116,10 +104,7 @@ function NavButton({ item, isActive, isExpanded, onSelect }: NavButtonProps) {
     </button>
   );
 
-  // Tooltip hanya membungkus tombol pada mode ringkas.
-  return isExpanded ? (
-    button
-  ) : (
+  return isExpanded ? button : (
     <Tooltip label={item.title} side="right">
       {button}
     </Tooltip>
@@ -127,17 +112,15 @@ function NavButton({ item, isActive, isExpanded, onSelect }: NavButtonProps) {
 }
 
 export interface SidebarProps {
-  /** true = sidebar terbuka (260px, label tampil); false = ringkas (72px). */
+  /** Status terkunci: hover tidak mengubah preferensi ini. */
   isExpanded: boolean;
-  /** Dipanggil saat tombol expand/collapse di paling atas diklik. */
   onToggle: () => void;
 }
 
-export function Sidebar({ isExpanded, onToggle }: SidebarProps) {
+export function Sidebar({ isExpanded: isPinnedOpen, onToggle }: SidebarProps) {
   const [activeNavId, setActiveNavId] = useState<NavItemId>("home");
-  const sidebarClassName = [styles.sidebar, isExpanded ? styles.sidebarExpanded : undefined]
-    .filter(Boolean)
-    .join(" ");
+  const [navHover, setNavHover] = useState(false);
+  const isExpanded = isPinnedOpen || navHover;
 
   const sidebarTopClassName = [
     styles.sidebarTop,
@@ -154,9 +137,17 @@ export function Sidebar({ isExpanded, onToggle }: SidebarProps) {
     .join(" ");
 
   return (
-    <aside id="app-sidebar" className={sidebarClassName} aria-label="Navigasi Utama">
+    <aside
+      id="app-sidebar"
+      className={`${styles.sidebar} ${isExpanded ? styles.sidebarExpanded : ""}`}
+      aria-label="Navigasi Utama"
+      onMouseEnter={() => {
+        if (!isPinnedOpen) setNavHover(true);
+      }}
+      onMouseLeave={() => setNavHover(false)}
+    >
       <div className={sidebarTopClassName}>
-        <ToggleButton isExpanded={isExpanded} onToggle={onToggle} />
+        <ToggleButton isPinnedOpen={isPinnedOpen} onToggle={onToggle} />
 
         {TOP_NAV_ITEMS.map((item) => (
           <NavButton
@@ -169,7 +160,6 @@ export function Sidebar({ isExpanded, onToggle }: SidebarProps) {
         ))}
       </div>
 
-      {/* Ikon Pengaturan di Bawah */}
       <div className={sidebarBottomClassName}>
         <NavButton
           item={BOTTOM_NAV_ITEM}
