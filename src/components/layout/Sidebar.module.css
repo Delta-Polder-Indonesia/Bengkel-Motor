@@ -1,15 +1,9 @@
-/**
- * Sidebar.module.css — style panel navigasi kiri.
- * Lebar panel dan margin konten utama memakai timing/easing yang sama.
- * Tombol toggle diletakkan independen dari alur layout sidebar agar ikon
- * tidak berpindah ketika panel melebar atau menyusut.
- */
-
+/* Sidebar mengikuti mekanisme rail + overlay seperti Maestro Chess. */
 .sidebar {
   position: fixed;
   top: 0;
   left: 0;
-  width: var(--sidebar-width);
+  width: 48px;
   height: 100vh;
   background-color: var(--bg-main);
   border-right: 1px solid var(--border-subtle);
@@ -17,30 +11,29 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 0 24px;
+  padding: 8px 0 16px;
   z-index: 100;
   box-sizing: border-box;
-  flex: 0 0 auto;
   overflow: hidden;
-  transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: width;
+  transition:
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms ease;
 }
 
 .sidebarExpanded {
-  width: 260px;
-  padding-right: 12px;
-  padding-left: 12px;
+  width: min(188px, calc(100vw - 16px));
+  border-right-color: transparent;
+  box-shadow: 8px 0 24px rgb(0 0 0 / 12%);
 }
 
 .sidebarTop {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   width: 100%;
 }
 
-/* Wrapper tooltip tetap menyediakan ruang tombol, meskipun tombolnya fixed. */
 .sidebarTop > :first-child {
   align-self: center;
   width: 48px;
@@ -54,26 +47,28 @@
 }
 
 .navBtn {
-  width: 48px;
-  height: 48px;
-  flex: 0 0 48px;
-  border-radius: 14px;
-  border: none;
-  background: transparent;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0;
-  cursor: pointer;
-  color: var(--text-primary);
-  position: relative;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  padding: 0;
   overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
   transition:
-    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 160ms ease;
+    background-color 150ms ease,
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.navBtn:hover {
+.navBtn:hover,
+.navBtn.active {
   background-color: #f0f0f0;
 }
 
@@ -85,31 +80,27 @@
   border-radius: 50%;
 }
 
-/* Posisi dan ukuran toggle konstan pada mode ringkas maupun terbuka. */
+/* Tombol toggle tetap pada koordinat dan ukuran yang sama di kedua mode. */
 .navBtn.toggleButton {
   position: fixed;
-  top: 16px;
-  left: 12px;
+  top: 8px;
+  left: 0;
   z-index: 101;
   width: 48px;
   height: 48px;
   min-width: 48px;
   max-width: 48px;
-  padding: 0;
   margin: 0;
+  padding: 0;
+  flex: 0 0 48px;
   justify-content: center;
   gap: 0;
-  flex: 0 0 48px;
   transform: none;
-  transition: background-color 160ms ease;
+  transition: background-color 150ms ease;
 }
 
 .navBtn.toggleButton:active {
   transform: none;
-}
-
-.navBtn.active {
-  background-color: #f0f0f0;
 }
 
 .navBtn svg {
@@ -123,11 +114,10 @@
   justify-content: flex-start;
   padding: 0 12px;
   gap: 12px;
-  border-radius: 14px;
+  border-radius: 8px;
 }
 
-/* Label tetap terpasang; hanya opacity/ukuran visualnya yang dianimasikan.
-   Lebar maksimum dibatasi agar teks tidak mengubah geometri panel. */
+/* Label tidak menggeser ikon; hanya lebar klip dan opacity yang berubah. */
 .navLabel {
   display: block;
   flex: 0 1 auto;
@@ -135,8 +125,7 @@
   overflow: hidden;
   opacity: 0;
   visibility: hidden;
-  transform: translateX(-4px);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
   color: var(--text-primary);
@@ -144,36 +133,33 @@
   transition:
     max-width 240ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 150ms ease,
-    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 240ms;
+    visibility 0s linear 150ms;
 }
 
 .navLabelVisible {
-  max-width: 160px;
+  max-width: 104px;
   opacity: 1;
   visibility: visible;
-  transform: translateX(0);
   transition:
     max-width 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 180ms ease 35ms,
-    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms ease 25ms,
     visibility 0s;
 }
 
 .notificationDot {
   position: absolute;
   top: 10px;
-  right: 11px;
+  right: 10px;
   width: 7px;
   height: 7px;
   background-color: var(--accent-red);
-  border-radius: 50%;
   border: 1.5px solid #ffffff;
+  border-radius: 50%;
 }
 
 .navBtnExpanded .notificationDot {
   right: auto;
-  left: 32px;
+  left: 31px;
 }
 
 .sidebarBottom {
@@ -188,27 +174,8 @@
 }
 
 @media (max-width: 480px) {
-  .navBtn {
-    width: 40px;
-    height: 40px;
-    flex-basis: 40px;
-  }
-
-  .navBtn.toggleButton {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
-    max-width: 48px;
-    flex-basis: 48px;
-  }
-
   .sidebarExpanded {
-    width: min(280px, 85vw);
-  }
-
-  .navBtn.navBtnExpanded {
-    width: 100%;
-    flex-basis: 40px;
+    width: min(188px, calc(100vw - 56px));
   }
 }
 
