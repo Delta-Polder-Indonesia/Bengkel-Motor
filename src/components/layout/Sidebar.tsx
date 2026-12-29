@@ -125,7 +125,7 @@ export function Sidebar({ isExpanded: isPinnedOpen }: SidebarProps) {
     >
       <div className={sidebarTopClassName}>
         <div className={`${styles.brand} ${isExpanded ? styles.brandExpanded : styles.brandCollapsed}`} aria-label="Bengkel Motor">
-          <img className={styles.brandMark} src="/logo-bengkel-motor.svg" alt="" aria-hidden="true" />
+          <img className={styles.brandMark} src={`${import.meta.env.BASE_URL}logo-bengkel-motor.svg`} alt="" aria-hidden="true" />
           <svg
             xmlns="http://www.w3.org/2000/svg"
             className={styles.brandWordmark}
