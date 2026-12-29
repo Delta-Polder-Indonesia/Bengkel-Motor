@@ -8,8 +8,68 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
+  identity:
+    name: Commit identity
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check explicit AI-agent identity
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pull_number = context.payload.pull_request.number;
+            const commits = await github.paginate(
+              github.rest.pulls.listCommits,
+              { owner, repo, pull_number, per_page: 100 }
+            );
+
+            // Blokir hanya identitas AI yang dinyatakan secara eksplisit.
+            // Identitas manusia, email yang tidak terhubung, dan metadata
+            // yang tidak tersedia tidak ditolak.
+            const knownAgentIdentity = /(?:chatgpt[- ]codex|openai[- ]codex|github[- ]copilot|arena[- ]ai)/i;
+            const violations = [];
+
+            for (const item of commits) {
+              const identities = [
+                item.author?.login,
+                item.committer?.login,
+                item.commit?.author?.name,
+                item.commit?.author?.email,
+                item.commit?.committer?.name,
+                item.commit?.committer?.email,
+              ].filter(Boolean);
+
+              const coAuthors = (item.commit?.message || "")
+                .split("\n")
+                .filter(line => /^co-authored-by:/i.test(line));
+
+              const matched = [...identities, ...coAuthors]
+                .filter(identity => knownAgentIdentity.test(identity));
+
+              if (matched.length) {
+                violations.push({
+                  sha: item.sha.slice(0, 7),
+                  identities: [...new Set(matched)],
+                });
+              }
+            }
+
+            if (violations.length) {
+              core.setFailed(
+                "Identitas AI/agent eksplisit tidak diizinkan sebagai author, committer, atau co-author commit. " +
+                JSON.stringify(violations)
+              );
+            } else {
+              core.info(
+                `Lolos: ${commits.length} commit diperiksa; tidak ditemukan identitas AI/agent yang dilarang.`
+              );
+            }
+
   build:
     name: TypeScript & Build
     runs-on: ubuntu-latest
