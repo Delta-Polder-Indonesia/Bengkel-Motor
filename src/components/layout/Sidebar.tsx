@@ -63,7 +63,9 @@ function ToggleButton({ isPinnedOpen, onToggle }: ToggleButtonProps) {
         aria-controls="app-sidebar"
         onClick={onToggle}
       >
-        <LogoIcon />
+        <span className={styles.navIcon} aria-hidden="true">
+          <LogoIcon />
+        </span>
       </button>
     </Tooltip>
   );
@@ -93,7 +95,9 @@ function NavButton({ item, isActive, isExpanded, onSelect }: NavButtonProps) {
       aria-label={isExpanded ? undefined : item.title}
       onClick={() => onSelect(item.id)}
     >
-      <NavIcon />
+      <span className={styles.navIcon} aria-hidden="true">
+        <NavIcon />
+      </span>
       <span
         className={`${styles.navLabel} ${isExpanded ? styles.navLabelVisible : ""}`}
         aria-hidden={!isExpanded}
