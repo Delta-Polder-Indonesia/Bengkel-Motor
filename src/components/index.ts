@@ -8,8 +8,11 @@ export {
   BoardIcon,
   CameraSearchIcon,
   ChevronDownIcon,
+  ChevronRightIcon,
   CreateIcon,
   DatabaseIcon,
+  FolderIcon,
+  DocumentIcon,
   ExploreIcon,
   HomeIcon,
   LogoIcon,
@@ -29,4 +32,4 @@ export { Tooltip } from "./tooltip";
 
 export { Sidebar, TopHeader } from "./layout";
 export type { NavItemId } from "./layout";
-export { PembukuanPanel, TabelbasePanel, WorkshopPanel } from "./board";
+export { ArsipPenjualanPanel, PembukuanPanel, TabelbasePanel, WorkshopPanel } from "./board";

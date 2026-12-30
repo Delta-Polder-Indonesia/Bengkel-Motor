@@ -1,0 +1,26 @@
+.pembukuanPage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+.pembukuanLayout {
+  display: flex;
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  gap: 8px;
+  padding: 8px;
+}
+
+@media (max-width: 640px) {
+  .pembukuanLayout {
+    flex-direction: column;
+    height: auto;
+  }
+}

@@ -1,0 +1,145 @@
+.mainPanel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background-color: #ffffff;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 0 0 24px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.tableViewport {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  text-align: left;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #d4d4d8 transparent;
+}
+
+.tableViewport::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.tableViewport::-webkit-scrollbar-track,
+.tableViewport::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.tableViewport::-webkit-scrollbar-thumb {
+  background-color: #d4d4d8;
+  border-radius: 9999px;
+}
+
+.tableViewport::-webkit-scrollbar-thumb:hover {
+  background-color: #a1a1aa;
+}
+
+.jadwalTable {
+  width: 100%;
+  min-width: 1236px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: #18181b;
+  font-size: 12px;
+  text-align: left;
+}
+
+.jadwalTable th,
+.jadwalTable td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #d4d4d8;
+  font-size: 12px;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+
+.jadwalTable th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: #f4f4f5;
+  color: #18181b;
+  font-weight: 700;
+  text-align: left;
+}
+
+.jadwalTable td {
+  color: #18181b;
+  text-align: left;
+}
+
+.jadwalTable th:first-child,
+.jadwalTable td:first-child {
+  text-align: center;
+}
+
+.jadwalTable td.emptyCell {
+  padding: 24px;
+  color: #71717a;
+  text-align: center;
+}
+
+.emptyCell .dbIcon {
+  display: block;
+  margin: 0 auto 12px;
+}
+
+.emptyCell .emptyTitle {
+  margin-bottom: 0;
+}
+
+.emptyCell .emptyDesc {
+  margin: 8px auto 0;
+}
+
+.dbIcon {
+  width: 26px;
+  height: 26px;
+  color: #a1a1aa;
+  margin-bottom: 12px;
+}
+
+.emptyTitle {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #18181b;
+  margin-bottom: 8px;
+}
+
+.emptyDesc {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #71717a;
+  margin-bottom: 16px;
+  max-width: 200px;
+}
+
+.tableCaption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .mainPanel {
+    min-height: 300px;
+  }
+}

@@ -1,0 +1,37 @@
+.topBar {
+  flex: 0 0 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 10px;
+  border-bottom: 1px solid #d4d4d8;
+  background: #f4f4f5;
+  color: #18181b;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 11px;
+}
+
+.brandBadge {
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: #81b64c;
+  color: #18181b;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.clock {
+  flex: 0 0 auto;
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 400;
+}

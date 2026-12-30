@@ -1,0 +1,13 @@
+.tabelbasePage {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  justify-content: flex-start;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  overflow: auto;
+  background: #ffffff;
+  color: #18181b;
+}

@@ -159,3 +159,7 @@ export const serviceQueueContoh: ServiceItem[] = [
 export const serviceHistoryContoh: ServiceItem[] = [
   { antrian: "A-000", nopol: "BK 1122 DEF", motor: "Honda Beat", keluhan: "Ganti Kampas Rem", mekanik: "Agus Setiawan", status: "Selesai" },
 ];
+
+// Re-export agar import lama dari modul Tabelbase tetap kompatibel.
+export type { ArsipTransaksi, KategoriArsip } from "./arsip";
+export { arsipPenjualanContoh } from "./arsip";

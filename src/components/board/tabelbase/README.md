@@ -1,11 +1,19 @@
 # Tabelbase — Catatan Panel
 
+> Navigasi **Tabelbase** memuat `ArsipPenjualanPanel` dari referensi HTML.
+> Navigasi **Tambah Produk** tetap memuat `TabelbasePanel` existing. Kedua nav
+> memiliki konten yang berbeda; ekspor lama existing tetap tersedia melalui re-export.
+
 Catatan ini menjelaskan panel Tabelbase sebagai template antarmuka bengkel
 yang dirancang untuk penggunaan **offline**. Seluruh data yang ditampilkan
 masih berupa **data contoh**, bukan data bengkel nyata.
 
 ## Bagian panel
 
+- **Arsip Tabelbase** memuat top bar, folder/kalender/filter, tabel penjualan,
+  toolbar tengah, grafik bulanan, dan modal input transaksi.
+- **Panel existing Tambah Produk** memuat tabel atas dan panel bawah untuk data
+  mekanik, servis, stok, dan sistem.
 - **Tabel atas** menampilkan data aktif yang dapat dipilih pengguna.
 - **Panel bawah** digunakan untuk menambah atau mengedit data yang berasal
   dari tabel atas.
@@ -50,8 +58,26 @@ Teknologi desktop yang dipilih adalah **Electron**, yang dapat membungkus
 aplikasi menjadi aplikasi PC. Packaging Electron, komunikasi localhost/LAN,
 dan sinkronisasi data belum diimplementasikan pada tahap ini.
 
+## Struktur modul setelah pemisahan
+
+- `tabelbase/TabelbasePanel.tsx` hanya merangkai panel existing.
+- `tabelbase/useTabelbaseState.ts` menangani state, filter, seleksi, dan efek.
+- `tabelbase/useTabelbasePanel.ts` menangani operasi data dan modal.
+- `tabelbase/TabelbaseWorkspace.tsx`, `TabelbaseDataTable.tsx`, dan
+  `TabelbaseModal.tsx` memisahkan render navigasi, tabel, serta formulir.
+- `tabelbase/tabelbase.models.tsx` membangun model dua tabel.
+- `arsip/` memisahkan sidebar, tabel, toolbar, grafik, top bar, dan modal.
+- `pembukuan/` memisahkan header, sidebar absensi, tabel jadwal, dan modal.
+- CSS Module di setiap folder mengikuti tanggung jawab komponen; tidak ada
+  stylesheet monolitik lama yang masih diimpor.
+
 ## Lokasi berkas
 
-- Komponen: `src/components/board/TabelbasePanel.tsx`
-- Style: `src/components/board/TabelbasePanel.module.css`
-- Data contoh: `src/data/tabelbase.ts`
+- Komponen existing: `src/components/board/tabelbase/TabelbasePanel.tsx`
+- Kompatibilitas existing: `src/components/board/TabelbasePanel.tsx` (re-export)
+- Komponen arsip: `src/components/board/arsip/ArsipPenjualanPanel.tsx`
+- Kompatibilitas arsip: `src/components/board/ArsipPenjualanPanel.tsx` (re-export)
+- Style existing: modul CSS di `src/components/board/tabelbase/`
+- Style arsip: modul CSS di `src/components/board/arsip/`
+- Data Tabelbase: `src/data/tabelbase.ts`
+- Data arsip: `src/data/arsip.ts`

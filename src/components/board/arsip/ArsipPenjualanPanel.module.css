@@ -1,0 +1,82 @@
+.page {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #ffffff;
+  color: #18181b;
+  font-size: 12px;
+}
+
+.workspace {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.mainContent {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.page,
+.mainContent,
+.workspace {
+  scrollbar-width: thin;
+  scrollbar-color: #d4d4d8 transparent;
+}
+
+.page::-webkit-scrollbar,
+.mainContent::-webkit-scrollbar,
+.workspace::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.page::-webkit-scrollbar-track,
+.mainContent::-webkit-scrollbar-track,
+.workspace::-webkit-scrollbar-track,
+.page::-webkit-scrollbar-corner,
+.mainContent::-webkit-scrollbar-corner,
+.workspace::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.page::-webkit-scrollbar-thumb,
+.mainContent::-webkit-scrollbar-thumb,
+.workspace::-webkit-scrollbar-thumb {
+  background-color: #d4d4d8;
+  border-radius: 9999px;
+}
+
+.page::-webkit-scrollbar-thumb:hover,
+.mainContent::-webkit-scrollbar-thumb:hover,
+.workspace::-webkit-scrollbar-thumb:hover {
+  background-color: #a1a1aa;
+}
+
+@media (max-width: 768px) {
+  .page {
+    overflow-y: auto;
+  }
+
+  .workspace {
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+  }
+
+  .mainContent {
+    overflow: visible;
+  }
+}

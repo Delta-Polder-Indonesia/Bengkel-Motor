@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  ArsipPenjualanPanel,
   PembukuanPanel,
   Sidebar,
   TabelbasePanel,
@@ -25,6 +26,8 @@ export default function App() {
   const [kataKunciPencarian, setKataKunciPencarian] = useState("");
   const pembukuanAktif = panelAktif === "explore";
   const tabelbaseAktif = panelAktif === "board";
+  const tambahProdukAktif = panelAktif === "create";
+  const panelTanpaHeaderAktif = tabelbaseAktif || tambahProdukAktif;
 
   useEffect(() => {
     try {
@@ -42,13 +45,15 @@ export default function App() {
         onNavigate={setPanelAktif}
       />
       <div className={styles.mainWrapper}>
-        {!pembukuanAktif && !tabelbaseAktif && (
+        {!pembukuanAktif && !panelTanpaHeaderAktif && (
           <TopHeader
             nilaiPencarian={kataKunciPencarian}
             onPencarianChange={setKataKunciPencarian}
           />
         )}
         {tabelbaseAktif ? (
+          <ArsipPenjualanPanel />
+        ) : tambahProdukAktif ? (
           <TabelbasePanel />
         ) : pembukuanAktif ? (
           <PembukuanPanel />

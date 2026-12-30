@@ -1,0 +1,105 @@
+.root {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.children {
+  list-style: none;
+  margin-left: 13px;
+  padding-left: 14px;
+  border-left: 1px solid #d4d4d8;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+  margin-bottom: 4px;
+  overflow: hidden;
+}
+
+.collapsed {
+  display: none;
+}
+
+.row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #18181b;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.row:hover:not(.active) {
+  background: #e4e4e7;
+}
+
+.active {
+  background: #dbe7ef;
+  color: #18181b;
+}
+
+.fileRow {
+  padding-left: 16px;
+}
+
+.chevron {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  fill: none;
+  stroke: currentColor;
+  transition: transform 0.16s ease;
+}
+
+.chevronExpanded {
+  transform: rotate(90deg);
+}
+
+.nodeIcon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  fill: currentColor;
+}
+
+.label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fileWeekday,
+.fileCount {
+  color: #5f5f5f;
+  font-size: 10px;
+}
+
+.fileCount {
+  margin-left: auto;
+}
+
+.empty {
+  padding: 4px 8px;
+  color: #5f5f5f;
+  font-size: 11px;
+  font-style: italic;
+  list-style: none;
+}
+
+.row:focus-visible {
+  outline: 1px solid #81b64c;
+  outline-offset: 2px;
+}

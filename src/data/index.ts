@@ -4,6 +4,7 @@
  */
 export type { Barang } from "./inventaris";
 export type { AbsensiMekanik, JadwalPembukuan } from "./pembukuan";
+export type { ArsipTransaksi, KategoriArsip } from "./arsip";
 export type {
   Mekanik,
   MekanikPit,
@@ -30,6 +31,7 @@ export {
   formatTanggalPanjang,
   tanggalHariIni,
 } from "./pembukuan";
+export { arsipPenjualanContoh } from "./arsip";
 export {
   kategoriPartForm,
   spesialisasiMekanikForm,
