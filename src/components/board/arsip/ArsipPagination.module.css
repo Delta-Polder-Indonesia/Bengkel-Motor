@@ -1,0 +1,141 @@
+.pagination {
+  --bg-active: #1c1c1c;
+  --border-active: #2e2e2e;
+  --bg-hover: #e4e4e7;
+  --text-primary: #18181b;
+  --text-muted: #71717a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  color: var(--text-primary);
+  user-select: none;
+}
+
+.pageBtn {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.pageBtn:hover:not(:disabled):not(.active):not(.emptySlot) {
+  background-color: var(--bg-hover);
+}
+
+.pageBtn:disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.pageBtn:focus-visible {
+  outline: 1px solid #81b64c;
+  outline-offset: 2px;
+}
+
+.navBtn {
+  padding: 0 7px;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.numbersTrack {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.numBtn {
+  width: 28px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.emptySlot {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.unavailable {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.active {
+  border-color: var(--border-active);
+  background-color: var(--bg-active);
+  color: #ffffff;
+}
+
+@keyframes slideFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.slideNext {
+  display: inline-block;
+  animation: slideFromRight 0.18s ease-out;
+}
+
+.slidePrev {
+  display: inline-block;
+  animation: slideFromLeft 0.18s ease-out;
+}
+
+.chevronIcon {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+@media (max-width: 360px) {
+  .pagination {
+    gap: 2px;
+  }
+
+  .navBtn {
+    padding: 0 4px;
+    gap: 2px;
+    font-size: 10px;
+  }
+
+  .numbersTrack {
+    gap: 2px;
+  }
+
+  .numBtn {
+    width: 24px;
+  }
+}

@@ -1,0 +1,33 @@
+.pageHeader {
+  flex: 0 0 auto;
+  padding: 8px 8px 0;
+}
+
+.pageHeaderRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pageTitle {
+  color: #18181b;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.pageDate {
+  color: #71717a;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.pageHeaderLine {
+  width: 100%;
+  height: 1px;
+  margin-top: 8px;
+  background: #d4d4d8;
+}

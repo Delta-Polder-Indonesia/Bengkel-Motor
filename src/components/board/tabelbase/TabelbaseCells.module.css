@@ -1,0 +1,61 @@
+.tblAction,
+.tblDel {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tblAction {
+  text-decoration: underline;
+}
+
+.tblAction:hover {
+  color: #73a640;
+}
+
+.tblDel {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tblDel:hover {
+  color: #18181b;
+}
+
+.lowStock {
+  color: #18181b;
+  font-weight: 700;
+}
+
+.statusBadge {
+  display: inline;
+  padding: 1px 7px;
+  border-radius: 3px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.statusReady {
+  background: #f4f4f5;
+  color: #18181b;
+  border: 1px solid #81b64c;
+}
+
+.statusBusy {
+  background: #ffffff;
+  color: #18181b;
+  border: 1px solid #d4d4d8;
+}
+
+.tblAction:focus-visible,
+.tblDel:focus-visible {
+  outline: 1px solid #81b64c;
+  outline-offset: 2px;
+}

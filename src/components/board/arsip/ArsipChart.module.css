@@ -1,0 +1,328 @@
+.chartCard {
+  --bg-card: #ffffff;
+  --bg-tab-active: #e4e4e7;
+  --border-color: #d4d4d8;
+  --grid-line: #e4e4e7;
+  --text-primary: #18181b;
+  --text-secondary: #5f5f5f;
+  --bar-color: #2b6cb0;
+  --bar-hover: #3b82f6;
+  flex: 0 0 195px;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  height: 195px;
+  min-height: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  border-radius: 0;
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: none;
+}
+
+.cardHeader {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-color);
+  background: #f4f4f5;
+}
+
+.headerInfo {
+  flex: 1 1 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 10px;
+}
+
+.headerTitle {
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.headerSubtitle {
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.metricTabs {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+}
+
+.metricTab {
+  min-width: 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 10px;
+  border: 0;
+  border-left: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.metricTab:hover {
+  background-color: #e4e4e7;
+}
+
+.metricTabActive {
+  background-color: var(--bg-tab-active);
+}
+
+.metricTab:focus-visible {
+  outline: 1px solid var(--bar-hover);
+  outline-offset: -2px;
+}
+
+.metricLabel {
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.metricValue {
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.chartBody {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  padding: 8px 12px 6px;
+}
+
+.chartStage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.gridLines {
+  position: absolute;
+  inset: 0 0 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.gridLine {
+  width: 100%;
+  height: 1px;
+  background-color: var(--grid-line);
+}
+
+.barsContainer {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  padding-bottom: 1px;
+  border-bottom: 1px solid var(--grid-line);
+}
+
+.barWrapper {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.barWrapper:focus-visible {
+  outline: 1px solid var(--bar-hover);
+  outline-offset: 2px;
+}
+
+.bar {
+  display: block;
+  width: 100%;
+  min-height: 4px;
+  border-radius: 2px 2px 0 0;
+  background-color: var(--bar-color);
+  transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.12s ease;
+}
+
+.barWrapper:hover .bar,
+.barWrapper:focus-visible .bar,
+.barWrapperActive .bar {
+  background-color: var(--bar-hover);
+}
+
+.xAxis {
+  position: relative;
+  height: 24px;
+  margin-top: 4px;
+}
+
+.xLabel {
+  position: absolute;
+  transform: translateX(-50%);
+  color: var(--text-secondary);
+  font-size: 10px;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.xLabel.first {
+  transform: translateX(0);
+}
+
+.xLabel.last {
+  transform: translateX(-100%);
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 50;
+  min-width: 145px;
+  max-width: 240px;
+  padding: 10px 12px;
+  pointer-events: none;
+  border: 1px solid #2e2e2e;
+  border-radius: 8px;
+  background-color: #121212;
+  color: #f5f5f5;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 65%);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.tooltipVisible {
+  opacity: 1;
+}
+
+.tooltipAbove {
+  transform: translateY(calc(-100% + 4px));
+}
+
+.tooltipBelow {
+  transform: translateY(4px);
+}
+
+.tooltipVisible.tooltipAbove {
+  transform: translateY(-100%);
+}
+
+.tooltipVisible.tooltipBelow {
+  transform: translateY(0);
+}
+
+.tooltipDate {
+  margin-bottom: 6px;
+  color: #8e8e93;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tooltipRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 13px;
+}
+
+.tooltipKey {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #8e8e93;
+}
+
+.tooltipDot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 2px;
+  background-color: #2b6cb0;
+}
+
+.tooltipVal {
+  color: #f5f5f5;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .chartCard {
+    flex-basis: 220px;
+    width: 100%;
+    height: 220px;
+    border-radius: 0;
+  }
+
+  .headerInfo {
+    flex-basis: 100%;
+    padding: 6px 12px;
+  }
+
+  .metricTabs {
+    width: 100%;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .metricTab {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 12px;
+  }
+
+  .metricTab:first-child {
+    border-left: 0;
+  }
+
+  .chartBody {
+    padding: 6px 12px 4px;
+  }
+
+  .xLabel:nth-child(even) {
+    display: none;
+  }
+
+  .tooltip {
+    max-width: 190px;
+  }
+}

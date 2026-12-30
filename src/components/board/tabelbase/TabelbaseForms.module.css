@@ -1,0 +1,84 @@
+.filterBox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #18181b;
+}
+
+.dvrSelect,
+.dvrInput {
+  background: #ffffff;
+  border: 1px solid #d4d4d8;
+  border-radius: 5px;
+  color: #18181b;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 14px;
+  height: 30px;
+  outline: none;
+}
+
+.dvrSelect {
+  min-width: 155px;
+  cursor: pointer;
+}
+
+.filterBox::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 1px;
+  width: 28px;
+  height: 32px;
+  transform: translateY(-50%);
+  border-left: 1px solid #d4d4d8;
+  border-radius: 0 5px 5px 0;
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='18' viewBox='0 0 12 18'%3E%3Cpath d='m3 6 3-3 3 3M3 12l3 3 3-3' fill='none' stroke='%235f5f5f' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 18px;
+  pointer-events: none;
+}
+
+.filterSelectInput {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 200px;
+  min-width: 200px;
+  height: 34px;
+  padding: 0 42px 0 12px;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #18181b;
+  color-scheme: light;
+  cursor: pointer;
+}
+
+.filterSelectInput option {
+  background: #ffffff;
+  color: #18181b;
+}
+
+.formRow .dvrSelect {
+  width: 100%;
+}
+
+.dvrInput:focus,
+.dvrSelect:focus {
+  border-color: #81b64c;
+}
+
+.formRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.formRow label {
+  font-size: 13px;
+  color: #18181b;
+}

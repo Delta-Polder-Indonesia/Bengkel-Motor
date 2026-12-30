@@ -1,0 +1,132 @@
+.tableBox {
+  border: 1px solid #d4d4d8;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tableBoxTop {
+  flex: 1;
+  min-height: 0;
+}
+
+.tableBoxTop .tableScrollX {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tableBoxBottom {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+.tableBoxBottom .tableScrollX {
+  max-height: 147px;
+  overflow-x: auto;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d4d4d8 transparent;
+}
+
+.tableBoxTop .dvrTable thead,
+.tableBoxBottom .dvrTable thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.tableBoxTop .dvrTable thead th,
+.tableBoxBottom .dvrTable thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+.tableScrollX {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d4d4d8 transparent;
+}
+
+.tableScrollX::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.tableScrollX::-webkit-scrollbar-track,
+.tableScrollX::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.tableScrollX::-webkit-scrollbar-thumb {
+  background-color: #d4d4d8;
+  border-radius: 9999px;
+}
+
+.tableScrollX::-webkit-scrollbar-thumb:hover {
+  background-color: #a1a1aa;
+}
+
+.dvrTable {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+  color: #18181b;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.dvrTable thead th {
+  background: #f4f4f5;
+  color: #18181b;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 6px 8px;
+  text-align: left;
+  border-right: 1px solid #d4d4d8;
+  border-bottom: 1px solid #d4d4d8;
+  white-space: nowrap;
+}
+
+.dvrTable tbody tr {
+  height: 26px;
+  cursor: pointer;
+}
+
+.dvrTable tbody tr:nth-child(odd) {
+  background: #ffffff;
+}
+
+.dvrTable tbody tr:nth-child(even) {
+  background: #ffffff;
+}
+
+.dvrTable tbody tr:hover {
+  background: #f4f4f5;
+}
+
+.dvrTable tbody tr.selectedRow,
+.dvrTable tbody tr.selectedRow:hover {
+  background: #e4e4e7;
+  outline: 1px solid #81b64c;
+  outline-offset: -1px;
+}
+
+.dvrTable td {
+  padding: 3px 8px;
+  border-right: 1px solid #e4e4e7;
+  border-bottom: 1px solid #e4e4e7;
+  font-size: 12px;
+  color: #18181b;
+  white-space: nowrap;
+}
+
+.dvrTable td:first-child,
+.dvrTable th:first-child {
+  border-right: 1px solid #d4d4d8;
+  width: 40px;
+  text-align: center;
+}

@@ -2,5 +2,6 @@
  * Pintu board: komponen konten utama aplikasi bengkel.
  */
 export { WorkshopPanel } from "./WorkshopPanel";
-export { PembukuanPanel } from "./PembukuanPanel";
-export { TabelbasePanel } from "./TabelbasePanel";
+export { PembukuanPanel } from "./pembukuan/PembukuanPanel";
+export { TabelbasePanel } from "./tabelbase/TabelbasePanel";
+export { ArsipPenjualanPanel } from "./arsip/ArsipPenjualanPanel";
