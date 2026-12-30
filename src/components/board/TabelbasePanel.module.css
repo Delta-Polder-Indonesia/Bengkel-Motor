@@ -19,6 +19,8 @@
 
 .nvrWindow {
   flex: 1;
+  min-height: 0;
+  min-width: 0;
   width: 100%;
   max-width: none;
   margin: 0;
@@ -79,7 +81,8 @@
 .workspace {
   display: flex;
   flex: 1;
-  min-height: 540px;
+  min-height: 0;
+  min-width: 0;
   background: #ffffff;
 }
 
@@ -125,6 +128,7 @@
 
 .contentArea {
   flex: 1;
+  min-height: 0;
   min-width: 0;
   padding: 14px 18px 18px;
   background: #ffffff;
@@ -134,6 +138,7 @@
 
 .innerFrame {
   flex: 1;
+  min-height: 0;
   min-width: 0;
   border: 1px solid #d4d4d8;
   border-radius: 6px;
@@ -200,6 +205,35 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+}
+
+/* Tabel bawah: header + empat baris; data tambahan discroll native. */
+.tableBoxBottom {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+.tableBoxBottom .tableScrollX {
+  /* Header + empat baris, termasuk border. */
+  max-height: 147px;
+  overflow-x: auto;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d4d4d8 transparent;
+}
+
+.tableBoxTop .dvrTable thead,
+.tableBoxBottom .dvrTable thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.tableBoxTop .dvrTable thead th,
+.tableBoxBottom .dvrTable thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
 }
 
 .tableScrollX {
@@ -585,6 +619,16 @@
     white-space: nowrap;
     padding: 10px 14px;
     font-size: 13px;
+  }
+
+  .bottomControls .btnGroupLeft {
+    flex-wrap: wrap;
+  }
+
+  .bottomControls .dvrBtn {
+    min-width: 0;
+    padding-right: 8px;
+    padding-left: 8px;
   }
 }
 
