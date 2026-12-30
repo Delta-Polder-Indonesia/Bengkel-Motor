@@ -1,10 +1,27 @@
+/*
+ * WorkshopPanel — Beranda: tangga filter di kiri dan tabel inventaris
+ * di kanan. Panel dikunci setinggi area konten; isi yang melebihi
+ * discroll di dalam panel masing-masing (vertikal untuk tabel).
+ * Nilai warna mengikuti fondasi App.
+ */
+
 .panelLayout {
-  display: grid;
-  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
-  gap: 16px;
+  display: flex;
+  flex-direction: column;
   padding: 8px 24px 32px;
+  flex: 1 1 auto;
   min-height: 0;
-  flex: 1;
+}
+
+/* ---------------- Grid panel ---------------- */
+
+.boardGrid {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 16px;
+  flex: 1 1 auto;
+  min-height: 0;
   align-items: stretch;
 }
 
@@ -19,66 +36,26 @@
 
 .collectionPanel {
   padding: 8px;
+  overflow-y: auto;
 }
 
-.categoryButton,
-.subcategoryButton {
+.contentPanel {
   display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: 40px;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: #111111;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-.categoryButton {
-  gap: 8px;
-  font-weight: 600;
-}
-
-.categoryButton:hover,
-.subcategoryButton:hover {
-  background: #f2f2f2;
-}
-
-.chevron {
-  display: inline-flex;
-  justify-content: center;
-  width: 14px;
-  font-size: 18px;
-  line-height: 1;
-}
-
-.subcategoryList {
-  margin: 2px 0 4px 22px;
-  padding: 0;
-  list-style: none;
-}
-
-.subcategoryButton {
-  min-height: 36px;
-  padding-left: 12px;
-}
-
-.selectedCategory {
-  background: #eeeeee;
-  font-weight: 600;
-}
+/* ---------------- Tabel ---------------- */
 
 .tableViewport {
-  width: 100%;
-  overflow-x: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
 }
 
 .inventoryTable {
   width: 100%;
-  min-width: 980px;
+  min-width: 960px;
   table-layout: fixed;
   border-collapse: collapse;
   color: #222222;
@@ -86,9 +63,22 @@
   text-align: left;
 }
 
+.colNo { width: 46px; }
+.colKode { width: 88px; }
+.colNama { width: 220px; }
+.colKategori { width: 128px; }
+.colMerk { width: 116px; }
+.colTanggal { width: 104px; }
+.colStok { width: 74px; }
+.colSisa { width: 74px; }
+.colHarga { width: 106px; }
+
 .inventoryTable th {
-  height: 52px;
-  padding: 6px 12px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 48px;
+  padding: 6px 10px;
   border: 0;
   border-bottom: 1px solid #d8d8d8;
   background: #f7f7f6;
@@ -104,13 +94,15 @@
 }
 
 .inventoryTable td {
-  height: 48px;
-  padding: 0 12px;
+  height: 46px;
+  padding: 0 10px;
   border: 0;
   border-bottom: 1px solid #eeeeec;
   color: #292929;
   font-size: 13px;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .inventoryTable tbody tr {
@@ -133,6 +125,25 @@
   font-variant-numeric: tabular-nums;
 }
 
+.inventoryTable td.emptyCell {
+  padding: 24px 10px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* Caption hanya untuk screen reader; tidak tampil di atas panel. */
+.tableCaption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .inventoryTable tbody tr {
     transition: none;
@@ -141,7 +152,6 @@
 
 @media (max-width: 900px) {
   .panelLayout {
-    grid-template-columns: minmax(210px, 250px) minmax(0, 1fr);
     padding-right: 16px;
     padding-left: 16px;
   }
@@ -149,8 +159,11 @@
 
 @media (max-width: 680px) {
   .panelLayout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
     padding: 4px 12px 24px;
+  }
+
+  .boardGrid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
   }
 }

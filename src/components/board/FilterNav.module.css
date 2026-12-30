@@ -1,0 +1,89 @@
+/*
+ * FilterNav — tangga filter kiri (kategori → jenis → merek).
+ * Ukuran huruf, warna, dan jarak mengikuti panel beranda.
+ */
+
+.filterNav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.navList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  /* Indentasi bertingkat: makin dalam, makin masuk. */
+  padding-inline-start: calc(var(--kedalaman, 0) * 10px);
+  list-style: none;
+}
+
+.navItem {
+  min-width: 0;
+}
+
+.navButton {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #111111;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.navButton:hover {
+  background: #f2f2f2;
+}
+
+.navButton:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
+.navButtonActive {
+  background: #eeeeee;
+  font-weight: 600;
+}
+
+.navButtonTop {
+  font-weight: 600;
+}
+
+.navChevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  color: #777777;
+}
+
+.navChevron svg {
+  width: 14px;
+  height: 14px;
+}
+
+.chevronDown {
+  transform: none;
+}
+
+.chevronRight {
+  transform: rotate(-90deg);
+}
+
+.navLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
