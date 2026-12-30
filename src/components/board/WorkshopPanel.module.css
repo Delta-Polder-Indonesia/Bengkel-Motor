@@ -8,8 +8,7 @@
 .panelLayout {
   display: flex;
   flex-direction: column;
-  /* Panel kiri menempel ke tepi area konten; kolom dilebarkan
-     sebanyak padding lama agar kartu tabel kanan tidak bergeser. */
+  /* Panel kiri Beranda dibatasi 250px; panel kanan mengisi sisa ruang. */
   padding: 8px 0 0;
   flex: 1;
   min-height: 0;
@@ -21,7 +20,7 @@
 
 .boardGrid {
   display: grid;
-  grid-template-columns: clamp(216px, 24vw, 310px) minmax(0, 1fr);
+  grid-template-columns: 250px minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   /* Jarak horizontal mengikuti padding kiri konten Tabelbase. */
   gap: 16px 4px;
@@ -215,7 +214,7 @@
   }
 
   .boardGrid {
-    grid-template-columns: clamp(208px, 24vw, 260px) minmax(0, 1fr);
+    grid-template-columns: 250px minmax(0, 1fr);
   }
 }
 
