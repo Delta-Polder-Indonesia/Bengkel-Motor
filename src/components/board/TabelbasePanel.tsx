@@ -88,6 +88,9 @@ function buatIdBerikutnya(prefix: string, ids: string[], digits = 2) {
 }
 
 function DataTable({ model, isTop = false }: { model: TableModel; isTop?: boolean }) {
+  // Tabel atas tetap enam baris; tabel bawah menampilkan empat baris
+  // dan menyimpan data lainnya di dalam scroll vertikal native.
+  const minimumRows = isTop ? 6 : 4;
   const pilihDenganKeyboard = (
     event: ReactKeyboardEvent<HTMLTableRowElement>,
     onSelect: () => void,
@@ -100,7 +103,7 @@ function DataTable({ model, isTop = false }: { model: TableModel; isTop?: boolea
   };
 
   return (
-    <div className={`${styles.tableBox} ${isTop ? styles.tableBoxTop : ""}`}>
+    <div className={`${styles.tableBox} ${isTop ? styles.tableBoxTop : styles.tableBoxBottom}`}>
       <div className={styles.tableScrollX}>
         <table className={styles.dvrTable}>
           <thead>
@@ -113,7 +116,7 @@ function DataTable({ model, isTop = false }: { model: TableModel; isTop?: boolea
             </tr>
           </thead>
           <tbody>
-            {Array.from({ length: Math.max(6, model.rows.length) }, (_, rowIndex) => {
+            {Array.from({ length: Math.max(minimumRows, model.rows.length) }, (_, rowIndex) => {
               const row = model.rows[rowIndex];
               if (!row) {
                 return (
@@ -524,14 +527,15 @@ export function TabelbasePanel() {
           })),
         },
         bottom: {
-          columns: ["Pit / Jalur", "Ubah", "Hapus", "Status", "ID Mekanik", "Nama Mekanik", "Bidang Keahlian"],
-          rows: mechanicsAssigned.map((item) => {
+          columns: ["No", "Pit / Jalur", "Ubah", "Hapus", "Status", "ID Mekanik", "Nama Mekanik", "Bidang Keahlian"],
+          rows: mechanicsAssigned.map((item, index) => {
             const id = `${item.pit}-${item.id}`;
             return {
               id,
               selected: selectedBottomId === id,
               onSelect: () => setSelectedBottomId(id),
               cells: [
+                index + 1,
                 item.pit,
                 aksiTabel("Ganti Status", () => toggleMechanicStatus(id)),
                 aksiTabel("✕", () => hapusBarisBawah(id, "Mekanik dihapus dari daftar Pit.")),
@@ -567,12 +571,13 @@ export function TabelbasePanel() {
           })),
         },
         bottom: {
-          columns: ["No. Order", "Terima", "Hapus", "Status", "Kode Part", "Nama Barang", "Jumlah Tambah"],
-          rows: partsOrderList.map((item) => ({
+          columns: ["No", "No. Order", "Terima", "Hapus", "Status", "Kode Part", "Nama Barang", "Jumlah Tambah"],
+          rows: partsOrderList.map((item, index) => ({
             id: item.no,
             selected: selectedBottomId === item.no,
             onSelect: () => setSelectedBottomId(item.no),
             cells: [
+              index + 1,
               item.no,
               aksiTabel("Konfirmasi Masuk", () => konfirmasiRestock(item.no)),
               aksiTabel("✕", () => hapusBarisBawah(item.no, "Daftar restock dihapus.")),
@@ -605,14 +610,15 @@ export function TabelbasePanel() {
         })),
       },
       bottom: {
-        columns: ["Antrian", "Nota", "Hapus", "Status", "No. Polisi", "Motor", "Mekanik"],
-        rows: serviceHistory.map((item) => {
+        columns: ["No", "Antrian", "Nota", "Hapus", "Status", "No. Polisi", "Motor", "Mekanik"],
+        rows: serviceHistory.map((item, index) => {
           const id = `${item.antrian}-${item.nopol}`;
           return {
             id,
             selected: selectedBottomId === id,
             onSelect: () => setSelectedBottomId(id),
             cells: [
+              index + 1,
               item.antrian,
               aksiTabel("Cetak", () => showToast(`Mencetak nota untuk ${item.nopol}...`)),
               aksiTabel("✕", () => hapusBarisBawah(id, "Riwayat servis dihapus.")),
