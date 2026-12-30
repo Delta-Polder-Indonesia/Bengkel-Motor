@@ -11,7 +11,7 @@
 .collectionPanel,
 .contentPanel {
   min-width: 0;
-  min-height: 520px;
+  min-height: 0;
   background: #ffffff;
   border: 1px solid #000000;
   border-radius: 10px;
@@ -69,10 +69,6 @@
 .selectedCategory {
   background: #eeeeee;
   font-weight: 600;
-}
-
-.contentPanel {
-  overflow: hidden;
 }
 
 .tableViewport {
@@ -156,11 +152,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     padding: 4px 12px 24px;
-  }
-
-  .collectionPanel,
-  .contentPanel {
-    min-height: 260px;
   }
 
   .collectionPanel {
