@@ -40,8 +40,9 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
 - Sidebar kiri yang bisa dibuka/ditutup — tertutup menampilkan ikon saja
   dengan tooltip hitam di sisi kanannya, terbuka menampilkan label teks
   di samping ikon. Di layar kecil, keadaan terbuka menjadi overlay.
-- Header pencarian dengan tombol cari berdasarkan gambar, serta kontrol
-  profil dan dropdown akun, masing-masing dilengkapi tooltip.
+- Header dengan pencarian nama barang yang langsung menyaring tabel
+  inventaris, tombol cari berdasarkan gambar, serta kontrol profil dan
+  dropdown akun, masing-masing dilengkapi tooltip.
 - Area konten Beranda: tangga filter di kiri (kategori → jenis → merek,
   mis. Oli → 4 tak → AHM) dan tabel inventaris di kanan yang lebarnya
   mengikuti viewport tanpa overflow horizontal.

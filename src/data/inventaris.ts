@@ -141,12 +141,16 @@ export const merekBarang = (barang: Barang): string =>
   barang.jalur[barang.jalur.length - 1];
 
 /**
- * Label kategori untuk kolom tabel: "Oli · 4 tak" untuk oli, dan
- * "Rem"/"Filter"/"Aki" untuk kategori yang tidak punya jenis.
+ * Label kategori untuk kolom tabel. Untuk oli, cukup tampilkan jenisnya
+ * supaya kata "Oli" tidak diulang; "Oli gardan" ditampilkan sebagai
+ * "Gardan". Kategori lain tetap memakai kategori utamanya.
  */
 export function labelKategori(barang: Barang): string {
   const [kategori, jenis] = barang.jalur;
-  return kategori === "Oli" && jenis ? `${kategori} · ${jenis}` : kategori;
+  if (kategori === "Oli" && jenis) {
+    return jenis === "Oli gardan" ? "Gardan" : jenis;
+  }
+  return kategori;
 }
 
 export const formatRupiah = (nilai: number): string =>
