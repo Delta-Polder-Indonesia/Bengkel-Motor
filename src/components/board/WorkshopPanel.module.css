@@ -8,20 +8,23 @@
 .panelLayout {
   display: flex;
   flex-direction: column;
-  /* Sisi kanan dan bawah panel mengikuti tepi viewport. */
-  padding: 8px 0 0 24px;
+  /* Panel kiri menempel ke tepi area konten; kolom dilebarkan
+     sebanyak padding lama agar kartu tabel kanan tidak bergeser. */
+  padding: 8px 0 0;
   flex: 1;
   min-height: 0;
   min-width: 0;
+  font-size: 12px;
 }
 
 /* ---------------- Grid panel ---------------- */
 
 .boardGrid {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
+  grid-template-columns: clamp(216px, 24vw, 310px) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-  gap: 16px;
+  /* Jarak horizontal mengikuti padding kiri konten Tabelbase. */
+  gap: 16px 4px;
   flex: 1;
   min-height: 0;
   min-width: 0;
@@ -34,15 +37,20 @@
   min-height: 0;
   background: #ffffff;
   border: 1px solid #d4d4d8;
-  /* Samakan garis dan sudut panel dengan Pembukuan. */
-  border-radius: 6px;
+  /* Seluruh panel Beranda menggunakan sudut kotak. */
+  border-radius: 0;
 }
 
 .collectionPanel {
-  padding: 8px;
-  overflow-y: auto;
-  /* Samakan ruang napas panel kiri di kanan dan bawah. */
-  margin: 0 8px 8px 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border-color: #e5e7eb;
+  border-radius: 0;
+  /* Jarak ke panel kanan diatur oleh column-gap pada grid. */
+  margin: 0 0 8px 0;
 }
 
 .contentPanel {
@@ -61,8 +69,6 @@
   min-width: 0;
   overflow-x: auto;
   overflow-y: auto;
-  /* Ruang scrollbar selalu dicadangkan supaya lebar isi tak melompat. */
-  scrollbar-gutter: stable;
 }
 
 /* Scrollbar tipis & stabil — aplikasi ini untuk desktop/PC, bukan HP. */
@@ -100,10 +106,7 @@
   width: 100%;
   min-width: 888px;
   table-layout: fixed;
-  /* separate + spacing 0: border thead yang sticky ikut menempel dan
-     tidak tertimpa sel di bawahnya saat scroll. */
-  border-collapse: separate;
-  border-spacing: 0;
+  border-collapse: collapse;
   color: #18181b;
   font-size: 12px;
   text-align: left;
@@ -119,12 +122,12 @@
 
 .inventoryTable th,
 .inventoryTable td {
-  padding: 10px 12px;
-  border: 0;
-  border-bottom: 1px solid #ececef;
+  padding: 7px 10px;
+  border-right: 1px solid #e4e4e7;
+  border-bottom: 1px solid #e4e4e7;
   color: #18181b;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: normal;
   text-align: left;
   vertical-align: middle;
   white-space: nowrap;
@@ -136,12 +139,13 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  height: 44px;
-  background: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
+  padding: 8px 10px;
+  background: #f4f4f5;
+  border-right: 1px solid #d4d4d8;
+  border-bottom: 1px solid #d4d4d8;
   color: #18181b;
-  font-weight: 700;
-  white-space: normal;
+  font-weight: 600;
+  white-space: nowrap;
   overflow-wrap: anywhere;
 }
 
@@ -150,7 +154,7 @@
 }
 
 .inventoryTable tbody tr:hover {
-  background: #f8f8f7;
+  background: #f4f4f5;
 }
 
 /* NO. — rata tengah */
@@ -180,12 +184,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Kolom terakhir diberi ruang ekstra supaya teks tak menempel scrollbar. */
-.inventoryTable th:last-child,
-.inventoryTable td:last-child {
-  padding-right: 22px;
-}
-
 .inventoryTable td.emptyCell {
   padding: 24px 12px;
   color: var(--text-secondary);
@@ -213,13 +211,21 @@
 
 @media (max-width: 900px) {
   .panelLayout {
-    padding-left: 16px;
+    padding-left: 0;
+  }
+
+  .boardGrid {
+    grid-template-columns: clamp(208px, 24vw, 260px) minmax(0, 1fr);
   }
 }
 
 @media (max-width: 680px) {
   .panelLayout {
-    padding: 4px 0 0 12px;
+    padding: 4px 0 0;
+  }
+
+  .collectionPanel {
+    margin-right: 8px;
   }
 
   .boardGrid {

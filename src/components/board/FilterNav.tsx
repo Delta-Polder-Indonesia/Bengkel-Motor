@@ -1,6 +1,10 @@
-import type { CSSProperties } from "react";
-// Ikon hanya diambil lewat pintu ikon (../icons).
-import { ChevronDownIcon } from "../icons";
+import {
+  CategoryFolderIcon,
+  CategoryLeafIcon,
+  ChevronDownIcon,
+  GridCategoryIcon,
+  ToggleAllCategoriesIcon,
+} from "../icons";
 // Data hanya diambil lewat pintu data (../../data).
 import type { Barang } from "../../data";
 // Style komponen ini terkurung di modulnya sendiri.
@@ -14,8 +18,8 @@ export interface NavNode {
 
 /**
  * Susun tangga navigasi dari jalur tiap barang.
- * ["Oli", "4 tak", "AHM"] menjadi Oli → 4 tak → AHM;
- * ["Rem", "Nissin"] menjadi Rem → Nissin. Urutan mengikuti data.
+ * ["Oli", "4 tak", "AHM"] untuk oli, atau ["Rem", "Nissin"]
+ * untuk kategori tanpa jenis.
  */
 export function bangunPohonNav(daftarBarang: Barang[]): NavNode[] {
   const akar: NavNode[] = [];
@@ -38,60 +42,99 @@ export function samaJalur(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((segmen, i) => segmen === b[i]);
 }
 
-const kunciJalur = (jalur: readonly string[]): string => jalur.join(" / ");
+const kunciJalur = (jalur: string[]) => jalur.join(" / ");
+
+/** Kumpulkan kunci semua folder agar tombol buka/tutup semua bekerja serentak. */
+export function kumpulkanJalurKategori(pohon: NavNode[]): string[] {
+  const kunci: string[] = [];
+
+  const kunjungi = (nodes: NavNode[], parent: string[] = []) => {
+    nodes.forEach((node) => {
+      const jalur = [...parent, node.label];
+      if (node.children.length > 0) {
+        kunci.push(kunciJalur(jalur));
+        kunjungi(node.children, jalur);
+      }
+    });
+  };
+
+  kunjungi(pohon);
+  return kunci;
+}
+
+/** Hitung jumlah daun (merek/barang) pada sebuah kategori. */
+function hitungDaun(node: NavNode): number {
+  if (node.children.length === 0) return 1;
+  return node.children.reduce((total, child) => total + hitungDaun(child), 0);
+}
 
 interface FilterNavProps {
   pohon: NavNode[];
   jalurTerpilih: readonly string[];
   terbuka: ReadonlySet<string>;
+  semuaTerbuka: boolean;
   onPilih: (jalur: string[]) => void;
   onSemua: () => void;
+  onToggleSemua: () => void;
 }
 
-/**
- * FilterNav — tangga filter kiri: Semua Barang, lalu kategori yang bisa
- * dibuka bertingkat (Oli → 4 tak → AHM). Klik satu titik untuk menyaring
- * tabel sekaligus membuka anaknya; klik titik yang sama lagi untuk turun
- * satu level.
- */
+/** Panel navigasi kategori dengan header, tree, dan badge. */
 export function FilterNav({
   pohon,
   jalurTerpilih,
   terbuka,
+  semuaTerbuka,
   onPilih,
   onSemua,
+  onToggleSemua,
 }: FilterNavProps) {
   const semuaAktif = jalurTerpilih.length === 0;
 
   return (
-    <nav className={styles.filterNav} aria-label="Navigasi jenis barang">
-      <button
-        type="button"
+    <nav className={styles.filterNav} aria-label="Navigasi kategori barang">
+      <div
         className={[
-          styles.navButton,
-          semuaAktif ? styles.navButtonActive : "",
+          styles.sidebarHeader,
+          semuaAktif ? styles.sidebarHeaderActive : "",
         ]
           .filter(Boolean)
           .join(" ")}
-        aria-pressed={semuaAktif}
-        onClick={onSemua}
       >
-        Semua Barang
-      </button>
+        <button
+          type="button"
+          className={styles.headerMain}
+          aria-pressed={semuaAktif}
+          onClick={onSemua}
+        >
+          <GridCategoryIcon className={styles.headerIcon} />
+          <span>Semua Barang</span>
+        </button>
+        <button
+          type="button"
+          className={styles.iconButton}
+          aria-label="Buka atau tutup semua folder"
+          aria-expanded={semuaTerbuka}
+          title="Buka / Tutup Semua Kategori"
+          onClick={onToggleSemua}
+        >
+          <ToggleAllCategoriesIcon />
+        </button>
+      </div>
 
-      <ul className={styles.navList}>
-        {pohon.map((node) => (
-          <NavCabang
-            key={node.label}
-            node={node}
-            jalur={[node.label]}
-            jalurTerpilih={jalurTerpilih}
-            terbuka={terbuka}
-            onPilih={onPilih}
-            kedalaman={0}
-          />
-        ))}
-      </ul>
+      <div className={styles.treeBody}>
+        <ul className={styles.navList}>
+          {pohon.map((node) => (
+            <NavCabang
+              key={node.label}
+              node={node}
+              jalur={[node.label]}
+              jalurTerpilih={jalurTerpilih}
+              terbuka={terbuka}
+              onPilih={onPilih}
+            />
+          ))}
+        </ul>
+      </div>
     </nav>
   );
 }
@@ -102,7 +145,6 @@ interface NavCabangProps {
   jalurTerpilih: readonly string[];
   terbuka: ReadonlySet<string>;
   onPilih: (jalur: string[]) => void;
-  kedalaman: number;
 }
 
 function NavCabang({
@@ -111,9 +153,9 @@ function NavCabang({
   jalurTerpilih,
   terbuka,
   onPilih,
-  kedalaman,
 }: NavCabangProps) {
-  const terbukaNode = terbuka.has(kunciJalur(jalur));
+  const kunci = kunciJalur(jalur);
+  const terbukaNode = terbuka.has(kunci);
   const terpilih = samaJalur(jalurTerpilih, jalur);
   const punyaAnak = node.children.length > 0;
 
@@ -131,21 +173,37 @@ function NavCabang({
         aria-pressed={terpilih}
         onClick={() => onPilih(jalur)}
       >
-        <span className={styles.navChevron} aria-hidden="true">
+        <span className={styles.rowLeft}>
           {punyaAnak && (
-            <ChevronDownIcon
-              className={terbukaNode ? styles.chevronDown : styles.chevronRight}
-            />
+            <span className={styles.navChevron} aria-hidden="true">
+              <ChevronDownIcon
+                className={terbukaNode ? styles.chevronDown : styles.chevronRight}
+              />
+            </span>
           )}
+          {punyaAnak ? (
+            <CategoryFolderIcon className={styles.nodeIcon} />
+          ) : (
+            <CategoryLeafIcon className={styles.nodeIcon} />
+          )}
+          <span
+            className={[
+              styles.navLabel,
+              punyaAnak ? styles.categoryLabel : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          >
+            {node.label}
+          </span>
         </span>
-        <span className={styles.navLabel}>{node.label}</span>
+        {punyaAnak && (
+          <span className={styles.countBadge}>{hitungDaun(node)}</span>
+        )}
       </button>
 
       {punyaAnak && terbukaNode && (
-        <ul
-          className={styles.navList}
-          style={{ "--kedalaman": kedalaman + 1 } as CSSProperties}
-        >
+        <ul className={`${styles.navList} ${styles.navChildren}`}>
           {node.children.map((anak) => (
             <NavCabang
               key={anak.label}
@@ -154,7 +212,6 @@ function NavCabang({
               jalurTerpilih={jalurTerpilih}
               terbuka={terbuka}
               onPilih={onPilih}
-              kedalaman={kedalaman + 1}
             />
           ))}
         </ul>
