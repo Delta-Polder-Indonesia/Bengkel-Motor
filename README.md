@@ -44,8 +44,9 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
   inventaris, tombol cari berdasarkan gambar, serta kontrol profil dan
   dropdown akun, masing-masing dilengkapi tooltip.
 - Area konten Beranda: tangga filter di kiri (kategori → jenis → merek,
-  mis. Oli → 4 tak → AHM) dan tabel inventaris di kanan yang lebarnya
-  mengikuti viewport tanpa overflow horizontal.
+  mis. Oli → 4 tak → AHM) dan tabel inventaris di kanan yang mengisi sisa
+  wrapper hingga tepi kanan dan bawah viewport; scroll vertikal berada di
+  dalam kontainer tabel.
 - Arsitektur komponen satu pintu: semua komponen hanya diexport melalui
   `src/components/index.ts`, ikon melalui `src/components/icons/index.ts`,
   dan data melalui `src/data/index.ts`.
