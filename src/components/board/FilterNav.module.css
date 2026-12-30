@@ -1,12 +1,99 @@
 /*
- * FilterNav — tangga filter kiri (kategori → jenis → merek).
- * Ukuran huruf dan warna mengikuti tipografi panel Pembukuan.
+ * FilterNav — panel navigasi kategori pada Beranda.
+ * Panel dan baris navigasi menggunakan sudut kotak.
  */
 
 .filterNav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  height: 100%;
+  min-height: 0;
+  background: #ffffff;
+  color: #111827;
+  font-family: inherit;
+}
+
+/* Header root: Semua Barang */
+.sidebarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #e5e7eb;
+  transition: background-color 150ms ease;
+}
+
+.sidebarHeader:hover {
+  background-color: #f3f4f6;
+}
+
+.sidebarHeaderActive,
+.sidebarHeaderActive:hover {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+}
+
+.headerMain {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.headerIcon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  color: #2563eb;
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.iconButton:hover {
+  background-color: #e2e8f0;
+  color: #111827;
+}
+
+.iconButton svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Tree kategori */
+.treeBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 10px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: #d4d4d8 transparent;
 }
 
 .navList {
@@ -14,9 +101,16 @@
   flex-direction: column;
   gap: 2px;
   margin: 0;
-  /* Indentasi bertingkat: makin dalam, makin masuk. */
-  padding-inline-start: calc(var(--kedalaman, 0) * 10px);
+  padding: 0;
   list-style: none;
+}
+
+.navChildren {
+  margin-top: 2px;
+  margin-bottom: 4px;
+  margin-left: 17px;
+  padding-left: 10px;
+  border-left: 1.5px solid #e2e8f0;
 }
 
 .navItem {
@@ -26,47 +120,56 @@
 .navButton {
   display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: space-between;
+  gap: 7px;
   width: 100%;
-  min-height: 36px;
-  padding: 6px 8px;
+  min-width: 0;
+  padding: 7px 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 0;
   background: transparent;
-  color: #18181b;
+  color: #374151;
   font: inherit;
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 13.5px;
   line-height: 1.4;
   text-align: left;
   cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .navButton:hover {
-  background: #f2f2f2;
+  background-color: #f3f4f6;
+  color: #111827;
 }
 
-.navButton:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: -2px;
+.navButtonActive,
+.navButtonActive:hover {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
 }
 
-.navButtonActive {
-  background: #eeeeee;
-  font-weight: 700;
+.rowLeft {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 7px;
+  min-width: 0;
 }
 
 .navChevron {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 14px;
   width: 14px;
   height: 14px;
-  flex: 0 0 14px;
-  color: #777777;
+  color: #6b7280;
+  transition: transform 180ms ease, color 140ms ease;
 }
 
 .navChevron svg {
+  display: block;
   width: 14px;
   height: 14px;
 }
@@ -79,8 +182,90 @@
   transform: rotate(-90deg);
 }
 
+.nodeIcon {
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  color: #6b7280;
+}
+
+.navButtonActive .navChevron,
+.navButtonActive .nodeIcon {
+  color: #1d4ed8;
+}
+
 .navLabel {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.categoryLabel {
+  color: #111827;
+  font-weight: 500;
+}
+
+.navButtonActive .navLabel,
+.navButtonActive .categoryLabel {
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+/* Badge jumlah daun pada kategori */
+.countBadge {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: #f1f5f9;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.navButtonActive .countBadge {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.headerMain:focus-visible,
+.iconButton:focus-visible,
+.navButton:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.navButton:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (max-width: 900px) {
+  .sidebarHeader {
+    padding: 12px;
+  }
+
+  .treeBody {
+    padding: 8px;
+  }
+}
+
+@media (max-width: 680px) {
+  .filterNav {
+    height: auto;
+  }
+
+  .treeBody {
+    flex: 0 1 auto;
+    max-height: 72vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebarHeader,
+  .iconButton,
+  .navButton,
+  .navChevron {
+    transition: none;
+  }
 }

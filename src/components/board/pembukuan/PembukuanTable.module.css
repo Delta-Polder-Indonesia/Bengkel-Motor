@@ -49,8 +49,7 @@
   width: 100%;
   min-width: 1236px;
   table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 0;
+  border-collapse: collapse;
   color: #18181b;
   font-size: 12px;
   text-align: left;
@@ -58,10 +57,11 @@
 
 .jadwalTable th,
 .jadwalTable td {
-  padding: 8px 10px;
-  border-bottom: 1px solid #d4d4d8;
+  padding: 7px 10px;
+  border-right: 1px solid #e4e4e7;
+  border-bottom: 1px solid #e4e4e7;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: normal;
   vertical-align: middle;
 }
 
@@ -69,15 +69,22 @@
   position: sticky;
   top: 0;
   z-index: 1;
+  padding: 8px 10px;
+  border-right: 1px solid #d4d4d8;
+  border-bottom: 1px solid #d4d4d8;
   background-color: #f4f4f5;
   color: #18181b;
-  font-weight: 700;
+  font-weight: 600;
   text-align: left;
 }
 
 .jadwalTable td {
   color: #18181b;
   text-align: left;
+}
+
+.jadwalTable tbody tr:hover {
+  background: #f4f4f5;
 }
 
 .jadwalTable th:first-child,
@@ -112,8 +119,8 @@
 }
 
 .emptyTitle {
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   color: #18181b;
   margin-bottom: 8px;
 }

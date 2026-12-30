@@ -1,7 +1,12 @@
 import { useMemo, useState } from "react";
 // Data hanya diambil lewat pintu data (../../data).
 import { barangContoh, formatRupiah, labelKategori, merekBarang } from "../../data";
-import { FilterNav, bangunPohonNav, samaJalur } from "./FilterNav";
+import {
+  FilterNav,
+  bangunPohonNav,
+  kumpulkanJalurKategori,
+  samaJalur,
+} from "./FilterNav";
 import styles from "./WorkshopPanel.module.css";
 
 const JUMLAH_KOLOM = 7;
@@ -20,8 +25,17 @@ interface WorkshopPanelProps {
 
 export function WorkshopPanel({ kataKunci }: WorkshopPanelProps) {
   const pohonNav = useMemo(() => bangunPohonNav(barangContoh), []);
+  const jalurKategori = useMemo(
+    () => kumpulkanJalurKategori(pohonNav),
+    [pohonNav],
+  );
   const [jalurTerpilih, setJalurTerpilih] = useState<string[]>([]);
-  const [terbuka, setTerbuka] = useState<ReadonlySet<string>>(() => new Set());
+  const [terbuka, setTerbuka] = useState<ReadonlySet<string>>(
+    () => new Set(jalurKategori),
+  );
+  const semuaTerbuka =
+    jalurKategori.length > 0 &&
+    jalurKategori.every((kunci) => terbuka.has(kunci));
 
   const kataKunciNormal = kataKunci.trim().toLocaleLowerCase("id-ID");
   const barangTampilan = barangContoh.filter((barang) => {
@@ -61,6 +75,10 @@ export function WorkshopPanel({ kataKunci }: WorkshopPanelProps) {
 
   const pilihSemua = () => setJalurTerpilih([]);
 
+  const toggleSemua = () => {
+    setTerbuka(semuaTerbuka ? new Set<string>() : new Set(jalurKategori));
+  };
+
   const labelFilter = jalurTerpilih.length ? jalurTerpilih.join(" › ") : null;
 
   return (
@@ -71,8 +89,10 @@ export function WorkshopPanel({ kataKunci }: WorkshopPanelProps) {
             pohon={pohonNav}
             jalurTerpilih={jalurTerpilih}
             terbuka={terbuka}
+            semuaTerbuka={semuaTerbuka}
             onPilih={pilihJalur}
             onSemua={pilihSemua}
+            onToggleSemua={toggleSemua}
           />
         </div>
 
