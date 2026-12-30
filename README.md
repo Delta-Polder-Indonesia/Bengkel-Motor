@@ -29,10 +29,9 @@ sudah tercermin pada navigasi kiri:
   dari bengkel ke pelanggan.
 - **Pengaturan** — pengaturan panel dan profil bengkel.
 
-Nama-nama di atas adalah label navigasi pada tahap template. Template Beranda
-dan Pembukuan sudah tersedia; halaman modul lain serta data bengkel nyata
-adalah arah pengembangan selanjutnya (ringkasan di bawah, rincian tahapnya
-ada di [.agent.md](.agent.md)).
+Nama-nama di atas adalah label navigasi pada tahap template. Template Beranda,
+Pembukuan, dan Tabelbase sudah tersedia; halaman modul lain serta data bengkel
+nyata adalah arah pengembangan selanjutnya (ringkasan di bawah).
 
 ## Yang Sudah Tersedia
 
@@ -53,6 +52,10 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
   mekanik tersebut di panel kanan. Saat ada absensi, tombol absensi mengisi
   lebar panel dan berada di bawahnya. Absensi disimpan sementara di state
   panel; nama dan hasil pekerjaan contoh hanya untuk pratinjau desain.
+- Panel Tabelbase: tab Mekanik, Servis, Transaksi, Stok Barang, dan Sistem,
+  menu samping, sub-tab, dua tabel, pencarian/filter, formulir modal, serta
+  notifikasi. Perubahan data disimpan sementara di state panel; seluruh data
+  contoh hanya untuk pratinjau desain.
 - Arsitektur komponen satu pintu: semua komponen hanya diexport melalui
   `src/components/index.ts`, ikon melalui `src/components/icons/index.ts`,
   dan data melalui `src/data/index.ts`.
@@ -64,18 +67,19 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
 
 Repository ini berada pada **tahap template antarmuka**. Beranda berisi
 contoh inventaris statis (tangga filter + tabel) sebagai pola tata letak;
-Pembukuan berisi template jadwal mekanik dengan tabel 10 kolom dan data contoh
-untuk pratinjau desain. Halaman modul lain dan data bengkel nyata belum ada. Belum ada backend,
-database, autentikasi, maupun transaksi yang berjalan. Struktur kode
-sengaja dibuat agar tahap berikutnya tinggal mengisi halaman dan data per
-modul, bukan merombak fondasi.
+Pembukuan berisi template jadwal mekanik dengan tabel 10 kolom; Tabelbase
+berisi template dua tabel dengan data contoh untuk pratinjau desain. Halaman
+modul lain dan data bengkel nyata belum ada. Belum ada backend, database,
+autentikasi, maupun transaksi yang berjalan. Struktur kode sengaja dibuat
+agar tahap berikutnya tinggal mengisi halaman dan data per modul, bukan
+merombak fondasi.
 
 ## Arah Pengembangan
 
 1. Perapihan konten template, termasuk penghapusan slot gambar placeholder
    yang tidak terpakai.
-2. Halaman per modul navigasi (Beranda, Pembukuan, Tabelbase,
-   Tambah produk, Notifikasi, Pesan, Pengaturan).
+2. Halaman per modul navigasi yang tersisa (Tambah produk, Notifikasi,
+   Pesan, Pengaturan).
 3. Model data bengkel: pelanggan, kendaraan, layanan servis, sparepart,
    dan transaksi pembukuan.
 4. Backend, database, dan autentikasi pengguna bengkel.

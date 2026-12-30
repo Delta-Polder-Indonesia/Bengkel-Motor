@@ -104,8 +104,8 @@
      tidak tertimpa sel di bawahnya saat scroll. */
   border-collapse: separate;
   border-spacing: 0;
-  color: #222222;
-  font-size: 13px;
+  color: #18181b;
+  font-size: 12px;
   text-align: left;
 }
 
@@ -122,10 +122,8 @@
   padding: 10px 12px;
   border: 0;
   border-bottom: 1px solid #ececef;
-  color: #292929;
-  font-family: "Pin Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 16px;
-  font-weight: 700;
+  color: #18181b;
+  font-size: 12px;
   line-height: 1.4;
   text-align: left;
   vertical-align: middle;
@@ -141,11 +139,8 @@
   height: 44px;
   background: #ffffff;
   border-bottom: 1px solid #e5e7eb;
-  color: #555555;
-  font-size: 16px;
+  color: #18181b;
   font-weight: 700;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -162,7 +157,6 @@
 .inventoryTable th:nth-child(1),
 .inventoryTable td:nth-child(1) {
   text-align: center;
-  color: #777777;
 }
 
 /* KODE, NAMA BARANG, KATEGORI, MERK BARANG — rata kiri */

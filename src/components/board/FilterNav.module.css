@@ -1,6 +1,6 @@
 /*
  * FilterNav — tangga filter kiri (kategori → jenis → merek).
- * Ukuran huruf, warna, dan jarak mengikuti panel beranda.
+ * Ukuran huruf dan warna mengikuti tipografi panel Pembukuan.
  */
 
 .filterNav {
@@ -33,11 +33,10 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #111111;
+  color: #18181b;
   font: inherit;
-  font-family: "Pin Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 400;
   line-height: 1.4;
   text-align: left;
   cursor: pointer;
@@ -54,10 +53,6 @@
 
 .navButtonActive {
   background: #eeeeee;
-  font-weight: 700;
-}
-
-.navButtonTop {
   font-weight: 700;
 }
 

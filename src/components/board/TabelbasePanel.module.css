@@ -1,0 +1,595 @@
+/*
+ * TabelbasePanel — tata letak mengikuti HTML referensi.
+ * Warna dan effect diadaptasi ke fondasi repo tanpa mengubah struktur panel.
+ */
+
+.tabelbasePage {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  justify-content: flex-start;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  padding: 8px;
+  overflow: auto;
+  background: #ffffff;
+  color: #18181b;
+}
+
+.nvrWindow {
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  background: #ffffff;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.mainNav {
+  display: flex;
+  background: #f4f4f5;
+  border-bottom: 1px solid #d4d4d8;
+  overflow-x: auto;
+}
+
+.mainTab {
+  flex: 1;
+  min-width: 140px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0;
+  cursor: pointer;
+  border: 0;
+  border-right: 1px solid #d4d4d8;
+  border-radius: 0;
+  background: #ffffff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.mainTab:hover:not(.mainTabActive) {
+  background: #e4e4e7;
+}
+
+.mainTabActive {
+  background: #e4e4e7;
+  color: #18181b;
+  border-bottom: 1px solid #18181b;
+  font-weight: 500;
+}
+
+.mainTab svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: #18181b;
+}
+
+.workspace {
+  display: flex;
+  flex: 1;
+  min-height: 540px;
+  background: #ffffff;
+}
+
+.sidebar {
+  width: 195px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 8px;
+  background: #f4f4f5;
+  border-right: 1px solid #d4d4d8;
+}
+
+.sideItem {
+  width: 100%;
+  padding: 11px 20px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+}
+
+.sideItem:hover:not(.sideItemActive) {
+  background: #e4e4e7;
+}
+
+.sideItemActive {
+  background: #e4e4e7;
+  color: #18181b;
+  font-weight: 500;
+  border-top: 1px solid #d4d4d8;
+  border-bottom: 1px solid #d4d4d8;
+}
+
+.contentArea {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 18px 18px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+
+.innerFrame {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  background: #ffffff;
+  padding: 12px 16px 2px;
+  display: flex;
+  flex-direction: column;
+}
+
+.subTabs {
+  display: flex;
+  border-bottom: 1px solid #d4d4d8;
+  margin-bottom: 10px;
+  padding-left: 0;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.subTab {
+  position: relative;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #5f5f5f;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.subTabActive {
+  background: transparent;
+  color: #5f5f5f;
+  font-weight: 400;
+  border: 0;
+}
+
+.subTabActive::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: #81b64c;
+}
+
+.tableBox {
+  border: 1px solid #d4d4d8;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tableBoxTop {
+  flex: 1;
+  min-height: 0;
+}
+
+.tableBoxTop .tableScrollX {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tableScrollX {
+  overflow-x: auto;
+}
+
+.dvrTable {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+  color: #18181b;
+  font-size: 13.5px;
+  text-align: left;
+}
+
+.dvrTable thead th {
+  background: #f4f4f5;
+  color: #18181b;
+  font-weight: 400;
+  font-size: 14px;
+  padding: 7px 10px;
+  text-align: left;
+  border-bottom: 1px solid #d4d4d8;
+  white-space: nowrap;
+}
+
+.dvrTable tbody tr {
+  height: 29px;
+  cursor: pointer;
+}
+
+.dvrTable tbody tr:nth-child(odd) {
+  background: #ffffff;
+}
+
+.dvrTable tbody tr:nth-child(even) {
+  background: #f4f4f5;
+}
+
+.dvrTable tbody tr:hover {
+  background: #e4e4e7;
+}
+
+.dvrTable tbody tr.selectedRow,
+.dvrTable tbody tr.selectedRow:hover {
+  background: #e4e4e7;
+  outline: 1px solid #81b64c;
+  outline-offset: -1px;
+}
+
+.dvrTable td {
+  padding: 4px 10px;
+  font-size: 13.5px;
+  color: #18181b;
+  white-space: nowrap;
+}
+
+.dvrTable td:first-child,
+.dvrTable th:first-child {
+  border-right: 1px solid #d4d4d8;
+  width: 48px;
+  text-align: center;
+}
+
+.midControls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 10px 0 8px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btnGroupLeft {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.dvrBtn {
+  background: #81b64c;
+  border: 1px solid #81b64c;
+  border-radius: 6px;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 14px;
+  padding: 4px 18px;
+  min-width: 102px;
+  height: 30px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.4;
+}
+
+.dvrBtn:hover {
+  background: #73a640;
+  border-color: #73a640;
+}
+
+.dvrBtn:active {
+  transform: translateY(1px);
+}
+
+.filterBox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #18181b;
+}
+
+.dvrSelect,
+.dvrInput {
+  background: #ffffff;
+  border: 1px solid #d4d4d8;
+  border-radius: 5px;
+  color: #18181b;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 14px;
+  height: 30px;
+  outline: none;
+}
+
+.dvrSelect {
+  min-width: 155px;
+  cursor: pointer;
+}
+
+.filterBox::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 1px;
+  width: 28px;
+  height: 32px;
+  transform: translateY(-50%);
+  border-left: 1px solid #d4d4d8;
+  border-radius: 0 5px 5px 0;
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='18' viewBox='0 0 12 18'%3E%3Cpath d='m3 6 3-3 3 3M3 12l3 3 3-3' fill='none' stroke='%235f5f5f' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 18px;
+  pointer-events: none;
+}
+
+.filterSelectInput {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 200px;
+  min-width: 200px;
+  height: 34px;
+  padding: 0 42px 0 12px;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #18181b;
+  color-scheme: light;
+  cursor: pointer;
+}
+
+.filterSelectInput option {
+  background: #ffffff;
+  color: #18181b;
+}
+
+.formRow .dvrSelect {
+  width: 100%;
+}
+
+.dvrInput:focus,
+.dvrSelect:focus {
+  border-color: #81b64c;
+}
+
+.sectionDivider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 8px;
+  color: #18181b;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+.sectionDivider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #d4d4d8;
+}
+
+.bottomControls {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 2px;
+  padding-top: 0;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tblAction,
+.tblDel {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tblAction {
+  text-decoration: underline;
+}
+
+.tblAction:hover {
+  color: #73a640;
+}
+
+.tblDel {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tblDel:hover {
+  color: #18181b;
+}
+
+.lowStock {
+  color: #18181b;
+  font-weight: 700;
+}
+
+.statusBadge {
+  display: inline;
+  padding: 1px 7px;
+  border-radius: 3px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.statusReady {
+  background: #f4f4f5;
+  color: #18181b;
+  border: 1px solid #81b64c;
+}
+
+.statusBusy {
+  background: #ffffff;
+  color: #18181b;
+  border: 1px solid #d4d4d8;
+}
+
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 24, 27, 0.35);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+  padding: 16px;
+}
+
+.modalOverlayOpen {
+  display: flex;
+}
+
+.modalBox {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.modalHeader {
+  background: #f4f4f5;
+  padding: 8px 16px;
+  font-size: 15px;
+  font-weight: 500;
+  border-bottom: 1px solid #d4d4d8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modalClose {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modalForm {
+  display: contents;
+}
+
+.modalBody {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.formRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.formRow label {
+  font-size: 13px;
+  color: #18181b;
+}
+
+.modalFooter {
+  padding: 10px 16px;
+  background: #f4f4f5;
+  border-top: 1px solid #d4d4d8;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.toastMsg {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #18181b;
+  border: 1px solid #18181b;
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  z-index: 1000;
+}
+
+.mainTab:focus-visible,
+.sideItem:focus-visible,
+.subTab:focus-visible,
+.dvrBtn:focus-visible,
+.tblAction:focus-visible,
+.tblDel:focus-visible,
+.modalClose:focus-visible {
+  outline: 1px solid #81b64c;
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .workspace {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    padding-top: 0;
+    border-right: none;
+    border-bottom: 1px solid #d4d4d8;
+  }
+
+  .sideItem {
+    width: auto;
+    white-space: nowrap;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dvrBtn:active {
+    transform: none;
+  }
+}
