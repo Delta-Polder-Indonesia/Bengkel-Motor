@@ -153,8 +153,4 @@
     gap: 12px;
     padding: 4px 12px 24px;
   }
-
-  .collectionPanel {
-    min-height: 0;
-  }
 }
