@@ -3,4 +3,5 @@
  */
 
 export { Sidebar } from "./Sidebar";
+export type { NavItemId } from "./Sidebar";
 export { TopHeader } from "./TopHeader";

@@ -29,9 +29,10 @@ sudah tercermin pada navigasi kiri:
   dari bengkel ke pelanggan.
 - **Pengaturan** — pengaturan panel dan profil bengkel.
 
-Nama-nama di atas adalah label navigasi pada tahap template. Halaman dan
-data nyata di baliknya adalah arah pengembangan selanjutnya (ringkasan di
-bawah, rincian tahapnya ada di [.agent.md](.agent.md)).
+Nama-nama di atas adalah label navigasi pada tahap template. Template Beranda
+dan Pembukuan sudah tersedia; halaman modul lain serta data bengkel nyata
+adalah arah pengembangan selanjutnya (ringkasan di bawah, rincian tahapnya
+ada di [.agent.md](.agent.md)).
 
 ## Yang Sudah Tersedia
 
@@ -47,6 +48,11 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
   mis. Oli → 4 tak → AHM) dan tabel inventaris di kanan yang mengisi sisa
   wrapper hingga tepi kanan dan bawah viewport; scroll vertikal berada di
   dalam kontainer tabel.
+- Panel Pembukuan: dialog absensi mekanik, daftar nama harian di panel kiri,
+  dan tabel jadwal 10 kolom. Memilih nama menampilkan pekerjaan personal
+  mekanik tersebut di panel kanan. Saat ada absensi, tombol absensi mengisi
+  lebar panel dan berada di bawahnya. Absensi disimpan sementara di state
+  panel; nama dan hasil pekerjaan contoh hanya untuk pratinjau desain.
 - Arsitektur komponen satu pintu: semua komponen hanya diexport melalui
   `src/components/index.ts`, ikon melalui `src/components/icons/index.ts`,
   dan data melalui `src/data/index.ts`.
@@ -58,7 +64,8 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
 
 Repository ini berada pada **tahap template antarmuka**. Beranda berisi
 contoh inventaris statis (tangga filter + tabel) sebagai pola tata letak;
-halaman modul lain dan data bengkel nyata belum ada. Belum ada backend,
+Pembukuan berisi template jadwal mekanik dengan tabel 10 kolom dan data contoh
+untuk pratinjau desain. Halaman modul lain dan data bengkel nyata belum ada. Belum ada backend,
 database, autentikasi, maupun transaksi yang berjalan. Struktur kode
 sengaja dibuat agar tahap berikutnya tinggal mengisi halaman dan data per
 modul, bukan merombak fondasi.

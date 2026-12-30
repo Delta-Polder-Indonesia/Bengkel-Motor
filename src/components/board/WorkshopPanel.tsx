@@ -28,10 +28,17 @@ export function WorkshopPanel({ kataKunci }: WorkshopPanelProps) {
     const cocokFilter = jalurTerpilih.every(
       (segmen, i) => barang.jalur[i] === segmen,
     );
-    const cocokNama = barang.nama
-      .toLocaleLowerCase("id-ID")
-      .includes(kataKunciNormal);
-    return cocokFilter && cocokNama;
+    const bidangPencarian = [
+      barang.kode,
+      barang.nama,
+      labelKategori(barang),
+      merekBarang(barang),
+      ...barang.jalur,
+    ].map((nilai) => nilai.toLocaleLowerCase("id-ID"));
+    const cocokPencarian = bidangPencarian.some((nilai) =>
+      nilai.includes(kataKunciNormal),
+    );
+    return cocokFilter && cocokPencarian;
   });
 
   /** Klik satu titik: buka/tutup titik itu, lalu turun satu level bila
@@ -113,7 +120,7 @@ export function WorkshopPanel({ kataKunci }: WorkshopPanelProps) {
                   <tr>
                     <td className={styles.emptyCell} colSpan={JUMLAH_KOLOM}>
                       {kataKunciNormal
-                        ? "Tidak ada nama barang yang cocok dengan pencarian."
+                        ? "Tidak ada barang yang cocok dengan pencarian."
                         : "Tidak ada barang pada filter ini."}
                     </td>
                   </tr>

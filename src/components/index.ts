@@ -9,6 +9,7 @@ export {
   CameraSearchIcon,
   ChevronDownIcon,
   CreateIcon,
+  DatabaseIcon,
   ExploreIcon,
   HomeIcon,
   LogoIcon,
@@ -22,4 +23,5 @@ export type { TooltipAlign, TooltipProps, TooltipSide } from "./tooltip";
 export { Tooltip } from "./tooltip";
 
 export { Sidebar, TopHeader } from "./layout";
-export { WorkshopPanel } from "./board";
+export type { NavItemId } from "./layout";
+export { PembukuanPanel, WorkshopPanel } from "./board";
