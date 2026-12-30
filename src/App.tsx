@@ -14,6 +14,7 @@ function bacaPreferensiNav(): boolean {
 
 export default function App() {
   const [navTerbuka, setNavTerbuka] = useState(bacaPreferensiNav);
+  const [kataKunciPencarian, setKataKunciPencarian] = useState("");
 
   useEffect(() => {
     try {
@@ -30,8 +31,11 @@ export default function App() {
         onToggle={() => setNavTerbuka((terbuka) => !terbuka)}
       />
       <div className={styles.mainWrapper}>
-        <TopHeader />
-        <WorkshopPanel />
+        <TopHeader
+          nilaiPencarian={kataKunciPencarian}
+          onPencarianChange={setKataKunciPencarian}
+        />
+        <WorkshopPanel kataKunci={kataKunciPencarian} />
       </div>
     </>
   );

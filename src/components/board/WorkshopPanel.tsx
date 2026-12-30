@@ -1,30 +1,38 @@
 import { useMemo, useState } from "react";
 // Data hanya diambil lewat pintu data (../../data).
-import {
-  barangContoh,
-  formatRupiah,
-  formatTanggal,
-  labelKategori,
-  merekBarang,
-} from "../../data";
+import { barangContoh, formatRupiah, labelKategori, merekBarang } from "../../data";
 import { FilterNav, bangunPohonNav, samaJalur } from "./FilterNav";
 import styles from "./WorkshopPanel.module.css";
 
-const JUMLAH_KOLOM = 9;
+const JUMLAH_KOLOM = 7;
 
 /**
  * WorkshopPanel — isi Beranda: tangga filter di kiri dan tabel inventaris
  * di kanan. Panel dikunci setinggi layar; bila barang banyak, tabel
  * discroll vertikal di dalam panelnya. Data masih statis (tahap template).
+ *
+ * Tabel ini untuk tampilan penjualan, sehingga kolom Tanggal Masuk dan
+ * Stok Masuk tidak ditampilkan (dipakai di modul database nanti).
  */
-export function WorkshopPanel() {
+interface WorkshopPanelProps {
+  kataKunci: string;
+}
+
+export function WorkshopPanel({ kataKunci }: WorkshopPanelProps) {
   const pohonNav = useMemo(() => bangunPohonNav(barangContoh), []);
   const [jalurTerpilih, setJalurTerpilih] = useState<string[]>([]);
   const [terbuka, setTerbuka] = useState<ReadonlySet<string>>(() => new Set());
 
-  const barangTampilan = barangContoh.filter((barang) =>
-    jalurTerpilih.every((segmen, i) => barang.jalur[i] === segmen),
-  );
+  const kataKunciNormal = kataKunci.trim().toLocaleLowerCase("id-ID");
+  const barangTampilan = barangContoh.filter((barang) => {
+    const cocokFilter = jalurTerpilih.every(
+      (segmen, i) => barang.jalur[i] === segmen,
+    );
+    const cocokNama = barang.nama
+      .toLocaleLowerCase("id-ID")
+      .includes(kataKunciNormal);
+    return cocokFilter && cocokNama;
+  });
 
   /** Klik satu titik: buka/tutup titik itu, lalu turun satu level bila
    *  titik yang diklik memang sudah dipilih. */
@@ -75,8 +83,6 @@ export function WorkshopPanel() {
                 <col className={styles.colNama} />
                 <col className={styles.colKategori} />
                 <col className={styles.colMerk} />
-                <col className={styles.colTanggal} />
-                <col className={styles.colStok} />
                 <col className={styles.colSisa} />
                 <col className={styles.colHarga} />
               </colgroup>
@@ -87,8 +93,6 @@ export function WorkshopPanel() {
                   <th scope="col">Nama Barang</th>
                   <th scope="col">Kategori</th>
                   <th scope="col">Merk Barang</th>
-                  <th scope="col">Tanggal Masuk</th>
-                  <th scope="col">Stok Masuk</th>
                   <th scope="col">Sisa Stok</th>
                   <th scope="col">Harga</th>
                 </tr>
@@ -101,8 +105,6 @@ export function WorkshopPanel() {
                     <td>{barang.nama}</td>
                     <td>{labelKategori(barang)}</td>
                     <td>{merekBarang(barang)}</td>
-                    <td>{formatTanggal(barang.tanggalMasuk)}</td>
-                    <td>{barang.stokMasuk}</td>
                     <td>{barang.sisaStok}</td>
                     <td>{formatRupiah(barang.harga)}</td>
                   </tr>
@@ -110,7 +112,9 @@ export function WorkshopPanel() {
                 {barangTampilan.length === 0 && (
                   <tr>
                     <td className={styles.emptyCell} colSpan={JUMLAH_KOLOM}>
-                      Tidak ada barang pada filter ini.
+                      {kataKunciNormal
+                        ? "Tidak ada nama barang yang cocok dengan pencarian."
+                        : "Tidak ada barang pada filter ini."}
                     </td>
                   </tr>
                 )}

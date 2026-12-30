@@ -5,22 +5,33 @@ import { Tooltip } from "../tooltip";
 // Style komponen ini terkurung di modulnya sendiri (bukan CSS global).
 import styles from "./TopHeader.module.css";
 
+interface TopHeaderProps {
+  nilaiPencarian: string;
+  onPencarianChange: (nilai: string) => void;
+}
+
 /**
  * TopHeader — header atas: kotak pencarian + kontrol profil.
- * Struktur & teksnya disalin dari HTML asli.
+ * Pencarian dikendalikan oleh App supaya field di header dan tabel
+ * inventaris selalu memakai kata kunci yang sama.
  * Tombol-tombol ikonnya dibungkus Tooltip di bawahnya; untuk profil &
  * dropdown akun dipakai align="end" karena posisinya di tepi kanan layar.
  */
-export function TopHeader() {
+export function TopHeader({
+  nilaiPencarian,
+  onPencarianChange,
+}: TopHeaderProps) {
   return (
     <header className={styles.topHeader}>
       <div className={styles.searchContainer}>
         <SearchIcon className={styles.searchIcon} />
         <input
-          type="text"
+          type="search"
           className={styles.searchInput}
-          placeholder="Cari"
-          aria-label="Cari"
+          placeholder="Cari nama barang"
+          aria-label="Cari nama barang"
+          value={nilaiPencarian}
+          onChange={(event) => onPencarianChange(event.target.value)}
         />
         <Tooltip label="Cari berdasarkan gambar" side="bottom">
           <button

@@ -50,14 +50,51 @@
 .tableViewport {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: auto;
+  /* Ruang scrollbar selalu dicadangkan supaya lebar isi tak melompat. */
+  scrollbar-gutter: stable;
+}
+
+/* Scrollbar tipis & stabil — aplikasi ini untuk desktop/PC, bukan HP. */
+.tableViewport,
+.collectionPanel {
+  scrollbar-width: thin;
+  scrollbar-color: #d4d4d8 transparent;
+}
+
+.tableViewport::-webkit-scrollbar,
+.collectionPanel::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.tableViewport::-webkit-scrollbar-track,
+.collectionPanel::-webkit-scrollbar-track,
+.tableViewport::-webkit-scrollbar-corner,
+.collectionPanel::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.tableViewport::-webkit-scrollbar-thumb,
+.collectionPanel::-webkit-scrollbar-thumb {
+  background-color: #d4d4d8;
+  border-radius: 9999px;
+}
+
+.tableViewport::-webkit-scrollbar-thumb:hover,
+.collectionPanel::-webkit-scrollbar-thumb:hover {
+  background-color: #a1a1aa;
 }
 
 .inventoryTable {
   width: 100%;
-  min-width: 960px;
+  min-width: 888px;
   table-layout: fixed;
-  border-collapse: collapse;
+  /* separate + spacing 0: border thead yang sticky ikut menempel dan
+     tidak tertimpa sel di bawahnya saat scroll. */
+  border-collapse: separate;
+  border-spacing: 0;
   color: #222222;
   font-size: 13px;
   text-align: left;
@@ -65,44 +102,41 @@
 
 .colNo { width: 46px; }
 .colKode { width: 88px; }
-.colNama { width: 220px; }
-.colKategori { width: 128px; }
-.colMerk { width: 116px; }
-.colTanggal { width: 104px; }
-.colStok { width: 74px; }
-.colSisa { width: 74px; }
-.colHarga { width: 106px; }
+.colNama { width: 260px; }
+.colKategori { width: 140px; }
+.colMerk { width: 136px; }
+.colSisa { width: 88px; }
+.colHarga { width: 130px; }
+
+.inventoryTable th,
+.inventoryTable td {
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid #ececef;
+  color: #292929;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .inventoryTable th {
   position: sticky;
   top: 0;
   z-index: 1;
-  height: 48px;
-  padding: 6px 10px;
-  border: 0;
-  border-bottom: 1px solid #d8d8d8;
-  background: #f7f7f6;
+  height: 44px;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
   color: #555555;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.045em;
-  line-height: 1.4;
-  text-align: center;
   text-transform: uppercase;
   white-space: normal;
   overflow-wrap: anywhere;
-}
-
-.inventoryTable td {
-  height: 46px;
-  padding: 0 10px;
-  border: 0;
-  border-bottom: 1px solid #eeeeec;
-  color: #292929;
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .inventoryTable tbody tr {
@@ -113,20 +147,42 @@
   background: #f8f8f7;
 }
 
-.inventoryTable th:first-child,
-.inventoryTable td:first-child {
+/* NO. — rata tengah */
+.inventoryTable th:nth-child(1),
+.inventoryTable td:nth-child(1) {
   text-align: center;
   color: #777777;
 }
 
-.inventoryTable th:last-child,
-.inventoryTable td:last-child {
+/* KODE, NAMA BARANG, KATEGORI, MERK BARANG — rata kiri */
+.inventoryTable th:nth-child(2),
+.inventoryTable td:nth-child(2),
+.inventoryTable th:nth-child(3),
+.inventoryTable td:nth-child(3),
+.inventoryTable th:nth-child(4),
+.inventoryTable td:nth-child(4),
+.inventoryTable th:nth-child(5),
+.inventoryTable td:nth-child(5) {
+  text-align: left;
+}
+
+/* SISA STOK, HARGA — rata kanan, angka sejajar */
+.inventoryTable th:nth-child(6),
+.inventoryTable td:nth-child(6),
+.inventoryTable th:nth-child(7),
+.inventoryTable td:nth-child(7) {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
+/* Kolom terakhir diberi ruang ekstra supaya teks tak menempel scrollbar. */
+.inventoryTable th:last-child,
+.inventoryTable td:last-child {
+  padding-right: 22px;
+}
+
 .inventoryTable td.emptyCell {
-  padding: 24px 10px;
+  padding: 24px 12px;
   color: var(--text-secondary);
   text-align: center;
 }
