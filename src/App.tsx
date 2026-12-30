@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   PembukuanPanel,
   Sidebar,
+  TabelbasePanel,
   TopHeader,
   WorkshopPanel,
   type NavItemId,
@@ -23,6 +24,7 @@ export default function App() {
   const [panelAktif, setPanelAktif] = useState<NavItemId>("home");
   const [kataKunciPencarian, setKataKunciPencarian] = useState("");
   const pembukuanAktif = panelAktif === "explore";
+  const tabelbaseAktif = panelAktif === "board";
 
   useEffect(() => {
     try {
@@ -40,13 +42,15 @@ export default function App() {
         onNavigate={setPanelAktif}
       />
       <div className={styles.mainWrapper}>
-        {!pembukuanAktif && (
+        {!pembukuanAktif && !tabelbaseAktif && (
           <TopHeader
             nilaiPencarian={kataKunciPencarian}
             onPencarianChange={setKataKunciPencarian}
           />
         )}
-        {pembukuanAktif ? (
+        {tabelbaseAktif ? (
+          <TabelbasePanel />
+        ) : pembukuanAktif ? (
           <PembukuanPanel />
         ) : (
           <WorkshopPanel kataKunci={kataKunciPencarian} />

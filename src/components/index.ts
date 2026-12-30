@@ -15,6 +15,11 @@ export {
   LogoIcon,
   MessageIcon,
   MoreHorizontalIcon,
+  MechanicIcon,
+  ServiceMotorIcon,
+  TransactionIcon,
+  StockBoxIcon,
+  SystemMonitorIcon,
   SearchIcon,
   SettingsIcon,
 } from "./icons";
@@ -24,4 +29,4 @@ export { Tooltip } from "./tooltip";
 
 export { Sidebar, TopHeader } from "./layout";
 export type { NavItemId } from "./layout";
-export { PembukuanPanel, WorkshopPanel } from "./board";
+export { PembukuanPanel, TabelbasePanel, WorkshopPanel } from "./board";

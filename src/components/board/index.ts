@@ -3,3 +3,4 @@
  */
 export { WorkshopPanel } from "./WorkshopPanel";
 export { PembukuanPanel } from "./PembukuanPanel";
+export { TabelbasePanel } from "./TabelbasePanel";

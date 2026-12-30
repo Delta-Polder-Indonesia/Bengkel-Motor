@@ -69,7 +69,6 @@ export function FilterNav({
         type="button"
         className={[
           styles.navButton,
-          styles.navButtonTop,
           semuaAktif ? styles.navButtonActive : "",
         ]
           .filter(Boolean)

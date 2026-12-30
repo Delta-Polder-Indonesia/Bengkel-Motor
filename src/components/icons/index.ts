@@ -25,3 +25,8 @@ export { DatabaseIcon } from "./DatabaseIcon";
 export { CameraSearchIcon } from "./CameraSearchIcon";
 export { ChevronDownIcon } from "./ChevronDownIcon";
 export { MoreHorizontalIcon } from "./MoreHorizontalIcon";
+export { MechanicIcon } from "./MechanicIcon";
+export { ServiceMotorIcon } from "./ServiceMotorIcon";
+export { TransactionIcon } from "./TransactionIcon";
+export { StockBoxIcon } from "./StockBoxIcon";
+export { SystemMonitorIcon } from "./SystemMonitorIcon";
