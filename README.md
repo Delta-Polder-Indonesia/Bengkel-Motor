@@ -42,8 +42,9 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
   di samping ikon. Di layar kecil, keadaan terbuka menjadi overlay.
 - Header pencarian dengan tombol cari berdasarkan gambar, serta kontrol
   profil dan dropdown akun, masing-masing dilengkapi tooltip.
-- Area konten responsif: tab kategori dan grid masonry slot kartu yang
-  lebarnya mengikuti viewport tanpa overflow horizontal.
+- Area konten Beranda: tangga filter di kiri (kategori → jenis → merek,
+  mis. Oli → 4 tak → AHM) dan tabel inventaris di kanan yang lebarnya
+  mengikuti viewport tanpa overflow horizontal.
 - Arsitektur komponen satu pintu: semua komponen hanya diexport melalui
   `src/components/index.ts`, ikon melalui `src/components/icons/index.ts`,
   dan data melalui `src/data/index.ts`.
@@ -53,11 +54,12 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
 
 ## Status Pengembangan
 
-Repository ini berada pada **tahap template antarmuka**. Halaman-halaman
-modul, data nyata, dan slot gambar pada grid masih berupa placeholder
-template; belum ada backend, database, autentikasi, maupun transaksi yang
-berjalan. Struktur kode sengaja dibuat agar tahap berikutnya tinggal
-mengisi halaman dan data per modul, bukan merombak fondasi.
+Repository ini berada pada **tahap template antarmuka**. Beranda berisi
+contoh inventaris statis (tangga filter + tabel) sebagai pola tata letak;
+halaman modul lain dan data bengkel nyata belum ada. Belum ada backend,
+database, autentikasi, maupun transaksi yang berjalan. Struktur kode
+sengaja dibuat agar tahap berikutnya tinggal mengisi halaman dan data per
+modul, bukan merombak fondasi.
 
 ## Arah Pengembangan
 

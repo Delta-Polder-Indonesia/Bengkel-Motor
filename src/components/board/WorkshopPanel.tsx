@@ -1,154 +1,124 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+// Data hanya diambil lewat pintu data (../../data).
+import {
+  barangContoh,
+  formatRupiah,
+  formatTanggal,
+  labelKategori,
+  merekBarang,
+} from "../../data";
+import { FilterNav, bangunPohonNav, samaJalur } from "./FilterNav";
 import styles from "./WorkshopPanel.module.css";
 
-const merekOli = ["Mesran", "Enduro"] as const;
+const JUMLAH_KOLOM = 9;
 
-type MerekOli = (typeof merekOli)[number];
-
-const barangContoh = [
-  {
-    no: 1,
-    kode: "OLI-001",
-    namaBarang: "Oli Mesin Matic 10W-30 0.8L",
-    merekBarang: "AHM MPX1",
-    tanggalMasuk: "2026-12-30",
-    stokMasuk: 24,
-    sisaStok: 24,
-    harga: 58000,
-  },
-  {
-    no: 2,
-    kode: "OLI-002",
-    namaBarang: "Oli Mesin Bebek 20W-40 1L",
-    merekBarang: "Shell Advance",
-    tanggalMasuk: "2026-12-30",
-    stokMasuk: 18,
-    sisaStok: 18,
-    harga: 62000,
-  },
-  {
-    no: 3,
-    kode: "OLI-004",
-    namaBarang: "Oli Gardan Matic 120ml",
-    merekBarang: "Federal",
-    tanggalMasuk: "2026-12-30",
-    stokMasuk: 40,
-    sisaStok: 40,
-    harga: 22000,
-  },
-  {
-    no: 4,
-    kode: "REM-001",
-    namaBarang: "Kampas Rem Depan Cakram",
-    merekBarang: "Nissin",
-    tanggalMasuk: "2026-12-30",
-    stokMasuk: 15,
-    sisaStok: 15,
-    harga: 75000,
-  },
-  {
-    no: 5,
-    kode: "FLT-001",
-    namaBarang: "Filter Udara Kering",
-    merekBarang: "Aspira",
-    tanggalMasuk: "2026-12-30",
-    stokMasuk: 12,
-    sisaStok: 12,
-    harga: 52000,
-  },
-  {
-    no: 6,
-    kode: "BTR-001",
-    namaBarang: "Aki Kering MF 12V 5Ah",
-    merekBarang: "GS Astra",
-    tanggalMasuk: "2026-12-30",
-    stokMasuk: 8,
-    sisaStok: 8,
-    harga: 215000,
-  },
-] as const;
-
-const formatRupiah = (nilai: number) =>
-  new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(nilai);
-
+/**
+ * WorkshopPanel — isi Beranda: tangga filter di kiri dan tabel inventaris
+ * di kanan. Panel dikunci setinggi layar; bila barang banyak, tabel
+ * discroll vertikal di dalam panelnya. Data masih statis (tahap template).
+ */
 export function WorkshopPanel() {
-  const [oliTerbuka, setOliTerbuka] = useState(false);
-  const [merekTerpilih, setMerekTerpilih] = useState<MerekOli | null>(null);
+  const pohonNav = useMemo(() => bangunPohonNav(barangContoh), []);
+  const [jalurTerpilih, setJalurTerpilih] = useState<string[]>([]);
+  const [terbuka, setTerbuka] = useState<ReadonlySet<string>>(() => new Set());
 
-  const pilihKategoriOli = () => {
-    setMerekTerpilih(null);
-    setOliTerbuka((terbuka) => !terbuka);
+  const barangTampilan = barangContoh.filter((barang) =>
+    jalurTerpilih.every((segmen, i) => barang.jalur[i] === segmen),
+  );
+
+  /** Klik satu titik: buka/tutup titik itu, lalu turun satu level bila
+   *  titik yang diklik memang sudah dipilih. */
+  const pilihJalur = (jalur: string[]) => {
+    const kunci = jalur.join(" / ");
+    setTerbuka((lama) => {
+      const baru = new Set(lama);
+      if (baru.has(kunci)) {
+        baru.delete(kunci);
+      } else {
+        baru.add(kunci);
+      }
+      return baru;
+    });
+    setJalurTerpilih((lama) =>
+      samaJalur(lama, jalur) ? jalur.slice(0, -1) : jalur,
+    );
   };
 
+  const pilihSemua = () => setJalurTerpilih([]);
+
+  const labelFilter = jalurTerpilih.length ? jalurTerpilih.join(" › ") : null;
+
   return (
-    <main className={styles.panelLayout} aria-label="Area inventaris Beranda">
-      <nav className={styles.collectionPanel} aria-label="Navigasi jenis barang">
-        <button
-          className={styles.categoryButton}
-          type="button"
-          aria-expanded={oliTerbuka}
-          onClick={pilihKategoriOli}
-        >
-          <span className={styles.chevron} aria-hidden="true">
-            {oliTerbuka ? "⌄" : "›"}
-          </span>
-          <span>Oli</span>
-        </button>
-
-        {oliTerbuka && (
-          <ul className={styles.subcategoryList}>
-            {merekOli.map((merek) => (
-              <li key={merek}>
-                <button
-                  className={`${styles.subcategoryButton} ${merekTerpilih === merek ? styles.selectedCategory : ""}`}
-                  type="button"
-                  aria-pressed={merekTerpilih === merek}
-                  onClick={() => setMerekTerpilih(merek)}
-                >
-                  {merek}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </nav>
-
-      <section className={styles.contentPanel} aria-label="Daftar barang">
-        <div className={styles.tableViewport}>
-          <table className={styles.inventoryTable}>
-            <thead>
-              <tr>
-                <th scope="col">No.</th>
-                <th scope="col">Kode</th>
-                <th scope="col">Nama Barang</th>
-                <th scope="col">Merk Barang</th>
-                <th scope="col">Tanggal Masuk</th>
-                <th scope="col">Stok Masuk</th>
-                <th scope="col">Sisa Stok</th>
-                <th scope="col">Harga</th>
-              </tr>
-            </thead>
-            <tbody>
-              {barangContoh.map((barang) => (
-                <tr key={barang.kode}>
-                  <td>{barang.no}</td>
-                  <td>{barang.kode}</td>
-                  <td>{barang.namaBarang}</td>
-                  <td>{barang.merekBarang}</td>
-                  <td>{barang.tanggalMasuk}</td>
-                  <td>{barang.stokMasuk}</td>
-                  <td>{barang.sisaStok}</td>
-                  <td>{formatRupiah(barang.harga)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    <main className={styles.panelLayout}>
+      <div className={styles.boardGrid}>
+        <div className={styles.collectionPanel}>
+          <FilterNav
+            pohon={pohonNav}
+            jalurTerpilih={jalurTerpilih}
+            terbuka={terbuka}
+            onPilih={pilihJalur}
+            onSemua={pilihSemua}
+          />
         </div>
-      </section>
+
+        <section className={styles.contentPanel} aria-label="Daftar barang">
+          <div className={styles.tableViewport}>
+            <table className={styles.inventoryTable}>
+              <caption className={styles.tableCaption}>
+                {labelFilter
+                  ? `Daftar barang untuk ${labelFilter}`
+                  : "Seluruh barang bengkel"}
+              </caption>
+              <colgroup>
+                <col className={styles.colNo} />
+                <col className={styles.colKode} />
+                <col className={styles.colNama} />
+                <col className={styles.colKategori} />
+                <col className={styles.colMerk} />
+                <col className={styles.colTanggal} />
+                <col className={styles.colStok} />
+                <col className={styles.colSisa} />
+                <col className={styles.colHarga} />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col">No.</th>
+                  <th scope="col">Kode</th>
+                  <th scope="col">Nama Barang</th>
+                  <th scope="col">Kategori</th>
+                  <th scope="col">Merk Barang</th>
+                  <th scope="col">Tanggal Masuk</th>
+                  <th scope="col">Stok Masuk</th>
+                  <th scope="col">Sisa Stok</th>
+                  <th scope="col">Harga</th>
+                </tr>
+              </thead>
+              <tbody>
+                {barangTampilan.map((barang, indeks) => (
+                  <tr key={barang.kode}>
+                    <td>{indeks + 1}</td>
+                    <td>{barang.kode}</td>
+                    <td>{barang.nama}</td>
+                    <td>{labelKategori(barang)}</td>
+                    <td>{merekBarang(barang)}</td>
+                    <td>{formatTanggal(barang.tanggalMasuk)}</td>
+                    <td>{barang.stokMasuk}</td>
+                    <td>{barang.sisaStok}</td>
+                    <td>{formatRupiah(barang.harga)}</td>
+                  </tr>
+                ))}
+                {barangTampilan.length === 0 && (
+                  <tr>
+                    <td className={styles.emptyCell} colSpan={JUMLAH_KOLOM}>
+                      Tidak ada barang pada filter ini.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }
