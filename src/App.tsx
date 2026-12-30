@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { Sidebar, TopHeader, WorkshopPanel } from "./components";
+import {
+  PembukuanPanel,
+  Sidebar,
+  TopHeader,
+  WorkshopPanel,
+  type NavItemId,
+} from "./components";
 import styles from "./App.module.css";
 
 const NAV_STORAGE_KEY = "navTerbuka";
@@ -14,7 +20,9 @@ function bacaPreferensiNav(): boolean {
 
 export default function App() {
   const [navTerbuka, setNavTerbuka] = useState(bacaPreferensiNav);
+  const [panelAktif, setPanelAktif] = useState<NavItemId>("home");
   const [kataKunciPencarian, setKataKunciPencarian] = useState("");
+  const pembukuanAktif = panelAktif === "explore";
 
   useEffect(() => {
     try {
@@ -29,13 +37,20 @@ export default function App() {
       <Sidebar
         isExpanded={navTerbuka}
         onToggle={() => setNavTerbuka((terbuka) => !terbuka)}
+        onNavigate={setPanelAktif}
       />
       <div className={styles.mainWrapper}>
-        <TopHeader
-          nilaiPencarian={kataKunciPencarian}
-          onPencarianChange={setKataKunciPencarian}
-        />
-        <WorkshopPanel kataKunci={kataKunciPencarian} />
+        {!pembukuanAktif && (
+          <TopHeader
+            nilaiPencarian={kataKunciPencarian}
+            onPencarianChange={setKataKunciPencarian}
+          />
+        )}
+        {pembukuanAktif ? (
+          <PembukuanPanel />
+        ) : (
+          <WorkshopPanel kataKunci={kataKunciPencarian} />
+        )}
       </div>
     </>
   );

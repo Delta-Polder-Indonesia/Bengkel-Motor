@@ -13,7 +13,7 @@ import {
 import { Tooltip } from "../tooltip";
 import styles from "./Sidebar.module.css";
 
-type NavItemId =
+export type NavItemId =
   | "home"
   | "explore"
   | "board"
@@ -92,12 +92,19 @@ export interface SidebarProps {
   /** Status terkunci: hover tidak mengubah preferensi ini. */
   isExpanded: boolean;
   onToggle: () => void;
+  /** Memberi tahu App panel konten yang dipilih tanpa memindahkan state aktif. */
+  onNavigate?: (id: NavItemId) => void;
 }
 
-export function Sidebar({ isExpanded: isPinnedOpen }: SidebarProps) {
+export function Sidebar({ isExpanded: isPinnedOpen, onNavigate }: SidebarProps) {
   const [activeNavId, setActiveNavId] = useState<NavItemId>("home");
   const [navHover, setNavHover] = useState(false);
   const isExpanded = isPinnedOpen || navHover;
+
+  const pilihNav = (id: NavItemId) => {
+    setActiveNavId(id);
+    onNavigate?.(id);
+  };
 
   const sidebarTopClassName = [
     styles.sidebarTop,
@@ -157,7 +164,7 @@ export function Sidebar({ isExpanded: isPinnedOpen }: SidebarProps) {
             item={item}
             isActive={item.id === activeNavId}
             isExpanded={isExpanded}
-            onSelect={setActiveNavId}
+            onSelect={pilihNav}
           />
         ))}
       </div>
@@ -167,7 +174,7 @@ export function Sidebar({ isExpanded: isPinnedOpen }: SidebarProps) {
           item={BOTTOM_NAV_ITEM}
           isActive={BOTTOM_NAV_ITEM.id === activeNavId}
           isExpanded={isExpanded}
-          onSelect={setActiveNavId}
+          onSelect={pilihNav}
         />
       </div>
     </aside>

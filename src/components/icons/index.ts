@@ -21,6 +21,7 @@ export { BellIcon } from "./BellIcon";
 export { MessageIcon } from "./MessageIcon";
 export { SettingsIcon } from "./SettingsIcon";
 export { SearchIcon } from "./SearchIcon";
+export { DatabaseIcon } from "./DatabaseIcon";
 export { CameraSearchIcon } from "./CameraSearchIcon";
 export { ChevronDownIcon } from "./ChevronDownIcon";
 export { MoreHorizontalIcon } from "./MoreHorizontalIcon";
