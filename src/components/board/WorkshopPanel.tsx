@@ -93,7 +93,7 @@ export function WorkshopPanel({ kataKunci }: WorkshopPanelProps) {
                   <th scope="col">Nama Barang</th>
                   <th scope="col">Kategori</th>
                   <th scope="col">Merk Barang</th>
-                  <th scope="col">Sisa Stok</th>
+                  <th scope="col">Stok</th>
                   <th scope="col">Harga</th>
                 </tr>
               </thead>

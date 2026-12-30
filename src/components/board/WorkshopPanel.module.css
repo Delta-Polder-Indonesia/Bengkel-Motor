@@ -41,12 +41,16 @@
 .collectionPanel {
   padding: 8px;
   overflow-y: auto;
+  /* Samakan ruang napas panel kiri di kanan dan bawah. */
+  margin: 0 8px 8px 0;
 }
 
 .contentPanel {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  /* Beri ruang napas 8px di kanan dan bawah panel tabel kanan. */
+  margin: 0 8px 8px 0;
 }
 
 /* ---------------- Tabel ---------------- */
