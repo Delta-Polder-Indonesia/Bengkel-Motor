@@ -19,8 +19,9 @@ masih berupa **data contoh**, bukan data bengkel nyata.
   dari tabel atas.
 - **Tombol Simpan** menyimpan perubahan data di state Tabelbase.
 - **Tombol Terapkan** pada tab **STOK BARANG** menerbitkan seluruh katalog
-  stok ke Beranda beserta skema kolomnya, sehingga header dan sel data tetap
-  sinkron. Publikasi ke Pembukuan belum diimplementasikan.
+  spare part ke Beranda beserta skema kolomnya, sehingga header dan sel data
+  tetap sinkron. Jasa servis tidak diterbitkan ke Beranda; publikasi jasa
+  servis ke Pembukuan belum diimplementasikan.
 
 ## Alur interaksi yang dicatat
 
