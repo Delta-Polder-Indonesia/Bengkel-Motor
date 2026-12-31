@@ -45,20 +45,6 @@ interface RestockColumn {
   sourceIndex: number | null;
 }
 
-const FIXED_BOTTOM_HEADER_TITLES: Record<string, string> = {
-  "restock-original-0": "Kode Part",
-  "restock-original-1": "Nama Sparepart",
-  "restock-original-2": "Merk",
-  "restock-original-3": "Kategori",
-  "restock-original-4": "Tipe Motor",
-};
-
-const isFixedBottomHeader = (column: RestockColumn | undefined) =>
-  Boolean(column && FIXED_BOTTOM_HEADER_TITLES[column.id]);
-
-const getBottomHeaderTitle = (column: RestockColumn) =>
-  FIXED_BOTTOM_HEADER_TITLES[column.id] ?? column.title;
-
 interface MenuPosition {
   top: number;
   left: number;
@@ -442,7 +428,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
   };
 
   const simpanHeader = (id: string, value: string) => {
-    if (activeEditRef.current !== id || isFixedBottomHeader(columns.find((column) => column.id === id))) return;
+    if (activeEditRef.current !== id) return;
     activeEditRef.current = null;
     const nama = value.replace(/\r?\n|\r/g, "").trim();
     if (nama) {
@@ -462,7 +448,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
   };
 
   const mulaiEdit = (id: string) => {
-    if (!dapatEdit || isFixedBottomHeader(columns.find((column) => column.id === id))) return;
+    if (!dapatEdit) return;
     if (editingCell && activeCellEditRef.current === getCellKey(editingCell.rowKey, editingCell.columnId)) {
       commitCellEdit(editingCell, null, cellEditorRef.current?.textContent ?? "");
     } else {
@@ -774,8 +760,8 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
                   >
                     <div
                       className={styles.headerLeftEdit}
-                      title={isFixedBottomHeader(column) ? "Header tetap" : "Klik untuk mengedit nama kolom"}
-                      onClick={isFixedBottomHeader(column) ? undefined : (event) => {
+                      title="Klik untuk mengedit nama kolom"
+                      onClick={(event) => {
                         if (editingId === column.id) {
                           if (event.target === event.currentTarget && editableRef.current) {
                             placeCaretAtEnd(editableRef.current);
@@ -785,7 +771,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
                         mulaiEdit(column.id);
                       }}
                     >
-                      {!isFixedBottomHeader(column) && editingId === column.id ? (
+                      {editingId === column.id ? (
                         <span
                           key="editing"
                           ref={(element) => {
@@ -807,14 +793,14 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
                           {column.title}
                         </span>
                       ) : (
-                        <span key="label" className={styles.headerTitleLabel}>{getBottomHeaderTitle(column)}</span>
+                        <span key="label" className={styles.headerTitleLabel}>{column.title}</span>
                       )}
                     </div>
                     <button
                       type="button"
                       className={`${styles.headerRightTrigger} ${openMenuId === column.id ? styles.headerRightTriggerActive : ""}`}
                       title="Opsi kolom"
-                      aria-label={`Opsi kolom ${getBottomHeaderTitle(column)}`}
+                      aria-label={`Opsi kolom ${column.title}`}
                       aria-expanded={openMenuId === column.id}
                       data-restock-column-trigger={column.id}
                       onMouseDown={(event) => event.preventDefault()}
