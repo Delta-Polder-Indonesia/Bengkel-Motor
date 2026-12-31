@@ -45,29 +45,45 @@ interface RestockColumn {
   sourceIndex: number | null;
 }
 
-// Hanya label header tabel bawah yang dikunci. sourceIndex tetap dipakai
-// untuk data sehingga penguncian ini tidak mengubah isi sel atau Restock.
-const FIXED_BOTTOM_HEADER_TITLES: Record<number, string> = {
+// Label awal tabel bawah mengikuti HTML referensi. sourceIndex tetap menjadi
+// pemetaan data; judul yang sudah diedit pengguna tetap menjadi sumber tampilan.
+const DEFAULT_BOTTOM_HEADER_TITLES: Record<number, string> = {
   0: "Kode Part",
   1: "Nama Sparepart",
   2: "Merk",
   3: "Kategori",
   4: "Tipe Motor",
+  5: "Harga Jual",
+  6: "Stok",
 };
-const LOCKED_BOTTOM_HEADER_TITLES = new Set(Object.values(FIXED_BOTTOM_HEADER_TITLES));
-
-const getFixedBottomHeaderTitle = (column: RestockColumn | undefined) => {
-  const sourceIndex = column?.sourceIndex;
-  if (sourceIndex === null || sourceIndex === undefined) return undefined;
-  return FIXED_BOTTOM_HEADER_TITLES[sourceIndex];
+const DEFAULT_SOURCE_HEADER_TITLES: Record<number, string> = {
+  0: "No",
+  1: "Kode Part",
+  2: "Nama Sparepart / Barang",
+  3: "Kategori",
+  4: "Stok",
+  5: "Harga Jual",
+  6: "Rak",
 };
+const LOCKED_HEADERS = new Set([
+  "Kode Part",
+  "Nama Sparepart",
+  "Merk",
+  "Kategori",
+  "Tipe Motor",
+]);
 
-const getBottomHeaderTitle = (column: RestockColumn) =>
-  getFixedBottomHeaderTitle(column) ?? column.title;
+const getBottomHeaderTitle = (column: RestockColumn) => {
+  const sourceIndex = column.sourceIndex;
+  if (sourceIndex === null || column.title !== DEFAULT_SOURCE_HEADER_TITLES[sourceIndex]) {
+    return column.title;
+  }
+  return DEFAULT_BOTTOM_HEADER_TITLES[sourceIndex] ?? column.title;
+};
 
 const isBottomHeaderLocked = (column: RestockColumn | undefined) => {
   if (!column) return false;
-  return LOCKED_BOTTOM_HEADER_TITLES.has(getBottomHeaderTitle(column));
+  return LOCKED_HEADERS.has(getBottomHeaderTitle(column));
 };
 
 interface MenuPosition {
@@ -460,7 +476,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
     if (!column || isBottomHeaderLocked(column)) return;
 
     const nama = value.replace(/\r?\n|\r/g, "").trim();
-    if (nama && !LOCKED_BOTTOM_HEADER_TITLES.has(nama)) {
+    if (nama && !LOCKED_HEADERS.has(nama)) {
       const nextColumns = columns.map((item) =>
         item.id === id ? { ...item, title: nama } : item,
       );
@@ -836,7 +852,6 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
                         title={locked ? "Header kolom terkunci" : "Opsi kolom"}
                         aria-label={locked ? `Header kolom ${headerTitle} terkunci` : `Opsi kolom ${headerTitle}`}
                         aria-expanded={!locked && openMenuId === column.id}
-                        aria-disabled={locked || undefined}
                         data-restock-column-trigger={locked ? undefined : column.id}
                         onMouseDown={locked ? undefined : (event) => event.preventDefault()}
                         onClick={locked ? undefined : (event) => {
