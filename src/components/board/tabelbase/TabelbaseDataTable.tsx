@@ -32,6 +32,8 @@ interface TabelbaseDataTableProps {
   onRestockColumnsChange?: (columns: RestockColumnSnapshot[]) => void;
   onRestockColumnDelete?: (columnId: string) => void;
   onRestockRowDelete?: (rowKey: string) => void;
+  /** Naik setiap kali draft Restock diterapkan; membersihkan edit baris kosong. */
+  restockApplyRevision?: number;
 }
 
 export interface TabelbaseDataTableHandle {
@@ -45,45 +47,19 @@ interface RestockColumn {
   sourceIndex: number | null;
 }
 
-// Label awal tabel bawah mengikuti HTML referensi. sourceIndex tetap menjadi
-// pemetaan data; judul yang sudah diedit pengguna tetap menjadi sumber tampilan.
-const DEFAULT_BOTTOM_HEADER_TITLES: Record<number, string> = {
-  0: "Kode Part",
-  1: "Nama Sparepart",
-  2: "Merk",
-  3: "Kategori",
-  4: "Tipe Motor",
-  5: "Harga Jual",
-  6: "Stok",
-};
-const DEFAULT_SOURCE_HEADER_TITLES: Record<number, string> = {
-  0: "No",
-  1: "Kode Part",
-  2: "Nama Sparepart / Barang",
-  3: "Kategori",
-  4: "Stok",
-  5: "Harga Jual",
-  6: "Rak",
-};
+// Header tabel bawah menampilkan judul kolom apa adanya (skema data tabel
+// atas) agar label selalu sesuai dengan isi selnya.
 const LOCKED_HEADERS = new Set([
+  "No",
   "Kode Part",
-  "Nama Sparepart",
-  "Merk",
+  "Nama Sparepart / Barang",
   "Kategori",
-  "Tipe Motor",
+  "Stok",
 ]);
-
-const getBottomHeaderTitle = (column: RestockColumn) => {
-  const sourceIndex = column.sourceIndex;
-  if (sourceIndex === null || column.title !== DEFAULT_SOURCE_HEADER_TITLES[sourceIndex]) {
-    return column.title;
-  }
-  return DEFAULT_BOTTOM_HEADER_TITLES[sourceIndex] ?? column.title;
-};
 
 const isBottomHeaderLocked = (column: RestockColumn | undefined) => {
   if (!column) return false;
-  return LOCKED_HEADERS.has(getBottomHeaderTitle(column));
+  return LOCKED_HEADERS.has(column.title);
 };
 
 interface MenuPosition {
@@ -177,6 +153,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
   onRestockColumnsChange,
   onRestockColumnDelete,
   onRestockRowDelete,
+  restockApplyRevision = 0,
 }: TabelbaseDataTableProps, ref) {
   const manualRowCount = restockMode && !isTop
     ? model.rows.filter((row) => row.isNew).length
@@ -216,12 +193,11 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
 
   const isReadOnlyColumn = (column: RestockColumn) =>
     column.sourceIndex === 0;
-  const canEditPosition = (rowIndex: number, columnIndex: number) => {
-    const row = rows[rowIndex];
+  const canEditPosition = (columnIndex: number) => {
     const column = columns[columnIndex];
     if (!column) return false;
-    // Baris kosong adalah area input untuk membuat draft data baru.
-    if (!row) return true;
+    // Baris kosong adalah area input untuk membuat draft data baru;
+    // kolom "No" tetap read-only di semua baris.
     return !isReadOnlyColumn(column);
   };
 
@@ -279,6 +255,31 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
     }
   }, [rowsSignature, columnsSignature]);
 
+  // Draft baris kosong dikonsumsi oleh aksi Terapkan/Tambah Stok. Kunci
+  // "empty-N" tidak stabil antar render sehingga tidak bisa diandalkan pada
+  // efek di atas; revisi apply menjadi sinyal pembersihannya.
+  const prevApplyRevisionRef = useRef(restockApplyRevision);
+  useEffect(() => {
+    if (prevApplyRevisionRef.current === restockApplyRevision) return;
+    prevApplyRevisionRef.current = restockApplyRevision;
+    setCellEdits((current) => {
+      const next: Record<string, string> = {};
+      let changed = false;
+      Object.entries(current).forEach(([key, value]) => {
+        if (key.split("::")[0].startsWith("empty-")) {
+          changed = true;
+          return;
+        }
+        next[key] = value;
+      });
+      return changed ? next : current;
+    });
+    if (editingCell?.rowKey.startsWith("empty-")) {
+      activeCellEditRef.current = null;
+      setEditingCell(null);
+    }
+  }, [restockApplyRevision, editingCell]);
+
   const topRestockColumns: RestockColumnSnapshot[] = restockMode && isTop
     ? restockColumnLayout ?? model.columns.map((title, index) => ({
         id: `restock-original-${index}`,
@@ -326,7 +327,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
     for (let index = current + step; index < total; index += step) {
       const nextRow = Math.floor(index / columns.length);
       const nextColumn = index % columns.length;
-      if (canEditPosition(nextRow, nextColumn)) {
+      if (canEditPosition(nextColumn)) {
         return makePosition(nextRow, nextColumn);
       }
     }
@@ -509,7 +510,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
   };
 
   const startCellEdit = (position: CellPosition) => {
-    if (!dapatEdit || !canEditPosition(position.rowIndex, position.columnIndex)) return;
+    if (!dapatEdit || !canEditPosition(position.columnIndex)) return;
     rows[position.rowIndex]?.onSelect();
     if (activeEditRef.current) {
       simpanHeader(activeEditRef.current, editableRef.current?.textContent ?? "");
@@ -664,7 +665,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
     };
     const details = getCellDetails(position);
     if (!details) return null;
-    const readOnly = !canEditPosition(rowIndex, columnIndex);
+    const readOnly = !canEditPosition(columnIndex);
     const isEditing = !readOnly
       && editingCell?.rowKey === position.rowKey
       && editingCell.columnId === column.id;
@@ -770,7 +771,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
                     {row.cells.map((cell, cellIndex) => (
                       <td
                         key={cellIndex}
-                        colSpan={restockMode && isTop && cellIndex === model.columns.length - 1 ? 2 : undefined}
+                        colSpan={restockMode && isTop && cellIndex === model.cells.length - 1 ? 2 : undefined}
                       >
                         {cell}
                       </td>
@@ -803,7 +804,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
             <tr>
               {columns.map((column) => {
                 const locked = isBottomHeaderLocked(column);
-                const headerTitle = getBottomHeaderTitle(column);
+                const headerTitle = column.title;
                 const isEditing = !locked && editingId === column.id;
                 return (
                   <th
