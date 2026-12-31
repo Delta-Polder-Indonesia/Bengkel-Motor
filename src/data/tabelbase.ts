@@ -34,6 +34,8 @@ export interface Part {
   stock: number;
   price: string;
   rak: string;
+  merk?: string;
+  motor?: string;
   /** Nilai kolom tambahan Stok yang dibuat pengguna. */
   extraCells?: Record<string, string>;
 }
@@ -51,6 +53,8 @@ export interface PartOrder {
   category?: string;
   price?: string;
   rak?: string;
+  merk?: string;
+  motor?: string;
   /** Nomor baris saat draft dibuat dari tabel atas. */
   rowNumber?: number;
   /** Baris manual yang ditambahkan langsung dari tombol Collom baru. */
