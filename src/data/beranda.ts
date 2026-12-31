@@ -18,7 +18,9 @@ export interface BarangBeranda {
   cells?: string[];
 }
 
-/** Data contoh untuk pencarian harga dan stok pada Beranda. */
+/** Katalog spare part untuk pencarian harga dan stok pada Beranda.
+ * Jasa servis ditangani terpisah pada Pembukuan. */
+
 export const masterBarang: BarangBeranda[] = [
   { kode: "OL-001", nama: "Oli Mesin MPX2 0.8L Matic", kategori: "Oli & Pelumas", merk: "AHM Oil", motor: "Beat / Scoopy / Vario", harga: 58000, stok: 28 },
   { kode: "OL-002", nama: "Oli Mesin SPX2 0.8L Full Synthetic", kategori: "Oli & Pelumas", merk: "AHM Oil", motor: "Vario 125/150 / PCX", harga: 70000, stok: 16 },
@@ -37,8 +39,6 @@ export const masterBarang: BarangBeranda[] = [
   { kode: "BN-403", nama: "Ban Tubeless 130/70-13 Belakang", kategori: "Ban & Velg", merk: "Maxxis", motor: "Yamaha NMAX", harga: 410000, stok: 3 },
   { kode: "AK-501", nama: "Aki Kering GTZ5S MF", kategori: "Aki & Kelistrikan", merk: "GS Astra", motor: "Beat / Mio / Supra X", harga: 235000, stok: 10 },
   { kode: "AK-502", nama: "Aki Kering GTZ6V (Idling Stop)", kategori: "Aki & Kelistrikan", merk: "Yuasa", motor: "Vario 125/150 / Satria FU", harga: 285000, stok: 5 },
-  { kode: "JS-901", nama: "Jasa Servis Ringan + Pembersihan CVT", kategori: "Jasa Servis", merk: "Bengkel", motor: "Semua Motor Matic", harga: 65000, stok: 99 },
-  { kode: "JS-902", nama: "Jasa Ganti Kampas Rem / Ganti Oli", kategori: "Jasa Servis", merk: "Bengkel", motor: "Semua Tipe Motor", harga: 15000, stok: 99 },
 ];
 
 function hargaDariTeks(nilai: string): number {

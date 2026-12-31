@@ -35,7 +35,7 @@ export function BerandaStockTable({
     <div className={styles.tableScroll}>
       <table
         className={styles.table}
-        aria-label="Daftar sparepart dan jasa"
+        aria-label="Daftar sparepart"
         style={{ minWidth: Math.max(680, columns.length * 128) }}
       >
         <colgroup>
