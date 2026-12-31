@@ -10,17 +10,7 @@ import { useTabelbaseState } from "./useTabelbaseState";
 import type { RestockCellChange } from "./tabelbase.types";
 import { buatIdBerikutnya } from "./tabelbase.utils";
 
-type RestockPartChanges = Partial<Pick<Part, "code" | "name" | "category" | "price" | "rak" | "merk" | "motor">>;
-
-const EMPTY_ROW_FIELD_BY_COLUMN_ID: Record<string, keyof RestockPartChanges | "stock"> = {
-  "restock-original-0": "code",
-  "restock-original-1": "name",
-  "restock-original-2": "merk",
-  "restock-original-3": "category",
-  "restock-original-4": "motor",
-  "restock-original-5": "price",
-  "restock-original-6": "stock",
-};
+type RestockPartChanges = Partial<Pick<Part, "code" | "name" | "category" | "price" | "rak">>;
 
 interface UseTabelbasePanelOptions {
   partsMaster?: Part[];
@@ -144,47 +134,6 @@ export function useTabelbasePanel({
     };
   };
 
-  const bacaEmptyRowDraft = (order: PartOrder) => {
-    const rowChanges = Object.values(restockCellChangesRef.current).filter(
-      (change) => change.rowKey === order.no,
-    );
-    const valueForColumn = (columnId: string) =>
-      rowChanges.find((change) => change.columnId === columnId)?.value;
-    const valueForField = (field: keyof RestockPartChanges | "stock") => {
-      const columnId = Object.keys(EMPTY_ROW_FIELD_BY_COLUMN_ID).find(
-        (id) => EMPTY_ROW_FIELD_BY_COLUMN_ID[id] === field,
-      );
-      return columnId ? valueForColumn(columnId) : undefined;
-    };
-    const changes: RestockPartChanges = {};
-    const setChange = (key: keyof RestockPartChanges, value: string | undefined) => {
-      if (value !== undefined) changes[key] = value;
-    };
-
-    setChange("code", valueForField("code"));
-    setChange("name", valueForField("name"));
-    setChange("merk", valueForField("merk"));
-    setChange("category", valueForField("category"));
-    setChange("motor", valueForField("motor"));
-    setChange("price", valueForField("price"));
-
-    const stockValue = valueForField("stock");
-    const stockMatch = stockValue?.replace(/,/g, "").match(/-?\d+/);
-    const parsedStock = stockMatch ? Number.parseInt(stockMatch[0], 10) : null;
-    const stock = parsedStock ?? 0;
-    const extraCells: Record<string, string> = {};
-    rowChanges.forEach((change) => {
-      if (change.sourceIndex === null) extraCells[change.columnId] = change.value;
-    });
-
-    return {
-      sourceCode: order.code,
-      stock,
-      changes,
-      extraCells,
-    };
-  };
-
   const cloneStockRow = (code: string) => {
     const itemIndex = partsMaster.findIndex((part) => part.code === code);
     const item = partsMaster[itemIndex];
@@ -244,7 +193,6 @@ export function useTabelbasePanel({
         .map((change) => change.rowKey)
         .filter((rowKey) => rowKey.startsWith("empty-")),
     ));
-    const emptyRowKeySet = new Set(emptyRowKeys);
     const existingOrderKeys = new Set(orders.map((order) => order.no));
     const emptyRowOrders: PartOrder[] = emptyRowKeys
       .filter((rowKey) => !existingOrderKeys.has(rowKey))
@@ -263,9 +211,9 @@ export function useTabelbasePanel({
     }
 
     const drafts = allOrders.map((order) => {
-      const draft = emptyRowKeySet.has(order.no)
-        ? bacaEmptyRowDraft(order)
-        : bacaDraftRestock(order, partsMaster.find((part) => part.code === order.code));
+      // Draft baris kosong dibaca dengan pemetaan sourceIndex yang sama;
+      // barang tidak ditemukan untuk baris baru sehingga basisnya kosong.
+      const draft = bacaDraftRestock(order, partsMaster.find((part) => part.code === order.code));
       const changes = { ...draft.changes };
       if (changes.code !== undefined) changes.code = changes.code.trim();
       if (changes.name !== undefined) changes.name = changes.name.trim();
@@ -340,8 +288,6 @@ export function useTabelbasePanel({
       stock: draft.stock,
       price: draft.changes.price ?? order.price ?? "Rp 0",
       rak: draft.changes.rak ?? order.rak ?? "-",
-      merk: draft.changes.merk ?? order.merk,
-      motor: draft.changes.motor ?? order.motor,
       extraCells: { ...order.extraCells, ...draft.extraCells },
     }));
     setPartsMaster((old) => [
@@ -363,6 +309,9 @@ export function useTabelbasePanel({
     partsOrderListRef.current = remainingOrders;
     setPartsOrderList(remainingOrders);
     validDrafts.forEach(({ order }) => hapusDraftRestock(order.no));
+    // Draft baris kosong ikut dikonsumsi aksi apply: yang valid diterapkan,
+    // yang tidak valid dibuang agar tidak tersisa sebagai data hantu.
+    emptyRowKeys.forEach((rowKey) => hapusDraftRestock(rowKey));
     setSelectedBottomId(null);
     showToast(`${validDrafts.length} draft Restock diterapkan ke tabel atas.`);
     return true;
@@ -458,7 +407,7 @@ export function useTabelbasePanel({
         partsOrderListRef.current = [...partsOrderListRef.current, draft];
         setPartsOrderList(partsOrderListRef.current);
         closeModal();
-        showToast(`Order tambah +${qty} pcs masuk ke daftar bawah.`);
+        showToast(`Order tambah +${qty} pcs masuk ke daftar bawah.");
         return;
       }
       case "service-add": {
@@ -494,19 +443,18 @@ export function useTabelbasePanel({
       const orders = selectedBottomId
         ? partsOrderListRef.current.filter((order) => order.no === selectedBottomId)
         : partsOrderListRef.current;
-      terapkanDraftRestock(orders);
-      return;
+      return terapkanDraftRestock(orders);
     }
     if (!selectedTopId) {
       showToast("Pilih salah satu baris pada tabel atas terlebih dahulu!");
-      return;
+      return false;
     }
     if (activeMain === "mekanik") {
       const item = mechanicsMaster.find((mechanic) => mechanic.id === selectedTopId);
-      if (!item) return;
+      if (!item) return false;
       if (mechanicsAssigned.some((assigned) => assigned.id === item.id)) {
         showToast(`${item.name} sudah bertugas di Pit!`);
-        return;
+        return false;
       }
       const pit = buatIdBerikutnya("PIT ", mechanicsAssigned.map((assigned) => assigned.pit));
       setMechanicsAssigned((old) => [
@@ -514,9 +462,10 @@ export function useTabelbasePanel({
         { pit, id: item.id, name: item.name, specialty: item.specialty, status: "Aktif Bertugas" },
       ]);
       showToast(`${item.name} ditempatkan di ${pit}`);
-      return;
+      return false;
     }
     openManualForm();
+    return false;
   };
 
   const hapusBarisBawah = (id: string, message = "Item terpilih berhasil dihapus.") => {
@@ -563,10 +512,8 @@ export function useTabelbasePanel({
 
   const terapkan = () => {
     if (activeMain === "stok") {
-      const orders = partsOrderListRef.current;
-      if (orders.length > 0) return terapkanDraftRestock(orders);
-      showToast("Pengaturan berhasil diterapkan!");
-      return true;
+      // Draft baris kosong juga ikut diproses meski tidak ada draft ORD.
+      return terapkanDraftRestock(partsOrderListRef.current);
     }
     showToast("Pengaturan berhasil diterapkan!");
     return false;
