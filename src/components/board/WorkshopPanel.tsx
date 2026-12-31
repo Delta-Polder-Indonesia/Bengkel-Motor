@@ -15,7 +15,7 @@ interface WorkshopPanelProps {
   columns?: BerandaColumn[];
 }
 
-/** Beranda: pencarian harga dan stok sparepart/jasa bengkel. */
+/** Beranda: pencarian harga dan stok sparepart bengkel. */
 export function WorkshopPanel({
   kataKunci,
   onKataKunciChange,
@@ -119,7 +119,7 @@ export function WorkshopPanel({
               type="text"
               id="namaInput"
               className={styles.pillAddress}
-              placeholder="Ketik nama sparepart, kode part, atau jasa servis..."
+              placeholder="Ketik nama sparepart atau kode part..."
               value={kataKunci}
               onChange={(event) => onKataKunciChange(event.target.value)}
             />
@@ -129,7 +129,7 @@ export function WorkshopPanel({
         <div
           className={styles.fileTableBox}
           role={dynamicColumns ? undefined : "table"}
-          aria-label={dynamicColumns ? undefined : "Daftar sparepart dan jasa"}
+          aria-label={dynamicColumns ? undefined : "Daftar sparepart"}
         >
           {dynamicColumns ? (
             <BerandaStockTable
@@ -142,7 +142,7 @@ export function WorkshopPanel({
             <>
           <div className={styles.tableHeader} role="row">
             <div role="columnheader">Kode Part</div>
-            <div role="columnheader">Nama Sparepart / Jasa</div>
+            <div role="columnheader">Nama Sparepart</div>
             <div role="columnheader">Merk</div>
             <div role="columnheader">Tipe Motor</div>
             <div role="columnheader">Harga Jual</div>
