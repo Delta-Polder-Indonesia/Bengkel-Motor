@@ -1,4 +1,10 @@
-import { useEffect, useRef, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  type Dispatch,
+  type FormEvent,
+  type SetStateAction,
+} from "react";
 import type { Part, PartOrder } from "../../../data";
 import { useTabelbaseState } from "./useTabelbaseState";
 import type { RestockCellChange } from "./tabelbase.types";
@@ -6,9 +12,26 @@ import { buatIdBerikutnya } from "./tabelbase.utils";
 
 type RestockPartChanges = Partial<Pick<Part, "code" | "name" | "category" | "price" | "rak">>;
 
+interface UseTabelbasePanelOptions {
+  partsMaster?: Part[];
+  onPartsMasterChange?: Dispatch<SetStateAction<Part[]>>;
+  partsOrderList?: PartOrder[];
+  onPartsOrderListChange?: Dispatch<SetStateAction<PartOrder[]>>;
+}
+
 /** Operasi bisnis Tabelbase di atas state dan efek yang terpisah. */
-export function useTabelbasePanel() {
-  const state = useTabelbaseState();
+export function useTabelbasePanel({
+  partsMaster: controlledPartsMaster,
+  onPartsMasterChange,
+  partsOrderList: controlledPartsOrderList,
+  onPartsOrderListChange,
+}: UseTabelbasePanelOptions = {}) {
+  const state = useTabelbaseState({
+    partsMaster: controlledPartsMaster,
+    onPartsMasterChange,
+    partsOrderList: controlledPartsOrderList,
+    onPartsOrderListChange,
+  });
   // Draft sel disimpan di ref agar aksi Apply selalu membaca nilai terbaru,
   // termasuk saat blur dan klik tombol terjadi berurutan.
   const restockCellChangesRef = useRef<Record<string, RestockCellChange>>({});
@@ -167,7 +190,7 @@ export function useTabelbasePanel() {
   const terapkanDraftRestock = (orders: PartOrder[]) => {
     if (orders.length === 0) {
       showToast("Tidak ada draft Restock untuk diterapkan.");
-      return;
+      return false;
     }
 
     const drafts = orders.map((order) => {
@@ -219,7 +242,7 @@ export function useTabelbasePanel() {
     });
     if (validDrafts.length === 0) {
       showToast("Draft Restock tidak valid atau barang tidak ditemukan.");
-      return;
+      return false;
     }
 
     // Gabungkan draft untuk barang yang sama sebelum menulis ke tabel atas.
@@ -269,6 +292,7 @@ export function useTabelbasePanel() {
     validDrafts.forEach(({ order }) => hapusDraftRestock(order.no));
     setSelectedBottomId(null);
     showToast(`${validDrafts.length} draft Restock diterapkan ke tabel atas.`);
+    return true;
   };
 
   const simpanModal = (event: FormEvent<HTMLFormElement>) => {
@@ -467,11 +491,12 @@ export function useTabelbasePanel() {
   const terapkan = () => {
     if (activeMain === "stok") {
       const orders = partsOrderListRef.current;
-      if (orders.length > 0) terapkanDraftRestock(orders);
-      else showToast("Pengaturan berhasil diterapkan!");
-      return;
+      if (orders.length > 0) return terapkanDraftRestock(orders);
+      showToast("Pengaturan berhasil diterapkan!");
+      return true;
     }
     showToast("Pengaturan berhasil diterapkan!");
+    return false;
   };
 
   return {
