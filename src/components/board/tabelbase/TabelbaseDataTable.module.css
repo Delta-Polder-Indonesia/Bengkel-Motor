@@ -287,6 +287,17 @@
   background-color: transparent;
 }
 
+.headerSplitBoxLocked .headerLeftEdit,
+.headerSplitBoxLocked .headerLeftEdit:hover {
+  cursor: not-allowed;
+  background-color: #f1f5f9;
+  user-select: none;
+}
+
+.headerSplitBoxLocked .headerTitleLabel {
+  color: #475569;
+}
+
 .headerTitleLabel {
   font-size: 13px;
   font-weight: 500;
@@ -327,6 +338,13 @@
 .headerRightTriggerActive {
   background-color: #e2e8f0;
   color: #0f172a;
+}
+
+.headerSplitBoxLocked .headerRightTrigger,
+.headerSplitBoxLocked .headerRightTrigger:hover {
+  cursor: not-allowed;
+  background-color: #f1f5f9;
+  color: #94a3b8;
 }
 
 .colActionDropdown {
