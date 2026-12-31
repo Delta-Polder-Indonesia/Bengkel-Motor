@@ -1,0 +1,164 @@
+.tableScroll {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 52px;
+  overflow: auto;
+  background: #ffffff;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.tableScroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.tableScroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: #cbd5e1;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: #ffffff;
+}
+
+.table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.table th {
+  height: 38px;
+  padding: 0 12px;
+  overflow: hidden;
+  border-bottom: 1px solid #cbd5e1;
+  background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+  color: #334155;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table th.numericHeader {
+  text-align: right;
+}
+
+.table td {
+  height: 40px;
+  padding: 6px 12px;
+  overflow: hidden;
+  border-bottom: 1px solid #f1f5f9;
+  color: #1e293b;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+.row {
+  cursor: pointer;
+  transition: background-color 0.1s;
+}
+
+.row:hover {
+  background: #eff6ff;
+}
+
+.row.selected,
+.table tbody tr.selected {
+  background: #dbeafe;
+}
+
+.row:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
+.codeBadge {
+  width: fit-content;
+  padding: 2px 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #475569;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+.itemName {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.priceCell,
+.stockCell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.priceCell {
+  color: #047857;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.stockCell {
+  color: #475569;
+  font-weight: 600;
+}
+
+.stockLow {
+  color: #dc2626;
+}
+
+.emptyRow {
+  background: #ffffff;
+}
+
+.emptyCell {
+  height: 160px;
+  color: #64748b;
+  font-size: 15px;
+  text-align: center;
+  white-space: normal;
+}
+
+@media (max-width: 600px) {
+  .tableScroll {
+    padding-bottom: 82px;
+  }
+
+  .table th,
+  .table td {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .table th {
+    font-size: 12px;
+  }
+
+  .table td {
+    font-size: 13px;
+  }
+
+  .priceCell {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+}

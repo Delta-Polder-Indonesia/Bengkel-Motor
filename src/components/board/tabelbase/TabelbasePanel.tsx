@@ -1,4 +1,12 @@
-import { useCallback, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
+import type { BerandaColumn, Part, PartOrder } from "../../../data";
 import { TabelbaseModal } from "./TabelbaseModal";
 import { TabelbaseToast } from "./TabelbaseToast";
 import { TabelbaseWorkspace } from "./TabelbaseWorkspace";
@@ -7,12 +15,39 @@ import { useTabelbasePanel } from "./useTabelbasePanel";
 import type { RestockColumnSnapshot } from "./tabelbase.types";
 import styles from "./TabelbasePanel.module.css";
 
+interface TabelbasePanelProps {
+  partsMaster?: Part[];
+  onPartsMasterChange?: Dispatch<SetStateAction<Part[]>>;
+  partsOrderList?: PartOrder[];
+  onPartsOrderListChange?: Dispatch<SetStateAction<PartOrder[]>>;
+  stockTopColumns?: BerandaColumn[] | null;
+  onStockTopColumnsChange?: Dispatch<SetStateAction<BerandaColumn[] | null>>;
+  onStockPublished?: (parts: Part[], columns: BerandaColumn[]) => void;
+}
+
 /** TabelbasePanel existing untuk nav Tambah Produk. */
-export function TabelbasePanel() {
-  const panel = useTabelbasePanel();
+export function TabelbasePanel({
+  partsMaster: controlledPartsMaster,
+  onPartsMasterChange,
+  partsOrderList: controlledPartsOrderList,
+  onPartsOrderListChange,
+  stockTopColumns: controlledStockTopColumns,
+  onStockTopColumnsChange,
+  onStockPublished,
+}: TabelbasePanelProps = {}) {
+  const panel = useTabelbasePanel({
+    partsMaster: controlledPartsMaster,
+    onPartsMasterChange,
+    partsOrderList: controlledPartsOrderList,
+    onPartsOrderListChange,
+  });
   // Skema yang sudah di-push. Draft struktur kolom disimpan terpisah di ref.
-  const [stockTopColumns, setStockTopColumns] = useState<RestockColumnSnapshot[] | null>(null);
+  const [localStockTopColumns, setLocalStockTopColumns] = useState<BerandaColumn[] | null>(null);
+  const stockTopColumns = controlledStockTopColumns ?? localStockTopColumns;
+  const setStockTopColumns = onStockTopColumnsChange ?? setLocalStockTopColumns;
   const stockColumnDraftRef = useRef<RestockColumnSnapshot[] | null>(null);
+  const [applyRevision, setApplyRevision] = useState(0);
+  const publishStockRef = useRef(false);
 
   const ubahRestockColumns = useCallback((columns: RestockColumnSnapshot[]) => {
     stockColumnDraftRef.current = columns.map((column) => ({ ...column }));
@@ -30,7 +65,11 @@ export function TabelbasePanel() {
 
   const handleApply = () => {
     if (panel.activeMain === "stok") terapkanColumnDraft();
-    panel.terapkan();
+    const applied = panel.terapkan();
+    if (panel.activeMain === "stok" && applied) {
+      publishStockRef.current = true;
+      setApplyRevision((revision) => revision + 1);
+    }
   };
 
   const baseModels = buildTabelbaseModels({
@@ -58,6 +97,13 @@ export function TabelbasePanel() {
     title,
     sourceIndex: index,
   }));
+
+  useEffect(() => {
+    if (!publishStockRef.current) return;
+    publishStockRef.current = false;
+    onStockPublished?.(panel.partsMaster, topColumns);
+  }, [applyRevision, onStockPublished, panel.partsMaster, topColumns]);
+
   const models = panel.activeMain === "stok" ? {
     ...baseModels,
     top: {

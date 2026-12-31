@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import {
   mekanikMasterContoh,
   mekanikPitContoh,
@@ -16,8 +16,20 @@ import {
 } from "../../../data";
 import type { ModalState } from "./tabelbase.types";
 
+interface UseTabelbaseStateOptions {
+  partsMaster?: Part[];
+  onPartsMasterChange?: Dispatch<SetStateAction<Part[]>>;
+  partsOrderList?: PartOrder[];
+  onPartsOrderListChange?: Dispatch<SetStateAction<PartOrder[]>>;
+}
+
 /** State, filter, seleksi, dan efek Tabelbase yang dipakai bersama operasi. */
-export function useTabelbaseState() {
+export function useTabelbaseState({
+  partsMaster: controlledPartsMaster,
+  onPartsMasterChange,
+  partsOrderList: controlledPartsOrderList,
+  onPartsOrderListChange,
+}: UseTabelbaseStateOptions = {}) {
   const [activeMain, setActiveMain] = useState<TabelbaseTabId>("mekanik");
   const [activeSide, setActiveSide] = useState(menuConfig.mekanik.sideItems[0]);
   const [activeSub, setActiveSub] = useState(menuConfig.mekanik.subTabs[0]);
@@ -32,12 +44,16 @@ export function useTabelbaseState() {
   const [mechanicsAssigned, setMechanicsAssigned] = useState<MekanikPit[]>(() => [
     ...mekanikPitContoh,
   ]);
-  const [partsMaster, setPartsMaster] = useState<Part[]>(() => [
+  const [localPartsMaster, setLocalPartsMaster] = useState<Part[]>(() => [
     ...partMasterContoh,
   ]);
-  const [partsOrderList, setPartsOrderList] = useState<PartOrder[]>(() => [
+  const partsMaster = controlledPartsMaster ?? localPartsMaster;
+  const setPartsMaster = onPartsMasterChange ?? setLocalPartsMaster;
+  const [localPartsOrderList, setLocalPartsOrderList] = useState<PartOrder[]>(() => [
     ...partOrderContoh,
   ]);
+  const partsOrderList = controlledPartsOrderList ?? localPartsOrderList;
+  const setPartsOrderList = onPartsOrderListChange ?? setLocalPartsOrderList;
   const [serviceQueue, setServiceQueue] = useState<ServiceItem[]>(() => [
     ...serviceQueueContoh,
   ]);

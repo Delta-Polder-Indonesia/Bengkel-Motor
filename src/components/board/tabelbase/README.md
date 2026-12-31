@@ -18,8 +18,9 @@ masih berupa **data contoh**, bukan data bengkel nyata.
 - **Panel bawah** digunakan untuk menambah atau mengedit data yang berasal
   dari tabel atas.
 - **Tombol Simpan** menyimpan perubahan data di state Tabelbase.
-- **Tombol Terapkan** menerbitkan data yang sudah diinput ke Beranda dan
-  Pembukuan.
+- **Tombol Terapkan** pada tab **STOK BARANG** menerbitkan seluruh katalog
+  stok ke Beranda beserta skema kolomnya, sehingga header dan sel data tetap
+  sinkron. Publikasi ke Pembukuan belum diimplementasikan.
 
 ## Alur interaksi yang dicatat
 
@@ -28,8 +29,8 @@ masih berupa **data contoh**, bukan data bengkel nyata.
 3. Tombol **Tugaskan ke Pit** memindahkan atau menerapkan data edit dari panel
    bawah ke tabel atas.
 4. Tombol **Simpan** menyimpan perubahan sebelum data diterbitkan.
-5. Tombol **Terapkan** meneruskan data yang sudah diinput ke Beranda dan
-   Pembukuan.
+5. Tombol **Terapkan** pada tab **STOK BARANG** meneruskan seluruh katalog
+   stok ke Beranda.
 
 ## Catatan implementasi dan mode offline
 
@@ -40,9 +41,9 @@ komponen dan data contoh belum tersimpan ke file lokal.
 Rencana berikutnya adalah data harian dapat diunduh langsung ke file lokal.
 Fitur unduh file lokal **belum diimplementasikan** pada tahap ini.
 
-Publikasi ke Beranda dan Pembukuan tetap memerlukan state bersama. Tombol
-Terapkan pada template tidak boleh dianggap sebagai publikasi nyata maupun
-unduhan file lokal.
+Publikasi Stok Barang ke Beranda sudah memakai state bersama. Publikasi ke
+Pembukuan tetap memerlukan state bersama. Tombol Terapkan pada template tidak
+boleh dianggap sebagai publikasi nyata maupun unduhan file lokal.
 
 ## Rencana aplikasi PC offline
 
