@@ -45,6 +45,31 @@ interface RestockColumn {
   sourceIndex: number | null;
 }
 
+// Hanya label header tabel bawah yang dikunci. sourceIndex tetap dipakai
+// untuk data sehingga penguncian ini tidak mengubah isi sel atau Restock.
+const FIXED_BOTTOM_HEADER_TITLES: Record<number, string> = {
+  0: "Kode Part",
+  1: "Nama Sparepart",
+  2: "Merk",
+  3: "Kategori",
+  4: "Tipe Motor",
+};
+const LOCKED_BOTTOM_HEADER_TITLES = new Set(Object.values(FIXED_BOTTOM_HEADER_TITLES));
+
+const getFixedBottomHeaderTitle = (column: RestockColumn | undefined) => {
+  const sourceIndex = column?.sourceIndex;
+  if (sourceIndex === null || sourceIndex === undefined) return undefined;
+  return FIXED_BOTTOM_HEADER_TITLES[sourceIndex];
+};
+
+const getBottomHeaderTitle = (column: RestockColumn) =>
+  getFixedBottomHeaderTitle(column) ?? column.title;
+
+const isBottomHeaderLocked = (column: RestockColumn | undefined) => {
+  if (!column) return false;
+  return LOCKED_BOTTOM_HEADER_TITLES.has(getBottomHeaderTitle(column));
+};
+
 interface MenuPosition {
   top: number;
   left: number;
@@ -429,16 +454,19 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
 
   const simpanHeader = (id: string, value: string) => {
     if (activeEditRef.current !== id) return;
+    const column = columns.find((item) => item.id === id);
     activeEditRef.current = null;
+    setEditingId(null);
+    if (!column || isBottomHeaderLocked(column)) return;
+
     const nama = value.replace(/\r?\n|\r/g, "").trim();
-    if (nama) {
-      const nextColumns = columns.map((column) =>
-        column.id === id ? { ...column, title: nama } : column,
+    if (nama && !LOCKED_BOTTOM_HEADER_TITLES.has(nama)) {
+      const nextColumns = columns.map((item) =>
+        item.id === id ? { ...item, title: nama } : item,
       );
       setRestockColumns(nextColumns);
       onRestockColumnsChange?.(nextColumns);
     }
-    setEditingId(null);
   };
 
   const batalkanEdit = (id: string) => {
@@ -448,7 +476,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
   };
 
   const mulaiEdit = (id: string) => {
-    if (!dapatEdit) return;
+    if (!dapatEdit || isBottomHeaderLocked(columns.find((column) => column.id === id))) return;
     if (editingCell && activeCellEditRef.current === getCellKey(editingCell.rowKey, editingCell.columnId)) {
       commitCellEdit(editingCell, null, cellEditorRef.current?.textContent ?? "");
     } else {
@@ -528,6 +556,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
   };
 
   const toggleDropdown = (id: string, trigger: HTMLButtonElement) => {
+    if (isBottomHeaderLocked(columns.find((column) => column.id === id))) return;
     if (openMenuId === id) {
       closeDropdown();
       return;
@@ -570,8 +599,9 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
   const deleteColumn = () => {
     const id = openMenuId;
     if (!id || columns.length <= 1) return;
-    if (!columns.some((column) => column.id === id)) return;
-    const nextColumns = columns.filter((column) => column.id !== id);
+    const column = columns.find((item) => item.id === id);
+    if (!column || isBottomHeaderLocked(column)) return;
+    const nextColumns = columns.filter((item) => item.id !== id);
     setRestockColumns(nextColumns);
     onRestockColumnsChange?.(nextColumns);
     if (editingId === id) {
@@ -750,70 +780,76 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
           </colgroup>
           <thead>
             <tr>
-              {columns.map((column) => (
-                <th
-                  key={column.id}
-                  scope="col"
-                >
-                  <div
-                    className={`${styles.headerSplitBox} ${editingId === column.id ? styles.headerSplitBoxEditing : ""}`}
+              {columns.map((column) => {
+                const locked = isBottomHeaderLocked(column);
+                const headerTitle = getBottomHeaderTitle(column);
+                const isEditing = !locked && editingId === column.id;
+                return (
+                  <th
+                    key={column.id}
+                    scope="col"
                   >
                     <div
-                      className={styles.headerLeftEdit}
-                      title="Klik untuk mengedit nama kolom"
-                      onClick={(event) => {
-                        if (editingId === column.id) {
-                          if (event.target === event.currentTarget && editableRef.current) {
-                            placeCaretAtEnd(editableRef.current);
+                      className={`${styles.headerSplitBox} ${isEditing ? styles.headerSplitBoxEditing : ""} ${locked ? styles.headerSplitBoxLocked : ""}`}
+                    >
+                      <div
+                        className={styles.headerLeftEdit}
+                        title={locked ? "Header kolom terkunci (tidak dapat diedit)" : "Klik untuk mengedit nama kolom"}
+                        onClick={locked ? undefined : (event) => {
+                          if (isEditing) {
+                            if (event.target === event.currentTarget && editableRef.current) {
+                              placeCaretAtEnd(editableRef.current);
+                            }
+                            return;
                           }
-                          return;
-                        }
-                        mulaiEdit(column.id);
-                      }}
-                    >
-                      {editingId === column.id ? (
-                        <span
-                          key="editing"
-                          ref={(element) => {
-                            editableRef.current = element;
-                          }}
-                          className={styles.headerEditableText}
-                          contentEditable
-                          suppressContentEditableWarning
-                          spellCheck={false}
-                          role="textbox"
-                          aria-label="Edit judul kolom"
-                          onKeyDownCapture={(event) => handleHeaderKeyDown(event, column.id)}
-                          onBlur={(event) => {
-                            if (activeEditRef.current !== column.id) return;
-                            simpanHeader(column.id, event.currentTarget.textContent ?? "");
-                          }}
-                          onPaste={handlePlainTextPaste}
-                        >
-                          {column.title}
-                        </span>
-                      ) : (
-                        <span key="label" className={styles.headerTitleLabel}>{column.title}</span>
-                      )}
+                          mulaiEdit(column.id);
+                        }}
+                      >
+                        {isEditing ? (
+                          <span
+                            key="editing"
+                            ref={(element) => {
+                              editableRef.current = element;
+                            }}
+                            className={styles.headerEditableText}
+                            contentEditable
+                            suppressContentEditableWarning
+                            spellCheck={false}
+                            role="textbox"
+                            aria-label="Edit judul kolom"
+                            onKeyDownCapture={(event) => handleHeaderKeyDown(event, column.id)}
+                            onBlur={(event) => {
+                              if (activeEditRef.current !== column.id) return;
+                              simpanHeader(column.id, event.currentTarget.textContent ?? "");
+                            }}
+                            onPaste={handlePlainTextPaste}
+                          >
+                            {headerTitle}
+                          </span>
+                        ) : (
+                          <span key="label" className={styles.headerTitleLabel}>{headerTitle}</span>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        className={`${styles.headerRightTrigger} ${!locked && openMenuId === column.id ? styles.headerRightTriggerActive : ""}`}
+                        title={locked ? "Header kolom terkunci" : "Opsi kolom"}
+                        aria-label={locked ? `Header kolom ${headerTitle} terkunci` : `Opsi kolom ${headerTitle}`}
+                        aria-expanded={!locked && openMenuId === column.id}
+                        aria-disabled={locked || undefined}
+                        data-restock-column-trigger={locked ? undefined : column.id}
+                        onMouseDown={locked ? undefined : (event) => event.preventDefault()}
+                        onClick={locked ? undefined : (event) => {
+                          event.stopPropagation();
+                          toggleDropdown(column.id, event.currentTarget);
+                        }}
+                      >
+                        <ColumnOptionsIcon />
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      className={`${styles.headerRightTrigger} ${openMenuId === column.id ? styles.headerRightTriggerActive : ""}`}
-                      title="Opsi kolom"
-                      aria-label={`Opsi kolom ${column.title}`}
-                      aria-expanded={openMenuId === column.id}
-                      data-restock-column-trigger={column.id}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        toggleDropdown(column.id, event.currentTarget);
-                      }}
-                    >
-                      <ColumnOptionsIcon />
-                    </button>
-                  </div>
-                </th>
-              ))}
+                  </th>
+                );
+              })}
               <th className={styles.addColTh} scope="col">
                 <button
                   type="button"
