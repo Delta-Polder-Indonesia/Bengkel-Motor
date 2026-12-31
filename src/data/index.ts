@@ -3,6 +3,7 @@
  * disalin langsung di dalam komponen.
  */
 export type { Barang } from "./inventaris";
+export type { BarangBeranda, BerandaColumn } from "./beranda";
 export type { AbsensiMekanik, JadwalPembukuan } from "./pembukuan";
 export type { ArsipTransaksi, KategoriArsip } from "./arsip";
 export type {
@@ -15,6 +16,7 @@ export type {
   TabelbaseMenuConfig,
   TabelbaseTabId,
 } from "./tabelbase";
+export { masterBarang, petakanStockKeBeranda } from "./beranda";
 export {
   barangContoh,
   formatRupiah,
