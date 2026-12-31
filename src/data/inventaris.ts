@@ -14,6 +14,8 @@ export interface Barang {
   nama: string;
   /** Jalur filter dari kategori sampai merek, mis. ["Oli", "Matic", "AHM"]. */
   jalur: string[];
+  /** Foto merek opsional, disarankan berukuran 28×28 piksel. */
+  fotoMerek?: string;
   /** Tanggal masuk dalam format ISO (yyyy-mm-dd). */
   tanggalMasuk: string;
   /** Jumlah stok saat barang ini pertama kali dicatat masuk. */

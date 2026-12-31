@@ -14,6 +14,8 @@ import styles from "./FilterNav.module.css";
 export interface NavNode {
   label: string;
   children: NavNode[];
+  /** Foto merek opsional; tanpa foto, panel memakai inisial sebagai placeholder. */
+  foto?: string;
 }
 
 /**
@@ -25,11 +27,15 @@ export function bangunPohonNav(daftarBarang: Barang[]): NavNode[] {
   const akar: NavNode[] = [];
   for (const barang of daftarBarang) {
     let tingkat = akar;
-    for (const segmen of barang.jalur) {
+    for (let index = 0; index < barang.jalur.length; index += 1) {
+      const segmen = barang.jalur[index];
       let node = tingkat.find((item) => item.label === segmen);
       if (!node) {
         node = { label: segmen, children: [] };
         tingkat.push(node);
+      }
+      if (index === barang.jalur.length - 1 && barang.fotoMerek) {
+        node.foto = barang.fotoMerek;
       }
       tingkat = node.children;
     }
@@ -145,6 +151,8 @@ interface NavCabangProps {
   jalurTerpilih: readonly string[];
   terbuka: ReadonlySet<string>;
   onPilih: (jalur: string[]) => void;
+  /** True saat merek Oli pada subfolder tertutup ditampilkan sebagai ikon. */
+  horizontal?: boolean;
 }
 
 function NavCabang({
@@ -153,11 +161,67 @@ function NavCabang({
   jalurTerpilih,
   terbuka,
   onPilih,
+  horizontal = false,
 }: NavCabangProps) {
   const kunci = kunciJalur(jalur);
   const terbukaNode = terbuka.has(kunci);
   const terpilih = samaJalur(jalurTerpilih, jalur);
   const punyaAnak = node.children.length > 0;
+  const adalahOli = jalur[0] === "Oli";
+  const subfolderOli = adalahOli && punyaAnak && jalur.length > 1;
+
+  if (!punyaAnak) {
+    if (horizontal) {
+      return (
+        <li className={styles.navItem}>
+          <button
+            type="button"
+            className={[
+              styles.partIconButton,
+              terpilih ? styles.partIconButtonActive : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            aria-label={node.label}
+            aria-pressed={terpilih}
+            onClick={() => onPilih(jalur)}
+          >
+            <PartImage nama={node.label} foto={node.foto} />
+          </button>
+        </li>
+      );
+    }
+
+    return (
+      <li className={styles.navItem}>
+        <button
+          type="button"
+          className={[
+            styles.navButton,
+            adalahOli ? styles.partRow : "",
+            terpilih ? styles.navButtonActive : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          aria-pressed={terpilih}
+          onClick={() => onPilih(jalur)}
+        >
+          <span className={styles.rowLeft}>
+            {adalahOli ? (
+              <PartImage nama={node.label} foto={node.foto} />
+            ) : (
+              <CategoryLeafIcon className={styles.nodeIcon} />
+            )}
+            <span className={styles.navLabel}>{node.label}</span>
+          </span>
+        </button>
+      </li>
+    );
+  }
+
+  // Hanya subfolder Oli yang tetap merender anak saat tertutup. Root
+  // kategori dan kategori lain mempertahankan perilaku asli.
+  const tampilkanAnak = punyaAnak && (terbukaNode || subfolderOli);
 
   return (
     <li className={styles.navItem}>
@@ -202,8 +266,16 @@ function NavCabang({
         )}
       </button>
 
-      {punyaAnak && terbukaNode && (
-        <ul className={`${styles.navList} ${styles.navChildren}`}>
+      {tampilkanAnak && (
+        <ul
+          className={[
+            styles.navList,
+            styles.navChildren,
+            subfolderOli && !terbukaNode ? styles.navChildrenCollapsed : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        >
           {node.children.map((anak) => (
             <NavCabang
               key={anak.label}
@@ -212,10 +284,45 @@ function NavCabang({
               jalurTerpilih={jalurTerpilih}
               terbuka={terbuka}
               onPilih={onPilih}
+              horizontal={subfolderOli && !terbukaNode}
             />
           ))}
         </ul>
       )}
     </li>
   );
+}
+
+function PartImage({ nama, foto }: { nama: string; foto?: string }) {
+  if (foto) {
+    return (
+      <img
+        className={styles.partImage}
+        src={foto}
+        alt=""
+        width={28}
+        height={28}
+      />
+    );
+  }
+
+  return (
+    <span
+      className={`${styles.partImage} ${styles.partImageFallback}`}
+      aria-hidden="true"
+    >
+      {inisialMerek(nama)}
+    </span>
+  );
+}
+
+function inisialMerek(nama: string): string {
+  const kata = nama.trim().split(/\s+/).filter(Boolean);
+  if (kata.length === 0) return "?";
+  if (kata.length === 1) return kata[0].slice(0, 2).toLocaleUpperCase("id-ID");
+  return kata
+    .slice(0, 2)
+    .map((bagian) => bagian[0])
+    .join("")
+    .toLocaleUpperCase("id-ID");
 }

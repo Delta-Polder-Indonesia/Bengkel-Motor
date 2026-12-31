@@ -14,6 +14,7 @@ interface TabelbaseModelContext {
   activeMain: TabelbaseTabId;
   filteredMechanics: Mekanik[];
   filteredParts: Part[];
+  partsMaster: Part[];
   filteredServices: ServiceItem[];
   mechanicsAssigned: MekanikPit[];
   partsOrderList: PartOrder[];
@@ -23,10 +24,8 @@ interface TabelbaseModelContext {
   onSelectTop: (id: string) => void;
   onSelectBottom: (id: string) => void;
   onEditMechanic: (id: string) => void;
-  onQuickAddStock: (code: string) => void;
   onToggleMechanicStatus: (id: string) => void;
   onDeleteBottom: (id: string, message?: string) => void;
-  onRestock: (no: string) => void;
   onFinishService: (antrian: string) => void;
   onPrint: (nopol: string) => void;
 }
@@ -62,12 +61,19 @@ function statusBadge(status: string, ready = false) {
   );
 }
 
+function stockCell(stock: number) {
+  return stock <= 10
+    ? <strong className={cellStyles.lowStock}>{stock} pcs</strong>
+    : `${stock} pcs`;
+}
+
 /** Membangun model dua tabel tanpa menyimpan state tambahan. */
 export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseModels {
   const {
     activeMain,
     filteredMechanics,
     filteredParts,
+    partsMaster,
     filteredServices,
     mechanicsAssigned,
     partsOrderList,
@@ -77,10 +83,8 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
     onSelectTop,
     onSelectBottom,
     onEditMechanic,
-    onQuickAddStock,
     onToggleMechanicStatus,
     onDeleteBottom,
-    onRestock,
     onFinishService,
     onPrint,
   } = context;
@@ -129,42 +133,50 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
   }
 
   if (activeMain === "stok") {
+    const stockColumns = ["No", "Kode Part", "Nama Sparepart / Barang", "Kategori", "Stok", "Harga Jual", "Rak"];
     return {
       top: {
-        columns: ["No", "Edit", "Kode Part", "Nama Sparepart / Barang", "Kategori", "Stok", "Harga Jual", "Rak"],
+        columns: stockColumns,
         rows: filteredParts.map((item, index) => ({
           id: item.code,
           selected: selectedTopId === item.code,
           onSelect: () => onSelectTop(item.code),
+          extraCells: item.extraCells,
           cells: [
             index + 1,
-            aksiTabel("+Stok", () => onQuickAddStock(item.code)),
             item.code,
             item.name,
             item.category,
-            item.stock <= 10 ? <strong className={cellStyles.lowStock}>{item.stock} pcs</strong> : `${item.stock} pcs`,
+            stockCell(item.stock),
             item.price,
             item.rak,
           ],
         })),
       },
       bottom: {
-        columns: ["No", "No. Order", "Terima", "Hapus", "Status", "Kode Part", "Nama Barang", "Jumlah Tambah"],
-        rows: partsOrderList.map((item, index) => ({
-          id: item.no,
-          selected: selectedBottomId === item.no,
-          onSelect: () => onSelectBottom(item.no),
-          cells: [
-            index + 1,
-            item.no,
-            aksiTabel("Konfirmasi Masuk", () => onRestock(item.no)),
-            aksiTabel("✕", () => onDeleteBottom(item.no, "Daftar restock dihapus.")),
-            statusBadge(item.status),
-            item.code,
-            item.name,
-            `+${item.qtyAdd} pcs`,
-          ],
-        })),
+        columns: stockColumns,
+        rows: partsOrderList.map((item, index) => {
+          const partIndex = partsMaster.findIndex((part) => part.code === item.code);
+          const part = partIndex >= 0 ? partsMaster[partIndex] : undefined;
+          const rowNumber = item.rowNumber ?? (partIndex >= 0 ? partIndex + 1 : index + 1);
+          const stock = item.stock ?? part?.stock;
+          return {
+            id: item.no,
+            selected: selectedBottomId === item.no,
+            onSelect: () => onSelectBottom(item.no),
+            extraCells: item.extraCells,
+            isNew: item.isNew,
+            cells: [
+              rowNumber,
+              item.code,
+              item.name,
+              item.category ?? part?.category ?? "",
+              item.isNew && stock === undefined ? "" : stockCell(stock ?? 0),
+              item.price ?? part?.price ?? "",
+              item.rak ?? part?.rak ?? "",
+            ],
+          };
+        }),
       },
     };
   }

@@ -37,3 +37,6 @@ export { ServiceMotorIcon } from "./ServiceMotorIcon";
 export { TransactionIcon } from "./TransactionIcon";
 export { StockBoxIcon } from "./StockBoxIcon";
 export { SystemMonitorIcon } from "./SystemMonitorIcon";
+export { ColumnPlusIcon } from "./ColumnPlusIcon";
+export { ColumnOptionsIcon } from "./ColumnOptionsIcon";
+export { TrashIcon } from "./TrashIcon";

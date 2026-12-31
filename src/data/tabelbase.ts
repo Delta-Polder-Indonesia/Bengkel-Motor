@@ -34,15 +34,26 @@ export interface Part {
   stock: number;
   price: string;
   rak: string;
+  /** Nilai kolom tambahan Stok yang dibuat pengguna. */
+  extraCells?: Record<string, string>;
 }
 
 export interface PartOrder {
   no: string;
   code: string;
   name: string;
-  qtyAdd: number;
+  /** Nilai stok pada draft; kosong untuk baris manual yang baru dibuat. */
+  stock?: number;
   supplier: string;
   status: string;
+  category?: string;
+  price?: string;
+  rak?: string;
+  /** Nomor baris saat draft dibuat dari tabel atas. */
+  rowNumber?: number;
+  /** Baris manual yang ditambahkan langsung dari tombol Collom baru. */
+  isNew?: boolean;
+  extraCells?: Record<string, string>;
 }
 
 export interface ServiceItem {
@@ -148,7 +159,7 @@ export const partMasterContoh: Part[] = [
 ];
 
 export const partOrderContoh: PartOrder[] = [
-  { no: "ORD-01", code: "SP-004", name: "V-Belt Set Beat FI", qtyAdd: 10, supplier: "PT Astra Otoparts", status: "Menunggu Masuk" },
+  { no: "ORD-01", code: "SP-004", name: "V-Belt Set Beat FI", stock: 8, rowNumber: 4, supplier: "PT Astra Otoparts", status: "Menunggu Masuk" },
 ];
 
 export const serviceQueueContoh: ServiceItem[] = [
