@@ -55,20 +55,35 @@ export function TabelbasePanel({
 
   const terapkanColumnDraft = () => {
     const columns = stockColumnDraftRef.current;
-    if (columns) setStockTopColumns(columns.map((column) => ({ ...column })));
+    if (!columns) return false;
+    setStockTopColumns(columns.map((column) => ({ ...column })));
+    return true;
   };
 
   const handleAddBottom = () => {
-    if (panel.activeMain === "stok") terapkanColumnDraft();
-    panel.tambahKeBawah();
+    if (panel.activeMain !== "stok") {
+      panel.tambahKeBawah();
+      return;
+    }
+    terapkanColumnDraft();
+    const applied = panel.tambahKeBawah();
+    if (applied) setApplyRevision((revision) => revision + 1);
   };
 
   const handleApply = () => {
-    if (panel.activeMain === "stok") terapkanColumnDraft();
+    if (panel.activeMain !== "stok") {
+      panel.terapkan();
+      return;
+    }
+    const columnPushed = terapkanColumnDraft();
     const applied = panel.terapkan();
-    if (panel.activeMain === "stok" && applied) {
+    if (applied) {
+      // Revisi apply menandai draft baris kosong sudah dikonsumsi.
       publishStockRef.current = true;
       setApplyRevision((revision) => revision + 1);
+    } else if (columnPushed) {
+      // Skema kolom tetap diterbitkan walau tidak ada draft yang diterapkan.
+      publishStockRef.current = true;
     }
   };
 
@@ -154,6 +169,7 @@ export function TabelbasePanel({
         onRestockColumnsChange={ubahRestockColumns}
         onRestockColumnDelete={panel.hapusKolomRestock}
         onRestockRowDelete={panel.hapusBarisBawah}
+        restockApplyRevision={applyRevision}
       />
 
       {panel.modal && (

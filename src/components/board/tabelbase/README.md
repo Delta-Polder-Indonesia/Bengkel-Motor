@@ -16,7 +16,14 @@ masih berupa **data contoh**, bukan data bengkel nyata.
   mekanik, servis, stok, dan sistem.
 - **Tabel atas** menampilkan data aktif yang dapat dipilih pengguna.
 - **Panel bawah** digunakan untuk menambah atau mengedit data yang berasal
-  dari tabel atas.
+  dari tabel atas. Judul kolomnya mengikuti skema data tabel atas (No, Kode
+  Part, Nama Sparepart / Barang, Kategori, Stok, Harga Jual, Rak) sehingga
+  label selalu sesuai dengan isi selnya. Lima header pertama terkunci dan
+  tidak dapat diganti nama maupun dihapus.
+- **Baris kosong** pada panel bawah adalah area input untuk membuat draft
+  barang baru; kolom "No" tetap read-only. Draft baris kosong dikonsumsi oleh
+  tombol **Terapkan** maupun **Tambah Stok**: draft valid diterapkan ke tabel
+  atas, sedangkan draft tidak valid dibuang (perlu diketik ulang).
 - **Tombol Simpan** menyimpan perubahan data di state Tabelbase.
 - **Tombol Terapkan** pada tab **STOK BARANG** menerbitkan seluruh katalog
   spare part ke Beranda beserta skema kolomnya, sehingga header dan sel data
@@ -30,8 +37,9 @@ masih berupa **data contoh**, bukan data bengkel nyata.
 3. Tombol **Tugaskan ke Pit** memindahkan atau menerapkan data edit dari panel
    bawah ke tabel atas.
 4. Tombol **Simpan** menyimpan perubahan sebelum data diterbitkan.
-5. Tombol **Terapkan** pada tab **STOK BARANG** meneruskan seluruh katalog
-   stok ke Beranda.
+5. Tombol **Terapkan** pada tab **STOK BARANG** menerapkan seluruh draft
+   (termasuk baris kosong) ke tabel atas dan meneruskan katalog stok ke
+   Beranda.
 
 ## Catatan implementasi dan mode offline
 
