@@ -22,6 +22,11 @@ masih berupa **data contoh**, bukan data bengkel nyata.
   spare part ke Beranda beserta skema kolomnya, sehingga header dan sel data
   tetap sinkron. Jasa servis tidak diterbitkan ke Beranda; publikasi jasa
   servis ke Pembukuan belum diimplementasikan.
+- Lima header pertama tabel bawah Stok Barang (**Kode Part, Nama Sparepart,
+  Merk, Kategori, Tipe Motor**) dikunci dan tidak dapat diedit atau dihapus.
+  Kolom lainnya tetap dapat ditambah, diedit, dan dihapus seperti sebelumnya.
+- Merk dan Tipe Motor diteruskan ke data Beranda untuk filter serta pencarian
+  kata kunci; bentuk form input tidak diubah.
 
 ## Alur interaksi yang dicatat
 
