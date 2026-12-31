@@ -9,8 +9,17 @@ import type { Part, PartOrder } from "../../../data";
 import { useTabelbaseState } from "./useTabelbaseState";
 import type { RestockCellChange } from "./tabelbase.types";
 import { buatIdBerikutnya } from "./tabelbase.utils";
+import { FIXED_MERK_COLUMN_ID, FIXED_MOTOR_COLUMN_ID } from "./stockColumns";
 
-type RestockPartChanges = Partial<Pick<Part, "code" | "name" | "category" | "price" | "rak">>;
+type RestockPartChanges = Partial<Pick<Part, "code" | "name" | "category" | "price" | "rak" | "merk" | "motor">>;
+
+const withoutFixedStockCells = (cells?: Record<string, string>) => {
+  if (!cells) return undefined;
+  const next = { ...cells };
+  delete next[FIXED_MERK_COLUMN_ID];
+  delete next[FIXED_MOTOR_COLUMN_ID];
+  return next;
+};
 
 interface UseTabelbasePanelOptions {
   partsMaster?: Part[];
@@ -123,7 +132,13 @@ export function useTabelbasePanel({
           : parsedStock;
     const extraCells: Record<string, string> = {};
     rowChanges.forEach((change) => {
-      if (change.sourceIndex === null) extraCells[change.columnId] = change.value;
+      if (change.columnId === FIXED_MERK_COLUMN_ID) {
+        setChange("merk", change.value);
+      } else if (change.columnId === FIXED_MOTOR_COLUMN_ID) {
+        setChange("motor", change.value);
+      } else if (change.sourceIndex === null) {
+        extraCells[change.columnId] = change.value;
+      }
     });
 
     return {
@@ -157,6 +172,8 @@ export function useTabelbasePanel({
       category: item.category,
       price: item.price,
       rak: item.rak,
+      merk: item.merk,
+      motor: item.motor,
       stock: item.stock,
       rowNumber,
       extraCells: item.extraCells ? { ...item.extraCells } : undefined,
@@ -269,7 +286,9 @@ export function useTabelbasePanel({
       stock: draft.stock,
       price: draft.changes.price ?? order.price ?? "Rp 0",
       rak: draft.changes.rak ?? order.rak ?? "-",
-      extraCells: { ...order.extraCells, ...draft.extraCells },
+      merk: draft.changes.merk ?? order.merk ?? "",
+      motor: draft.changes.motor ?? order.motor ?? "",
+      extraCells: { ...withoutFixedStockCells(order.extraCells), ...draft.extraCells },
     }));
     setPartsMaster((old) => [
       ...old.map((part) => {
@@ -279,7 +298,7 @@ export function useTabelbasePanel({
           ...part,
           ...update.changes,
           stock: update.stock,
-          extraCells: { ...part.extraCells, ...update.extraCells },
+          extraCells: { ...withoutFixedStockCells(part.extraCells), ...update.extraCells },
         };
       }),
       ...newParts,
@@ -358,6 +377,8 @@ export function useTabelbasePanel({
             stock: Number.parseInt(value("stock"), 10) || 0,
             price: value("price") || "Rp 0",
             rak: value("rak") || "-",
+            merk: "",
+            motor: "",
           },
         ]);
         closeModal();
@@ -376,6 +397,8 @@ export function useTabelbasePanel({
           category: part.category,
           price: part.price,
           rak: part.rak,
+          merk: part.merk,
+          motor: part.motor,
           stock: part.stock + qty,
           rowNumber: partsMaster.findIndex((item) => item.code === part.code) + 1,
           extraCells: part.extraCells ? { ...part.extraCells } : undefined,
