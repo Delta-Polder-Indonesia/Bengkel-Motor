@@ -1,37 +1,82 @@
+import { useCallback, useRef, useState } from "react";
 import { TabelbaseModal } from "./TabelbaseModal";
 import { TabelbaseToast } from "./TabelbaseToast";
 import { TabelbaseWorkspace } from "./TabelbaseWorkspace";
 import { buildTabelbaseModels } from "./tabelbase.models";
 import { useTabelbasePanel } from "./useTabelbasePanel";
+import type { RestockColumnSnapshot } from "./tabelbase.types";
 import styles from "./TabelbasePanel.module.css";
 
 /** TabelbasePanel existing untuk nav Tambah Produk. */
 export function TabelbasePanel() {
   const panel = useTabelbasePanel();
-  const models = buildTabelbaseModels({
+  // Skema yang sudah di-push. Draft struktur kolom disimpan terpisah di ref.
+  const [stockTopColumns, setStockTopColumns] = useState<RestockColumnSnapshot[] | null>(null);
+  const stockColumnDraftRef = useRef<RestockColumnSnapshot[] | null>(null);
+
+  const ubahRestockColumns = useCallback((columns: RestockColumnSnapshot[]) => {
+    stockColumnDraftRef.current = columns.map((column) => ({ ...column }));
+  }, []);
+
+  const terapkanColumnDraft = () => {
+    const columns = stockColumnDraftRef.current;
+    if (columns) setStockTopColumns(columns.map((column) => ({ ...column })));
+  };
+
+  const handleAddBottom = () => {
+    if (panel.activeMain === "stok") terapkanColumnDraft();
+    panel.tambahKeBawah();
+  };
+
+  const handleApply = () => {
+    if (panel.activeMain === "stok") terapkanColumnDraft();
+    panel.terapkan();
+  };
+
+  const baseModels = buildTabelbaseModels({
     activeMain: panel.activeMain,
     filteredMechanics: panel.filteredMechanics,
     filteredParts: panel.filteredParts,
+    partsMaster: panel.partsMaster,
     filteredServices: panel.filteredServices,
     mechanicsAssigned: panel.mechanicsAssigned,
     partsOrderList: panel.partsOrderList,
     serviceHistory: panel.serviceHistory,
     selectedTopId: panel.selectedTopId,
     selectedBottomId: panel.selectedBottomId,
-    onSelectTop: panel.selectTop,
+    onSelectTop: panel.activeMain === "stok" ? panel.cloneStockRow : panel.selectTop,
     onSelectBottom: panel.selectBottom,
     onEditMechanic: panel.editMechanic,
-    onQuickAddStock: panel.quickAddStock,
     onToggleMechanicStatus: panel.toggleMechanicStatus,
     onDeleteBottom: panel.hapusBarisBawah,
-    onRestock: panel.konfirmasiRestock,
     onFinishService: panel.selesaikanServis,
     onPrint: panel.cetakNota,
   });
 
+  const topColumns = stockTopColumns ?? baseModels.top.columns.map((title, index) => ({
+    id: `restock-original-${index}`,
+    title,
+    sourceIndex: index,
+  }));
+  const models = panel.activeMain === "stok" ? {
+    ...baseModels,
+    top: {
+      ...baseModels.top,
+      columns: topColumns.map((column) => column.title),
+      rows: baseModels.top.rows.map((row) => ({
+        ...row,
+        cells: topColumns.map((column) =>
+          column.sourceIndex === null
+            ? row.extraCells?.[column.id] ?? null
+            : row.cells[column.sourceIndex] ?? null,
+        ),
+      })),
+    },
+  } : baseModels;
+
   const primaryLabel = panel.activeMain === "mekanik" ? "Cari Mekanik" : panel.activeMain === "stok" ? "Cari Barang" : "Cari Data";
   const addBottomLabel = panel.activeMain === "mekanik" ? "Tugaskan ke Pit" : panel.activeMain === "stok" ? "Tambah Stok" : "Tambah";
-  const manualLabel = panel.activeMain === "mekanik" ? "Daftar Mekanik Baru" : panel.activeMain === "stok" ? "Input Barang Baru" : "Tambah Manual";
+  const manualLabel = panel.activeMain === "mekanik" ? "Daftar Mekanik Baru" : panel.activeMain === "stok" ? "collom baru" : "Tambah Manual";
 
   return (
     <main className={styles.tabelbasePage} aria-label="Tabelbase bengkel">
@@ -50,12 +95,19 @@ export function TabelbasePanel() {
         onSelectSub={panel.pilihSub}
         onSelectFilter={panel.pilihFilter}
         onSearch={panel.openSearch}
-        onAddBottom={panel.tambahKeBawah}
+        onAddBottom={handleAddBottom}
         onDeleteSelected={panel.hapusTerpilih}
         onOpenManual={panel.openManualForm}
+        onAddRow={panel.tambahBarisBaru}
         onSave={() => panel.showToast("Perubahan disimpan sementara di state panel.")}
         onCancel={panel.batalSeleksi}
-        onApply={panel.terapkan}
+        onApply={handleApply}
+        appliedRestockColumns={stockTopColumns ?? undefined}
+        restockTopColumns={panel.activeMain === "stok" ? topColumns : undefined}
+        onRestockCellChange={panel.ubahRestockCell}
+        onRestockColumnsChange={ubahRestockColumns}
+        onRestockColumnDelete={panel.hapusKolomRestock}
+        onRestockRowDelete={panel.hapusBarisBawah}
       />
 
       {panel.modal && (

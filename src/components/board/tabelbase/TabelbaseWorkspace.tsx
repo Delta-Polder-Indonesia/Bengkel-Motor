@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import {
   MechanicIcon,
   ServiceMotorIcon,
@@ -6,11 +7,15 @@ import {
   TransactionIcon,
 } from "../../icons";
 import type { TabelbaseMenuConfig, TabelbaseTabId } from "../../../data";
-import { TabelbaseDataTable } from "./TabelbaseDataTable";
+import { TabelbaseDataTable, type TabelbaseDataTableHandle } from "./TabelbaseDataTable";
 import buttonStyles from "./TabelbaseButtons.module.css";
 import formStyles from "./TabelbaseForms.module.css";
 import styles from "./TabelbaseWorkspace.module.css";
-import type { TabelbaseModels } from "./tabelbase.types";
+import type {
+  RestockCellChange,
+  RestockColumnSnapshot,
+  TabelbaseModels,
+} from "./tabelbase.types";
 
 const MAIN_TABS = [
   { id: "mekanik" as const, label: "MEKANIK", Icon: MechanicIcon },
@@ -38,9 +43,16 @@ interface TabelbaseWorkspaceProps {
   onAddBottom: () => void;
   onDeleteSelected: () => void;
   onOpenManual: () => void;
+  onAddRow: () => void;
   onSave: () => void;
   onCancel: () => void;
   onApply: () => void;
+  appliedRestockColumns?: RestockColumnSnapshot[];
+  restockTopColumns?: RestockColumnSnapshot[];
+  onRestockCellChange: (change: RestockCellChange) => void;
+  onRestockColumnsChange: (columns: RestockColumnSnapshot[]) => void;
+  onRestockColumnDelete: (columnId: string) => void;
+  onRestockRowDelete: (rowKey: string) => void;
 }
 
 /** Navigasi, sidebar, sub-tab, dua tabel, dan kontrol Tabelbase. */
@@ -62,10 +74,26 @@ export function TabelbaseWorkspace({
   onAddBottom,
   onDeleteSelected,
   onOpenManual,
+  onAddRow,
   onSave,
   onCancel,
   onApply,
+  appliedRestockColumns,
+  restockTopColumns,
+  onRestockCellChange,
+  onRestockColumnsChange,
+  onRestockColumnDelete,
+  onRestockRowDelete,
 }: TabelbaseWorkspaceProps) {
+  const bottomTableRef = useRef<TabelbaseDataTableHandle>(null);
+  const handleOpenManual = () => {
+    if (activeMain === "stok") {
+      onAddRow();
+      return;
+    }
+    onOpenManual();
+  };
+
   return (
     <div className={styles.nvrWindow}>
       <nav className={styles.mainNav} aria-label="Navigasi Tabelbase">
@@ -116,7 +144,12 @@ export function TabelbaseWorkspace({
               ))}
             </div>
 
-            <TabelbaseDataTable model={models.top} isTop />
+            <TabelbaseDataTable
+              model={models.top}
+              isTop
+              restockMode={activeMain === "stok"}
+              restockColumnLayout={restockTopColumns}
+            />
 
             <div className={styles.midControls}>
               <div className={buttonStyles.btnGroupLeft}>
@@ -138,12 +171,22 @@ export function TabelbaseWorkspace({
             </div>
 
             <div className={styles.sectionDivider}>{config.bottomTitle}</div>
-            <TabelbaseDataTable model={models.bottom} />
+            <TabelbaseDataTable
+              ref={bottomTableRef}
+              model={models.bottom}
+              restockMode={activeMain === "stok"}
+              editableColumns={activeMain === "stok"}
+              appliedRestockColumns={appliedRestockColumns}
+              onRestockCellChange={onRestockCellChange}
+              onRestockColumnsChange={onRestockColumnsChange}
+              onRestockColumnDelete={onRestockColumnDelete}
+              onRestockRowDelete={onRestockRowDelete}
+            />
 
             <div className={buttonStyles.bottomControls}>
               <div className={buttonStyles.btnGroupLeft}>
                 <button type="button" className={buttonStyles.dvrBtn} onClick={onDeleteSelected}>Hapus</button>
-                <button type="button" className={buttonStyles.dvrBtn} onClick={onOpenManual}>{manualLabel}</button>
+                <button type="button" className={buttonStyles.dvrBtn} onClick={handleOpenManual}>{manualLabel}</button>
               </div>
               <div className={buttonStyles.btnGroupLeft}>
                 <button type="button" className={buttonStyles.dvrBtn} onClick={onSave}>Simpan</button>
