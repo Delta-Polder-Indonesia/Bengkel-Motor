@@ -156,6 +156,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const menuScrollIgnoreUntilRef = useRef(0);
   const tableWrapperRef = useRef<HTMLDivElement | null>(null);
+  const rowSignaturesRef = useRef<Record<string, string>>({});
 
   const rowCount = Math.max(minimumRows, model.rows.length);
   const columns = dapatEdit
@@ -181,6 +182,57 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
   };
 
   const columnsSignature = JSON.stringify(columns);
+  const rowSignatures = model.rows.map((row, index) => ({
+    key: getRowKey(row, index),
+    value: JSON.stringify([
+      row.isNew ?? false,
+      row.cells.map(nodeToText),
+    ]),
+  }));
+  const rowsSignature = JSON.stringify(rowSignatures);
+
+  useEffect(() => {
+    if (!dapatEdit) return;
+    const activeRowKeys = new Set(rowSignatures.map(({ key }) => key));
+    const activeColumnIds = new Set(columns.map((column) => column.id));
+    const currentRowSignatures: Record<string, string> = {};
+    rowSignatures.forEach(({ key, value }) => {
+      currentRowSignatures[key] = value;
+    });
+    const changedRowKeys = new Set(
+      Object.keys(rowSignaturesRef.current).filter((key) =>
+        !(key in currentRowSignatures)
+        || rowSignaturesRef.current[key] !== currentRowSignatures[key]
+      ),
+    );
+    rowSignaturesRef.current = currentRowSignatures;
+    setCellEdits((current) => {
+      const next = { ...current };
+      Object.keys(next).forEach((key) => {
+        const separator = key.indexOf("::");
+        const rowKey = separator < 0 ? "" : key.slice(0, separator);
+        if (
+          separator < 0
+          || !activeRowKeys.has(rowKey)
+          || changedRowKeys.has(rowKey)
+          || !activeColumnIds.has(key.slice(separator + 2))
+        ) {
+          delete next[key];
+        }
+      });
+      return Object.keys(next).length === Object.keys(current).length ? current : next;
+    });
+    const editingRowKey = editingCell?.rowKey
+      ?? activeCellEditRef.current?.split("::")[0];
+    if (
+      editingRowKey
+      && (!activeRowKeys.has(editingRowKey) || changedRowKeys.has(editingRowKey))
+    ) {
+      activeCellEditRef.current = null;
+      setEditingCell(null);
+    }
+  }, [rowsSignature, columnsSignature]);
+
   const topRestockColumns: RestockColumnSnapshot[] = restockMode && isTop
     ? restockColumnLayout ?? model.columns.map((title, index) => ({
         id: `restock-original-${index}`,

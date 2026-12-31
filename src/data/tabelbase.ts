@@ -42,8 +42,10 @@ export interface PartOrder {
   no: string;
   code: string;
   name: string;
-  /** Nilai stok pada draft; kosong untuk baris manual yang baru dibuat. */
+  /** Nilai stok absolut pada draft; kosong untuk baris manual yang baru dibuat. */
   stock?: number;
+  /** Penambahan relatif pada draft; dipakai untuk kontrak Restock lama. */
+  qtyAdd?: number;
   supplier: string;
   status: string;
   category?: string;
@@ -159,7 +161,7 @@ export const partMasterContoh: Part[] = [
 ];
 
 export const partOrderContoh: PartOrder[] = [
-  { no: "ORD-01", code: "SP-004", name: "V-Belt Set Beat FI", stock: 8, rowNumber: 4, supplier: "PT Astra Otoparts", status: "Menunggu Masuk" },
+  { no: "ORD-01", code: "SP-004", name: "V-Belt Set Beat FI", qtyAdd: 10, rowNumber: 4, supplier: "PT Astra Otoparts", status: "Menunggu Masuk" },
 ];
 
 export const serviceQueueContoh: ServiceItem[] = [

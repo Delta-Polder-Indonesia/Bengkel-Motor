@@ -89,11 +89,15 @@ export function useTabelbasePanel() {
     const stockValue = valueFor(4);
     const stockMatch = stockValue?.replace(/,/g, "").match(/-?\d+/);
     const parsedStock = stockMatch ? Number.parseInt(stockMatch[0], 10) : null;
-    const stock = stockValue === undefined || parsedStock === null
-      ? baseStock
-      : stockValue.trim().startsWith("+")
-        ? baseStock + parsedStock
-        : parsedStock;
+    const stock = stockValue === undefined
+      ? order.qtyAdd !== undefined
+        ? baseStock + order.qtyAdd
+        : baseStock
+      : parsedStock === null
+        ? baseStock
+        : stockValue.trim().startsWith("+")
+          ? baseStock + parsedStock
+          : parsedStock;
     const extraCells: Record<string, string> = {};
     rowChanges.forEach((change) => {
       if (change.sourceIndex === null) extraCells[change.columnId] = change.value;

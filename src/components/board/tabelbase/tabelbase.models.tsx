@@ -160,6 +160,11 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
           const part = partIndex >= 0 ? partsMaster[partIndex] : undefined;
           const rowNumber = item.rowNumber ?? (partIndex >= 0 ? partIndex + 1 : index + 1);
           const stock = item.stock ?? part?.stock;
+          const stockDisplay = item.qtyAdd !== undefined
+            ? `+${item.qtyAdd} pcs`
+            : item.isNew && stock === undefined
+              ? ""
+              : stockCell(stock ?? 0);
           return {
             id: item.no,
             selected: selectedBottomId === item.no,
@@ -171,7 +176,7 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
               item.code,
               item.name,
               item.category ?? part?.category ?? "",
-              item.isNew && stock === undefined ? "" : stockCell(stock ?? 0),
+              stockDisplay,
               item.price ?? part?.price ?? "",
               item.rak ?? part?.rak ?? "",
             ],
