@@ -36,6 +36,8 @@ export interface RestockColumnSnapshot {
   id: string;
   title: string;
   sourceIndex: number | null;
+  /** Header tetap tidak dapat diedit atau dihapus dari tabel bawah. */
+  locked?: boolean;
 }
 
 export type ModalState =
