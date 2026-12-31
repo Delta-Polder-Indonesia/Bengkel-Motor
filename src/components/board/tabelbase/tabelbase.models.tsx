@@ -9,7 +9,6 @@ import type {
 import { Tooltip } from "../../tooltip";
 import cellStyles from "./TabelbaseCells.module.css";
 import type { TabelbaseModels } from "./tabelbase.types";
-import { FIXED_MERK_COLUMN_ID, FIXED_MOTOR_COLUMN_ID } from "./stockColumns";
 
 interface TabelbaseModelContext {
   activeMain: TabelbaseTabId;
@@ -170,11 +169,7 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
             id: item.no,
             selected: selectedBottomId === item.no,
             onSelect: () => onSelectBottom(item.no),
-            extraCells: {
-              ...item.extraCells,
-              [FIXED_MERK_COLUMN_ID]: item.merk ?? part?.merk ?? "",
-              [FIXED_MOTOR_COLUMN_ID]: item.motor ?? part?.motor ?? "",
-            },
+            extraCells: item.extraCells,
             isNew: item.isNew,
             cells: [
               rowNumber,
