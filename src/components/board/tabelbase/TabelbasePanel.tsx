@@ -13,7 +13,6 @@ import { TabelbaseWorkspace } from "./TabelbaseWorkspace";
 import { buildTabelbaseModels } from "./tabelbase.models";
 import { useTabelbasePanel } from "./useTabelbasePanel";
 import type { RestockColumnSnapshot } from "./tabelbase.types";
-import { applyBottomColumnDraft, DEFAULT_STOCK_TOP_COLUMNS } from "./stockColumns";
 import styles from "./TabelbasePanel.module.css";
 
 interface TabelbasePanelProps {
@@ -56,14 +55,7 @@ export function TabelbasePanel({
 
   const terapkanColumnDraft = () => {
     const columns = stockColumnDraftRef.current;
-    if (!columns) return;
-    const currentColumns = stockTopColumns ?? DEFAULT_STOCK_TOP_COLUMNS;
-    const nextColumns = applyBottomColumnDraft(currentColumns, columns).map((column) => ({
-      id: column.id,
-      title: column.title,
-      sourceIndex: column.sourceIndex,
-    }));
-    setStockTopColumns(nextColumns);
+    if (columns) setStockTopColumns(columns.map((column) => ({ ...column })));
   };
 
   const handleAddBottom = () => {
@@ -100,7 +92,11 @@ export function TabelbasePanel({
     onPrint: panel.cetakNota,
   });
 
-  const topColumns = stockTopColumns ?? DEFAULT_STOCK_TOP_COLUMNS;
+  const topColumns = stockTopColumns ?? baseModels.top.columns.map((title, index) => ({
+    id: `restock-original-${index}`,
+    title,
+    sourceIndex: index,
+  }));
 
   useEffect(() => {
     if (!publishStockRef.current) return;
