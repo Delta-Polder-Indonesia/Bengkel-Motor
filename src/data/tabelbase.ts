@@ -34,9 +34,6 @@ export interface Part {
   stock: number;
   price: string;
   rak: string;
-  /** Nama produk/merek dan jenis motor untuk pencarian Beranda. */
-  merk?: string;
-  motor?: string;
   /** Nilai kolom tambahan Stok yang dibuat pengguna. */
   extraCells?: Record<string, string>;
 }
@@ -54,8 +51,6 @@ export interface PartOrder {
   category?: string;
   price?: string;
   rak?: string;
-  merk?: string;
-  motor?: string;
   /** Nomor baris saat draft dibuat dari tabel atas. */
   rowNumber?: number;
   /** Baris manual yang ditambahkan langsung dari tombol Collom baru. */
@@ -158,15 +153,15 @@ export const mekanikPitContoh: MekanikPit[] = [
 ];
 
 export const partMasterContoh: Part[] = [
-  { code: "SP-001", name: "Oli Yamalube Matic 0.8L", category: "Oli & Pelumas", stock: 34, price: "Rp 52.000", rak: "A-01", merk: "Yamalube", motor: "Semua Motor Matic" },
-  { code: "SP-002", name: "Oli MPX2 0.8L Honda", category: "Oli & Pelumas", stock: 28, price: "Rp 54.000", rak: "A-02", merk: "Honda", motor: "Beat / Scoopy / Vario" },
-  { code: "SP-003", name: "Kampas Rem Depan Vario", category: "Pengereman", stock: 15, price: "Rp 45.000", rak: "B-04", merk: "Nissin", motor: "Honda Vario" },
-  { code: "SP-004", name: "V-Belt Set Beat FI", category: "CVT & Transmisi", stock: 8, price: "Rp 135.000", rak: "C-01", merk: "Honda Genuine", motor: "Honda Beat FI" },
-  { code: "SP-005", name: "Busi NGK CPR6EA-9", category: "Pengapian", stock: 42, price: "Rp 22.000", rak: "D-03", merk: "NGK", motor: "Beat / Vario / Vixion" },
+  { code: "SP-001", name: "Oli Yamalube Matic 0.8L", category: "Oli & Pelumas", stock: 34, price: "Rp 52.000", rak: "A-01" },
+  { code: "SP-002", name: "Oli MPX2 0.8L Honda", category: "Oli & Pelumas", stock: 28, price: "Rp 54.000", rak: "A-02" },
+  { code: "SP-003", name: "Kampas Rem Depan Vario", category: "Pengereman", stock: 15, price: "Rp 45.000", rak: "B-04" },
+  { code: "SP-004", name: "V-Belt Set Beat FI", category: "CVT & Transmisi", stock: 8, price: "Rp 135.000", rak: "C-01" },
+  { code: "SP-005", name: "Busi NGK CPR6EA-9", category: "Pengapian", stock: 42, price: "Rp 22.000", rak: "D-03" },
 ];
 
 export const partOrderContoh: PartOrder[] = [
-  { no: "ORD-01", code: "SP-004", name: "V-Belt Set Beat FI", qtyAdd: 10, rowNumber: 4, merk: "Honda Genuine", motor: "Honda Beat FI", supplier: "PT Astra Otoparts", status: "Menunggu Masuk" },
+  { no: "ORD-01", code: "SP-004", name: "V-Belt Set Beat FI", qtyAdd: 10, rowNumber: 4, supplier: "PT Astra Otoparts", status: "Menunggu Masuk" },
 ];
 
 export const serviceQueueContoh: ServiceItem[] = [

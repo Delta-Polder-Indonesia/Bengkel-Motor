@@ -82,7 +82,7 @@ export function useTabelbaseState({
   const filteredParts = partsMaster.filter(
     (item) =>
       (filterValue === "ALL" || item.category === filterValue) &&
-      cocokPencarian(item.code, item.name, item.category, item.price, item.rak, item.merk ?? "", item.motor ?? ""),
+      cocokPencarian(item.code, item.name, item.category, item.price, item.rak),
   );
   const filteredServices = serviceQueue.filter(
     (item) =>

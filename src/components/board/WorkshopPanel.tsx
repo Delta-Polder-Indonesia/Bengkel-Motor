@@ -47,10 +47,7 @@ export function WorkshopPanel({
         || item.motor.toLocaleLowerCase("id-ID").includes(motorNormal);
       const cocokNamaAtauKode = !kataKunciNormal
         || item.nama.toLocaleLowerCase("id-ID").includes(kataKunciNormal)
-        || item.kode.toLocaleLowerCase("id-ID").includes(kataKunciNormal)
-        || item.merk.toLocaleLowerCase("id-ID").includes(kataKunciNormal)
-        || item.motor.toLocaleLowerCase("id-ID").includes(kataKunciNormal)
-        || item.kategori.toLocaleLowerCase("id-ID").includes(kataKunciNormal);
+        || item.kode.toLocaleLowerCase("id-ID").includes(kataKunciNormal);
       return cocokKategori && cocokMerk && cocokMotor && cocokNamaAtauKode;
     });
   }, [barang, kategori, kataKunciNormal, merkNormal, motorNormal]);
@@ -122,7 +119,7 @@ export function WorkshopPanel({
               type="text"
               id="namaInput"
               className={styles.pillAddress}
-              placeholder="Ketik nama sparepart, kode part, merk, atau tipe motor..."
+              placeholder="Ketik nama sparepart atau kode part..."
               value={kataKunci}
               onChange={(event) => onKataKunciChange(event.target.value)}
             />

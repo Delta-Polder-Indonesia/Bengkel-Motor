@@ -60,15 +60,13 @@ export function petakanStockKeBeranda(
       `${part.stock} pcs`,
       part.price || "Rp 0",
       part.rak || "-",
-      part.merk || "",
-      part.motor || "",
     ];
     return {
       kode: part.code,
       nama: part.name,
       kategori: part.category || "Lainnya",
-      merk: part.merk || "-",
-      motor: part.motor || "-",
+      merk: "-",
+      motor: "-",
       harga: hargaDariTeks(part.price),
       stok: part.stock,
       cells: columns.length > 0
