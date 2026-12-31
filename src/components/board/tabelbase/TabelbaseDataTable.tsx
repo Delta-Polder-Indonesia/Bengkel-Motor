@@ -771,7 +771,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
                     {row.cells.map((cell, cellIndex) => (
                       <td
                         key={cellIndex}
-                        colSpan={restockMode && isTop && cellIndex === model.cells.length - 1 ? 2 : undefined}
+                        colSpan={restockMode && isTop && cellIndex === model.columns.length - 1 ? 2 : undefined}
                       >
                         {cell}
                       </td>
