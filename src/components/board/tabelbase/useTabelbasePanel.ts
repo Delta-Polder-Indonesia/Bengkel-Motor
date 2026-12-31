@@ -407,7 +407,7 @@ export function useTabelbasePanel({
         partsOrderListRef.current = [...partsOrderListRef.current, draft];
         setPartsOrderList(partsOrderListRef.current);
         closeModal();
-        showToast(`Order tambah +${qty} pcs masuk ke daftar bawah.");
+        showToast(`Order tambah +${qty} pcs masuk ke daftar bawah.`);
         return;
       }
       case "service-add": {
