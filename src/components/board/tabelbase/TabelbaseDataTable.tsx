@@ -219,7 +219,10 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
   const canEditPosition = (rowIndex: number, columnIndex: number) => {
     const row = rows[rowIndex];
     const column = columns[columnIndex];
-    return Boolean(row && column && !isReadOnlyColumn(column));
+    if (!column) return false;
+    // Baris kosong adalah area input untuk membuat draft data baru.
+    if (!row) return true;
+    return !isReadOnlyColumn(column);
   };
 
   const columnsSignature = JSON.stringify(columns);
@@ -234,7 +237,9 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
 
   useEffect(() => {
     if (!dapatEdit) return;
-    const activeRowKeys = new Set(rowSignatures.map(({ key }) => key));
+    const activeRowKeys = new Set(
+      Array.from({ length: rowCount }, (_, index) => getRowKey(model.rows[index], index)),
+    );
     const activeColumnIds = new Set(columns.map((column) => column.id));
     const currentRowSignatures: Record<string, string> = {};
     rowSignatures.forEach(({ key, value }) => {
