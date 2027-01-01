@@ -1,55 +1,65 @@
 import type { ReactNode } from "react";
 import { formatNominal, subtotalBaris } from "./kasir.utils";
 import {
-  kolomTagihanKasir,
+  KOLOM_BERANDA_AWAL,
+  kolomTransaksiKasir,
+  type BerandaColumn,
   type ItemKasir,
-  type KolomTagihanKasir,
+  type KolomTransaksiKasir,
 } from "../../../data";
 import styles from "./KasirTagihan.module.css";
 
-const KELAS_RATA: Record<KolomTagihanKasir["rata"], string | undefined> = {
-  kiri: undefined,
-  tengah: styles.tengah,
-  kanan: styles.kanan,
-};
+const DEFAULT_COLUMN_WEIGHT = 0.12;
+
+function bobotKolom(kolom: BerandaColumn): number {
+  return kolom.weight ?? DEFAULT_COLUMN_WEIGHT;
+}
 
 interface KasirTagihanProps {
   keranjang: ItemKasir[];
   indeksTerpilih: number;
+  /** Skema kolom Beranda; judul dan urutannya dipakai apa adanya. */
+  kolomBeranda?: BerandaColumn[];
   onPilihBaris: (indeks: number) => void;
   onUbahQty: (indeks: number) => void;
 }
 
 /**
- * Tabel tagihan kasir (kolom kiri). Barang masuk ke daftar ini dengan
- * mengklik nama barang di Beranda, bukan dari input di panel kasir.
+ * Tabel tagihan kasir. Kolom identitasnya memakai skema kolom Beranda yang
+ * sama persis (judul, urutan, dan lebar proporsional), lalu ditambah empat
+ * kolom transaksi: Qty, Satuan, Disc%, dan Subtotal+Tax.
  */
 export function KasirTagihan({
   keranjang,
   indeksTerpilih,
+  kolomBeranda = KOLOM_BERANDA_AWAL,
   onPilihBaris,
   onUbahQty,
 }: KasirTagihanProps) {
-  const isiKolom = (
-    kolom: KolomTagihanKasir,
+  const totalBobot = kolomBeranda.reduce(
+    (total, kolom) => total + bobotKolom(kolom),
+    0,
+  );
+
+  const isiKolomBeranda = (
+    kolom: BerandaColumn,
     item: ItemKasir,
     indeks: number,
   ): ReactNode => {
+    if (kolom.nomor) return indeks + 1;
+    if (kolom.field === "name") return item.nama;
+    return item.cells[kolom.id] ?? "";
+  };
+
+  const isiKolomTransaksi = (
+    kolom: KolomTransaksiKasir,
+    item: ItemKasir,
+  ): ReactNode => {
     switch (kolom.id) {
-      case "no":
-        return indeks + 1;
-      case "kode":
-        return item.kode;
-      case "nama":
-        return item.nama;
-      case "kategori":
-        return item.kategori;
       case "qty":
         return <span className={styles.kotakQty}>{item.qty}</span>;
       case "satuan":
         return item.satuan;
-      case "harga":
-        return formatNominal(item.harga);
       case "diskon":
         return item.diskon > 0 ? `${item.diskon}%` : "";
       case "subtotal":
@@ -59,22 +69,48 @@ export function KasirTagihan({
     }
   };
 
+  const jumlahKolom = kolomBeranda.length + kolomTransaksiKasir.length;
+
   return (
-    <section
-      className={styles.wadahTabel}
-      aria-label="Daftar barang yang dibeli"
-    >
+    <section className={styles.wadahTabel} aria-label="Daftar barang yang dibeli">
       <div className={styles.gulirTabel}>
         <table className={styles.tabel}>
           <colgroup>
-            {kolomTagihanKasir.map((kolom) => (
+            {kolomBeranda.map((kolom) => (
+              <col
+                key={kolom.id}
+                style={{
+                  width: `${(bobotKolom(kolom) / totalBobot) * 100}%`,
+                }}
+              />
+            ))}
+            {kolomTransaksiKasir.map((kolom) => (
               <col key={kolom.id} style={{ width: kolom.lebar }} />
             ))}
           </colgroup>
           <thead>
             <tr>
-              {kolomTagihanKasir.map((kolom) => (
-                <th key={kolom.id} scope="col" className={KELAS_RATA[kolom.rata]}>
+              {kolomBeranda.map((kolom) => (
+                <th
+                  key={kolom.id}
+                  scope="col"
+                  className={kolom.numeric ? styles.kanan : undefined}
+                >
+                  {kolom.title}
+                </th>
+              ))}
+              {kolomTransaksiKasir.map((kolom) => (
+                <th
+                  key={kolom.id}
+                  scope="col"
+                  className={
+                    kolom.rata === "kanan"
+                      ? styles.kanan
+                      : kolom.rata === "tengah"
+                        ? styles.tengah
+                        : undefined
+                  }
+                >
                   {kolom.judul}
                 </th>
               ))}
@@ -83,7 +119,7 @@ export function KasirTagihan({
           <tbody>
             {keranjang.length === 0 ? (
               <tr className={styles.barisKosong}>
-                <td colSpan={kolomTagihanKasir.length}>
+                <td colSpan={jumlahKolom}>
                   Belum ada barang. Klik nama barang di Beranda untuk
                   memasukkannya ke tabel kasir.
                 </td>
@@ -106,9 +142,26 @@ export function KasirTagihan({
                       }
                     }}
                   >
-                    {kolomTagihanKasir.map((kolom) => (
-                      <td key={kolom.id} className={KELAS_RATA[kolom.rata]}>
-                        {isiKolom(kolom, item, indeks)}
+                    {kolomBeranda.map((kolom) => (
+                      <td
+                        key={kolom.id}
+                        className={kolom.numeric ? styles.kanan : undefined}
+                      >
+                        {isiKolomBeranda(kolom, item, indeks)}
+                      </td>
+                    ))}
+                    {kolomTransaksiKasir.map((kolom) => (
+                      <td
+                        key={kolom.id}
+                        className={
+                          kolom.rata === "kanan"
+                            ? styles.kanan
+                            : kolom.rata === "tengah"
+                              ? styles.tengah
+                              : undefined
+                        }
+                      >
+                        {isiKolomTransaksi(kolom, item)}
                       </td>
                     ))}
                   </tr>

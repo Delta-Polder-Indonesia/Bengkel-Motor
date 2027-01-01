@@ -2,6 +2,7 @@ import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import {
   mekanikKasirContoh,
   TANPA_SERVIS,
+  type BerandaColumn,
   type IdAksiKasir,
   type ItemKasir,
 } from "../../../data";
@@ -37,6 +38,8 @@ interface KasirPanelProps {
    */
   keranjang?: ItemKasir[];
   onKeranjangChange?: Dispatch<SetStateAction<ItemKasir[]>>;
+  /** Skema kolom Beranda supaya judul kolom kasir selalu sama. */
+  kolomBeranda?: BerandaColumn[];
 }
 
 /**
@@ -50,6 +53,7 @@ interface KasirPanelProps {
 export function KasirPanel({
   keranjang: keranjangApp = [],
   onKeranjangChange,
+  kolomBeranda,
 }: KasirPanelProps = {}) {
   const keranjang = keranjangApp;
   const [indeksTerpilihState, setIndeksTerpilihState] = useState(0);
@@ -251,6 +255,7 @@ export function KasirPanel({
       <div className={styles.areaKerja}>
         <KasirTagihan
           keranjang={keranjang}
+          kolomBeranda={kolomBeranda}
           indeksTerpilih={indeksTerpilih}
           onPilihBaris={setIndeksTerpilih}
           onUbahQty={bukaModalQty}

@@ -1,11 +1,12 @@
 /**
- * Data halaman Kasir (POS): kolom tagihan, tombol keypad, aksi cepat
+ * Data halaman Kasir (POS): kolom transaksi, tombol keypad, aksi cepat
  * kalkulator, dan pemetaan barang Beranda menjadi baris tagihan.
  *
- * Barang masuk ke kasir dengan mengklik nama barang di Beranda, sehingga
- * sumber datanya sama dengan tabel yang diterbitkan ke Beranda.
+ * Barang masuk ke kasir dengan mengklik nama barang di Beranda. Kolom
+ * identitas tabel kasir memakai skema kolom Beranda yang sama (judul dan
+ * urutannya), lalu ditambah empat kolom khusus transaksi.
  */
-import type { BarangBeranda } from "./beranda";
+import { KOLOM_BERANDA_AWAL, type BarangBeranda } from "./beranda";
 import { mekanikMasterContoh } from "./tabelbase";
 
 /** Satu baris katalog sparepart yang bisa dijual di kasir. */
@@ -17,15 +18,17 @@ export interface ItemKatalogKasir {
   harga: number;
 }
 
-/** Satu baris tagihan: katalog ditambah jumlah beli dan diskon item. */
+/** Satu baris tagihan: data barang ditambah jumlah beli dan diskon item. */
 export interface ItemKasir extends ItemKatalogKasir {
   qty: number;
   diskon: number;
+  /** Nilai sel per id kolom Beranda, termasuk kolom tambahan pengguna. */
+  cells: Record<string, string>;
 }
 
-/** Kolom tabel tagihan pada halaman kasir. */
-export interface KolomTagihanKasir {
-  id: string;
+/** Kolom khusus transaksi yang ditambahkan setelah kolom Beranda. */
+export interface KolomTransaksiKasir {
+  id: "qty" | "satuan" | "diskon" | "subtotal";
   judul: string;
   /** Perataan isi sel dan judul kolom. */
   rata: "kiri" | "tengah" | "kanan";
@@ -65,6 +68,37 @@ export function satuanDariBeranda(barang: BarangBeranda): string {
   return cocok ? cocok[1] : "pcs";
 }
 
+/**
+ * Nilai sel Beranda untuk satu barang. Bila baris belum membawa `cells`,
+ * nilainya disusun dari skema kolom Beranda awal agar tabel kasir tetap
+ * menampilkan kolom yang sama.
+ */
+export function selBeranda(barang: BarangBeranda): Record<string, string> {
+  if (barang.cells && Object.keys(barang.cells).length > 0) {
+    return { ...barang.cells };
+  }
+  const sel: Record<string, string> = {};
+  KOLOM_BERANDA_AWAL.forEach((kolom, indeks) => {
+    if (kolom.nomor) {
+      sel[kolom.id] = String(indeks + 1);
+      return;
+    }
+    const nilai: Record<string, string | number> = {
+      code: barang.kode,
+      name: barang.nama,
+      merk: barang.merk,
+      motor: barang.motor,
+      category: barang.kategori,
+      stock: `${barang.stok} pcs`,
+      price: barang.harga,
+      rak: "-",
+    };
+    const isi = kolom.field ? nilai[kolom.field] : undefined;
+    sel[kolom.id] = isi === undefined ? "" : String(isi);
+  });
+  return sel;
+}
+
 /** Ubah baris Beranda menjadi satu baris tagihan kasir (qty 1, tanpa diskon). */
 export function itemKasirDariBeranda(barang: BarangBeranda): ItemKasir {
   return {
@@ -75,6 +109,7 @@ export function itemKasirDariBeranda(barang: BarangBeranda): ItemKasir {
     harga: barang.harga,
     qty: 1,
     diskon: 0,
+    cells: selBeranda(barang),
   };
 }
 
@@ -86,14 +121,9 @@ export const mekanikKasirContoh: string[] = [
   ...mekanikMasterContoh.map((mekanik) => mekanik.name),
 ];
 
-export const kolomTagihanKasir: KolomTagihanKasir[] = [
-  { id: "no", judul: "No", rata: "tengah", lebar: "38px" },
-  { id: "kode", judul: "Kode Part", rata: "kiri", lebar: "88px" },
-  { id: "nama", judul: "Nama Barang", rata: "kiri", lebar: "30%" },
-  { id: "kategori", judul: "Kategori", rata: "tengah", lebar: "70px" },
+export const kolomTransaksiKasir: KolomTransaksiKasir[] = [
   { id: "qty", judul: "Qty", rata: "tengah", lebar: "58px" },
   { id: "satuan", judul: "Satuan", rata: "tengah", lebar: "62px" },
-  { id: "harga", judul: "Harga", rata: "kanan", lebar: "86px" },
   { id: "diskon", judul: "Disc%", rata: "kanan", lebar: "56px" },
   { id: "subtotal", judul: "Subtotal+Tax", rata: "kanan", lebar: "108px" },
 ];

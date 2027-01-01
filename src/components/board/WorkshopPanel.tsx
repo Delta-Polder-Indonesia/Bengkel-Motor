@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   formatRupiah,
   KOLOM_BERANDA_AWAL,
@@ -32,6 +32,7 @@ export function WorkshopPanel({
   const [merk, setMerk] = useState("");
   const [motor, setMotor] = useState("");
   const [kodeTerpilih, setKodeTerpilih] = useState<string | null>(null);
+  const [notifikasiKasir, setNotifikasiKasir] = useState<string | null>(null);
 
   const kategoriOptions = useMemo(
     () => Array.from(new Set(barang.map((item) => item.kategori).filter(Boolean))),
@@ -68,6 +69,18 @@ export function WorkshopPanel({
   };
 
   const pilihBarang = (item: BarangBeranda) => setKodeTerpilih(item.kode);
+
+  /** Klik nama barang: pilih baris untuk pratinjau harga sekaligus kirim ke kasir. */
+  const kirimKeKasir = (item: BarangBeranda) => {
+    onTambahKeKasir?.(item);
+    setNotifikasiKasir(`${item.nama} masuk ke tabel Kasir.`);
+  };
+
+  useEffect(() => {
+    if (!notifikasiKasir) return;
+    const timer = window.setTimeout(() => setNotifikasiKasir(null), 2600);
+    return () => window.clearTimeout(timer);
+  }, [notifikasiKasir]);
 
   return (
     <main className={styles.panelLayout} aria-label="Pencarian harga dan stok bengkel motor">
@@ -137,7 +150,7 @@ export function WorkshopPanel({
             columns={columns}
             selectedCode={kodeTerpilih}
             onSelect={pilihBarang}
-            onTambahKeKasir={onTambahKeKasir}
+            onTambahKeKasir={kirimKeKasir}
           />
         </div>
 
@@ -149,6 +162,11 @@ export function WorkshopPanel({
               ? `${jumlahKasir} barang di tabel Kasir. Klik nama barang untuk menambah.`
               : "Klik nama barang untuk memasukkannya ke tabel Kasir."}
           </div>
+          {notifikasiKasir ? (
+            <div className={styles.notifikasiKasir} role="status">
+              {notifikasiKasir}
+            </div>
+          ) : null}
           <div
             className={`${styles.highlightPriceBox} ${itemTerpilih ? "" : styles.previewHidden}`}
             aria-hidden={!itemTerpilih}

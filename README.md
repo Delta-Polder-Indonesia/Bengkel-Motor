@@ -58,12 +58,14 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
   mekanik tersebut di panel kanan. Saat ada absensi, tombol absensi mengisi
   lebar panel dan berada di bawahnya. Absensi disimpan sementara di state
   panel; nama dan hasil pekerjaan contoh hanya untuk pratinjau desain.
-- Panel Kasir: tabel barang yang dibeli (No, Kode Part, Nama Barang,
-  Kategori, Qty, Satuan, Harga, Disc%, Subtotal+Tax) dengan latar putih.
-  Barang masuk ke tabel ini dengan **mengklik nama barang di Beranda**;
-  tidak ada kolom input barang di panel kasir. Klik nama yang sama lagi
-  menambah qty baris, dan footer Beranda menampilkan jumlah barang yang
-  sudah menunggu di kasir. Panel kanan berisi kalkulator kembalian tunai (total
+- Panel Kasir: tabel barang yang dibeli dengan latar putih. Judul dan
+  urutan kolomnya sama persis dengan tabel Beranda (No, Kode Part, Nama
+  Sparepart, Merk, Tipe Motor, Kategori, Stok, Harga Jual, Rak, plus kolom
+  tambahan pengguna), lalu ditambah empat kolom transaksi: Qty, Satuan,
+  Disc%, Subtotal+Tax. Barang masuk dengan **mengklik nama barang di
+  Beranda**; tidak ada kolom input barang di panel kasir. Setiap klik
+  memunculkan notifikasi singkat, menambah lencana jumlah di menu Kasir,
+  dan klik nama yang sama menambah qty baris. Panel kanan berisi kalkulator kembalian tunai (total
   tagihan, input tunai, aksi cepat print nota/buka laci/uang pas/edit
   qty/hapus item/reset, serta keypad angka), dan footer berisi ringkasan
   item/qty, pilihan mekanik, biaya jasa servis, subtotal, total, serta
