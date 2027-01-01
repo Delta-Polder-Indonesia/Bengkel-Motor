@@ -51,22 +51,23 @@ export function petakanStockKeBeranda(
   parts: Part[],
   columns: BerandaColumn[] = [],
 ): BarangBeranda[] {
-  return parts.map((part, index) => {
+  return parts.map((part) => {
+    // Urutan mengikuti skema kasir area kerja bawah: Kode Part, Nama
+    // Sparepart, Merk, Tipe Motor, Harga Jual, Stok.
     const baseValues = [
-      String(index + 1),
       part.code,
       part.name,
-      part.category || "",
-      `${part.stock} pcs`,
+      part.merk ?? "-",
+      part.motor ?? "-",
       part.price || "Rp 0",
-      part.rak || "-",
+      `${part.stock} pcs`,
     ];
     return {
       kode: part.code,
       nama: part.name,
       kategori: part.category || "Lainnya",
-      merk: "-",
-      motor: "-",
+      merk: part.merk ?? "-",
+      motor: part.motor ?? "-",
       harga: hargaDariTeks(part.price),
       stok: part.stock,
       cells: columns.length > 0

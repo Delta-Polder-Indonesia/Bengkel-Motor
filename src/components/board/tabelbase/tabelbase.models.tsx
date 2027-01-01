@@ -31,7 +31,7 @@ interface TabelbaseModelContext {
 }
 
 function aksiTabel(label: string, onClick: () => void) {
-  const isDelete = label === "✕";
+  const isDelete = label === "\u2715";
   const button = (
     <button
       type="button"
@@ -120,7 +120,7 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
               index + 1,
               item.pit,
               aksiTabel("Ganti Status", () => onToggleMechanicStatus(id)),
-              aksiTabel("✕", () => onDeleteBottom(id, "Mekanik dihapus dari daftar Pit.")),
+              aksiTabel("\u2715", () => onDeleteBottom(id, "Mekanik dihapus dari daftar Pit.")),
               statusBadge(item.status, item.status === "Aktif Bertugas"),
               item.id,
               item.name,
@@ -133,7 +133,10 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
   }
 
   if (activeMain === "stok") {
+    // Tabel atas adalah tampilan master stok; panel bawah adalah area kerja
+    // berbasis skema kasir yang nantinya diterbitkan ke Beranda.
     const stockColumns = ["No", "Kode Part", "Nama Sparepart / Barang", "Kategori", "Stok", "Harga Jual", "Rak"];
+    const kasirColumns = ["Kode Part", "Nama Sparepart", "Merk", "Tipe Motor", "Harga Jual", "Stok"];
     return {
       top: {
         columns: stockColumns,
@@ -154,11 +157,9 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
         })),
       },
       bottom: {
-        columns: stockColumns,
-        rows: partsOrderList.map((item, index) => {
-          const partIndex = partsMaster.findIndex((part) => part.code === item.code);
-          const part = partIndex >= 0 ? partsMaster[partIndex] : undefined;
-          const rowNumber = item.rowNumber ?? (partIndex >= 0 ? partIndex + 1 : index + 1);
+        columns: kasirColumns,
+        rows: partsOrderList.map((item) => {
+          const part = partsMaster.find((part) => part.code === item.code);
           const stock = item.stock ?? part?.stock;
           const stockDisplay = item.qtyAdd !== undefined
             ? `+${item.qtyAdd} pcs`
@@ -172,13 +173,12 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
             extraCells: item.extraCells,
             isNew: item.isNew,
             cells: [
-              rowNumber,
               item.code,
               item.name,
-              item.category ?? part?.category ?? "",
-              stockDisplay,
+              item.merk ?? part?.merk ?? "",
+              item.motor ?? part?.motor ?? "",
               item.price ?? part?.price ?? "",
-              item.rak ?? part?.rak ?? "",
+              stockDisplay,
             ],
           };
         }),
@@ -216,7 +216,7 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
             index + 1,
             item.antrian,
             aksiTabel("Cetak", () => onPrint(item.nopol)),
-            aksiTabel("✕", () => onDeleteBottom(id, "Riwayat servis dihapus.")),
+            aksiTabel("\u2715", () => onDeleteBottom(id, "Riwayat servis dihapus.")),
             statusBadge(item.status, true),
             item.nopol,
             item.motor,
