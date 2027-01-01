@@ -133,26 +133,24 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
   }
 
   if (activeMain === "stok") {
-    // Tabel atas adalah tampilan master stok; panel bawah adalah area kerja
-    // berbasis skema kasir yang nantinya diterbitkan ke Beranda.
-    const stockColumns = ["No", "Kode Part", "Nama Sparepart / Barang", "Kategori", "Stok", "Harga Jual", "Rak"];
+    // Tabel atas dan area kerja bawah sama-sama memakai skema kasir agar
+    // konsisten dengan halaman Beranda yang akan diterbitkan.
     const kasirColumns = ["Kode Part", "Nama Sparepart", "Merk", "Tipe Motor", "Harga Jual", "Stok"];
     return {
       top: {
-        columns: stockColumns,
-        rows: filteredParts.map((item, index) => ({
+        columns: kasirColumns,
+        rows: filteredParts.map((item) => ({
           id: item.code,
           selected: selectedTopId === item.code,
           onSelect: () => onSelectTop(item.code),
           extraCells: item.extraCells,
           cells: [
-            index + 1,
             item.code,
             item.name,
-            item.category,
-            stockCell(item.stock),
+            item.merk ?? "-",
+            item.motor ?? "-",
             item.price,
-            item.rak,
+            stockCell(item.stock),
           ],
         })),
       },

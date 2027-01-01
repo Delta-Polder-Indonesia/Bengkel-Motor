@@ -14,8 +14,10 @@ masih berupa **data contoh**, bukan data bengkel nyata.
   toolbar tengah, grafik bulanan, dan modal input transaksi.
 - **Panel existing Tambah Produk** memuat tabel atas dan panel bawah untuk data
   mekanik, servis, stok, dan sistem.
-- **Tabel atas** menampilkan master stok (No, Kode Part, Nama Sparepart /
-  Barang, Kategori, Stok, Harga Jual, Rak) yang dapat dipilih pengguna.
+- **Tabel atas** menampilkan katalog dengan skema kasir yang sama dengan
+  Beranda (Kode Part, Nama Sparepart, Merk, Tipe Motor, Harga Jual, Stok),
+  termasuk kolom tambahan yang sudah diterbitkan; baris dapat dipilih
+  untuk disalin ke area kerja bawah.
 - **Panel bawah** adalah area kerja berbasis skema kasir: Kode Part, Nama
   Sparepart, Merk, Tipe Motor, Harga Jual, Stok. Empat kolom identitas
   (Kode Part, Nama Sparepart, Merk, Tipe Motor) sengaja dikunci agar skema

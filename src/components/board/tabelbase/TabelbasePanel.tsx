@@ -121,7 +121,23 @@ export function TabelbasePanel({
     onStockPublished?.(panel.partsMaster, publishedColumns);
   }, [applyRevision, onStockPublished, panel.partsMaster, publishedColumns]);
 
-  const models = baseModels;
+  const models = panel.activeMain === "stok" ? {
+    ...baseModels,
+    top: {
+      ...baseModels.top,
+      // Tabel atas mengikuti skema kasir yang sama dengan Beranda,
+      // termasuk kolom tambahan yang sudah diterbitkan.
+      columns: publishedColumns.map((column) => column.title),
+      rows: baseModels.top.rows.map((row) => ({
+        ...row,
+        cells: publishedColumns.map((column) =>
+          column.sourceIndex === null
+            ? row.extraCells?.[column.id] ?? null
+            : row.cells[column.sourceIndex] ?? null,
+        ),
+      })),
+    },
+  } : baseModels;
 
   const primaryLabel = panel.activeMain === "mekanik" ? "Cari Mekanik" : panel.activeMain === "stok" ? "Cari Barang" : "Cari Data";
   const addBottomLabel = panel.activeMain === "mekanik" ? "Tugaskan ke Pit" : panel.activeMain === "stok" ? "Tambah Stok" : "Tambah";
