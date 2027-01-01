@@ -6,7 +6,6 @@ export type { IconProps } from "./icons";
 export {
   BellIcon,
   BoardIcon,
-  CameraSearchIcon,
   ChevronDownIcon,
   ChevronRightIcon,
   CreateIcon,
@@ -15,9 +14,7 @@ export {
   DocumentIcon,
   ExploreIcon,
   HomeIcon,
-  LogoIcon,
   MessageIcon,
-  MoreHorizontalIcon,
   MechanicIcon,
   CartIcon,
   PrinterIcon,
@@ -25,6 +22,7 @@ export {
   ExactMoneyIcon,
   EditQtyIcon,
   ResetIcon,
+  ReceiptHistoryIcon,
   ServiceMotorIcon,
   TransactionIcon,
   StockBoxIcon,
@@ -36,12 +34,15 @@ export {
 export type { TooltipAlign, TooltipProps, TooltipSide } from "./tooltip";
 export { Tooltip } from "./tooltip";
 
-export { Sidebar, TopHeader } from "./layout";
+export { Sidebar } from "./layout";
 export type { NavItemId } from "./layout";
 export {
   ArsipPenjualanPanel,
   KasirPanel,
+  NotifikasiPanel,
+  InfoPanel,
   PembukuanPanel,
   TabelbasePanel,
   WorkshopPanel,
 } from "./board";
+export { LoginPanel } from "./auth/LoginPanel";

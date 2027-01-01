@@ -4,6 +4,7 @@ import {
   EditQtyIcon,
   ExactMoneyIcon,
   PrinterIcon,
+  ReceiptHistoryIcon,
   ResetIcon,
   TrashIcon,
   type IconProps,
@@ -33,11 +34,15 @@ interface KasirKalkulatorProps {
   onTekanAngka: (nilai: string) => void;
   onKosongkanTunai: () => void;
   onAksi: (id: IdAksiKasir) => void;
+  /** Membuka jendela riwayat nota harian. */
+  onBukaRiwayat: () => void;
+  /** Banyak nota lunas pada hari ini, tampil sebagai lencana kecil. */
+  jumlahNotaHariIni: number;
 }
 
 /**
  * Kalkulator kembalian tunai (kolom kanan): total tagihan, input tunai,
- * aksi cepat kasir, dan keypad angka.
+ * tombol riwayat nota harian, aksi cepat kasir, dan keypad angka.
  */
 export function KasirKalkulator({
   total,
@@ -46,6 +51,8 @@ export function KasirKalkulator({
   onTekanAngka,
   onKosongkanTunai,
   onAksi,
+  onBukaRiwayat,
+  jumlahNotaHariIni,
 }: KasirKalkulatorProps) {
   const selisih = tunai - total;
   const adaTransaksi = total > 0 || tunai > 0;
@@ -88,6 +95,18 @@ export function KasirKalkulator({
               {`Rp ${formatNominal(Math.abs(selisih))}`}
             </span>
           </div>
+
+          <button
+            type="button"
+            className={styles.tombolRiwayat}
+            onClick={onBukaRiwayat}
+          >
+            <ReceiptHistoryIcon />
+            <span>RIWAYAT NOTA HARIAN</span>
+            {jumlahNotaHariIni > 0 ? (
+              <span className={styles.lencana}>{jumlahNotaHariIni}</span>
+            ) : null}
+          </button>
 
           <div className={styles.gridAksi}>
             {aksiKasir.map((aksi) => {

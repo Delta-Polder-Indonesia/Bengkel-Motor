@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   arsipPenjualanContoh,
+  gabungArsip,
+  tanggalHariIni,
   type ArsipTransaksi,
 } from "../../../data";
 import { ArsipChart } from "./ArsipChart";
@@ -14,14 +16,30 @@ import {
 } from "./arsip.utils";
 import styles from "./ArsipPenjualanPanel.module.css";
 
-/** Panel arsip penjualan yang dipetakan dari HTML referensi ke nav Tabelbase. */
-export function ArsipPenjualanPanel() {
+interface ArsipPenjualanPanelProps {
+  /** Entri arsip hasil transaksi Kasir, sudah tersimpan di memori browser. */
+  arsipKasir?: ArsipTransaksi[];
+}
+
+const [tahunHariIni, bulanHariIni] = tanggalHariIni().split("-").map(Number);
+
+/**
+ * Panel arsip penjualan yang dipetakan dari HTML referensi ke nav Tabelbase.
+ * Entri dari Kasir digabungkan dengan data contoh tanpa duplikasi nomor nota,
+ * dan tampilan awal mengikuti bulan berjalan supaya transaksi baru terlihat.
+ */
+export function ArsipPenjualanPanel({
+  arsipKasir = [],
+}: ArsipPenjualanPanelProps = {}) {
   const [salesData] = useState<ArsipTransaksi[]>(() =>
-    arsipPenjualanContoh.map((item) => ({ ...item })),
+    gabungArsip(
+      arsipKasir.map((item) => ({ ...item })),
+      arsipPenjualanContoh.map((item) => ({ ...item })),
+    ),
   );
   const [state, setState] = useState<ArchiveState>({
-    year: 2026,
-    month: 11,
+    year: tahunHariIni,
+    month: bulanHariIni - 1,
     selectedDate: null,
     category: "ALL",
     searchQuery: "",

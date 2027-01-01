@@ -1,11 +1,4 @@
 import { useRef } from "react";
-import {
-  MechanicIcon,
-  ServiceMotorIcon,
-  StockBoxIcon,
-  SystemMonitorIcon,
-  TransactionIcon,
-} from "../../icons";
 import type { TabelbaseMenuConfig, TabelbaseTabId } from "../../../data";
 import { TabelbaseDataTable, type TabelbaseDataTableHandle } from "./TabelbaseDataTable";
 import buttonStyles from "./TabelbaseButtons.module.css";
@@ -17,13 +10,7 @@ import type {
   TabelbaseModels,
 } from "./tabelbase.types";
 
-const MAIN_TABS = [
-  { id: "mekanik" as const, label: "MEKANIK", Icon: MechanicIcon },
-  { id: "servis" as const, label: "SERVIS", Icon: ServiceMotorIcon },
-  { id: "transaksi" as const, label: "TRANSAKSI", Icon: TransactionIcon },
-  { id: "stok" as const, label: "STOK BARANG", Icon: StockBoxIcon },
-  { id: "sistem" as const, label: "SISTEM", Icon: SystemMonitorIcon },
-];
+import { MAIN_TABS } from "./tabelbase.tabs";
 
 interface TabelbaseWorkspaceProps {
   activeMain: TabelbaseTabId;

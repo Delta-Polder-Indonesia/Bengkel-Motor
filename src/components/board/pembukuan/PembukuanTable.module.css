@@ -1,53 +1,106 @@
-.mainPanel {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  background-color: #ffffff;
-  border: 1px solid #d4d4d8;
-  border-radius: 6px;
+.daftarTabel {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 24px 0 0 24px;
-  text-align: center;
-  overflow: hidden;
-}
-
-.tableViewport {
   flex: 1;
-  width: 100%;
+  flex-direction: column;
+  gap: 8px;
   min-height: 0;
   min-width: 0;
   overflow: auto;
-  text-align: left;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: #d4d4d8 transparent;
 }
 
-.tableViewport::-webkit-scrollbar {
+.daftarTabel::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
-.tableViewport::-webkit-scrollbar-track,
-.tableViewport::-webkit-scrollbar-corner {
+.daftarTabel::-webkit-scrollbar-track,
+.daftarTabel::-webkit-scrollbar-corner {
   background: transparent;
 }
 
-.tableViewport::-webkit-scrollbar-thumb {
+.daftarTabel::-webkit-scrollbar-thumb {
   background-color: #d4d4d8;
   border-radius: 9999px;
 }
 
-.tableViewport::-webkit-scrollbar-thumb:hover {
+.daftarTabel::-webkit-scrollbar-thumb:hover {
   background-color: #a1a1aa;
 }
 
-.jadwalTable {
+.kartu {
+  background-color: #ffffff;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.kartuAktif {
+  border-color: #81b64c;
+  box-shadow: 0 0 0 1px #81b64c inset;
+}
+
+.kepalaKartu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #d4d4d8;
+  background-color: #fafafa;
+}
+
+.judul {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #18181b;
+}
+
+.kode {
+  font-size: 11px;
+  color: #71717a;
+}
+
+.pil {
+  padding: 2px 8px;
+  border: 1px solid #e4e4e7;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  font-size: 11px;
+  color: #3f3f46;
+}
+
+.pilTotal {
+  margin-left: auto;
+  color: #18181b;
+}
+
+.viewport {
   width: 100%;
-  min-width: 1236px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d4d4d8 transparent;
+}
+
+.viewport::-webkit-scrollbar {
+  height: 6px;
+}
+
+.viewport::-webkit-scrollbar-thumb {
+  background-color: #d4d4d8;
+  border-radius: 9999px;
+}
+
+.tabelServis {
+  width: 100%;
+  min-width: 620px;
   table-layout: fixed;
   border-collapse: collapse;
   color: #18181b;
@@ -55,8 +108,8 @@
   text-align: left;
 }
 
-.jadwalTable th,
-.jadwalTable td {
+.tabelServis th,
+.tabelServis td {
   padding: 7px 10px;
   border-right: 1px solid #e4e4e7;
   border-bottom: 1px solid #e4e4e7;
@@ -65,50 +118,62 @@
   vertical-align: middle;
 }
 
-.jadwalTable th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: 8px 10px;
-  border-right: 1px solid #d4d4d8;
-  border-bottom: 1px solid #d4d4d8;
+.tabelServis th {
   background-color: #f4f4f5;
-  color: #18181b;
+  border-bottom: 1px solid #d4d4d8;
+  border-right: 1px solid #d4d4d8;
   font-weight: 600;
   text-align: left;
 }
 
-.jadwalTable td {
-  color: #18181b;
-  text-align: left;
-}
-
-.jadwalTable tbody tr:hover {
+.tabelServis tbody tr:hover {
   background: #f4f4f5;
 }
 
-.jadwalTable th:first-child,
-.jadwalTable td:first-child {
+.tabelServis th:first-child,
+.tabelServis td:first-child {
   text-align: center;
 }
 
-.jadwalTable td.emptyCell {
-  padding: 24px;
+.tabelServis tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.nomor {
+  color: #71717a;
+}
+
+.sparepart {
+  overflow-wrap: anywhere;
+}
+
+.kanan {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.kosong {
+  padding: 14px 12px;
   color: #71717a;
   text-align: center;
 }
 
-.emptyCell .dbIcon {
+.emptyPanel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: #ffffff;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.emptyPanel .dbIcon {
   display: block;
   margin: 0 auto 12px;
-}
-
-.emptyCell .emptyTitle {
-  margin-bottom: 0;
-}
-
-.emptyCell .emptyDesc {
-  margin: 8px auto 0;
 }
 
 .dbIcon {
@@ -129,8 +194,8 @@
   font-size: 11px;
   line-height: 1.5;
   color: #71717a;
-  margin-bottom: 16px;
-  max-width: 200px;
+  margin: 0 auto;
+  max-width: 280px;
 }
 
 .tableCaption {
@@ -146,7 +211,15 @@
 }
 
 @media (max-width: 640px) {
-  .mainPanel {
-    min-height: 300px;
+  .daftarTabel {
+    overflow: visible;
+  }
+
+  .kartu {
+    min-height: 180px;
+  }
+
+  .pilTotal {
+    margin-left: 0;
   }
 }

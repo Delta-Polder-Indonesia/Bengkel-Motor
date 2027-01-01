@@ -1,14 +1,28 @@
-import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import {
+  useEffect,
+  useState,
+  type CSSProperties,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import {
   cekStok,
+  lebarKertas,
+  notaPadaTanggal,
+  tanggalHariIni,
   TANPA_SERVIS,
   type BerandaColumn,
+  type DataBayarKasir,
   type IdAksiKasir,
   type ItemKasir,
+  type KirimanServisKasir,
+  type NotaKasir,
+  type PengaturanSistem,
 } from "../../../data";
 import { KasirFooter } from "./KasirFooter";
 import { KasirKalkulator } from "./KasirKalkulator";
 import { KasirModal } from "./KasirModal";
+import { KasirRiwayatNota, type ModeBukaNota } from "./KasirRiwayatNota";
 import { KasirTagihan } from "./KasirTagihan";
 import {
   ambilDigit,
@@ -17,6 +31,7 @@ import {
   hitungSubtotal,
   hitungTotal,
   hitungTotalQty,
+  strukDariNota,
 } from "./kasir.utils";
 import styles from "./KasirPanel.module.css";
 
@@ -27,7 +42,8 @@ interface ModalQty {
 interface PratinjauStruk {
   judul: string;
   isi: string;
-  jenis: "estimasi" | "lunas";
+  /** Estimasi sebelum bayar, nota lunas, atau cetak ulang dari riwayat. */
+  jenis: "estimasi" | "lunas" | "riwayat";
 }
 
 interface KasirPanelProps {
@@ -39,24 +55,45 @@ interface KasirPanelProps {
   onKeranjangChange?: Dispatch<SetStateAction<ItemKasir[]>>;
   /** Skema kolom Beranda supaya judul kolom kasir selalu sama. */
   kolomBeranda?: BerandaColumn[];
-  /** Nama mekanik dari master data (tanpa "Tanpa Servis"). */
+  /**
+   * Nama mekanik yang boleh dipilih: hanya mekanik aktif yang sudah absen
+   * (Hadir) pada tanggal hari ini, tanpa "Tanpa Servis".
+   */
   daftarMekanik?: string[];
   /** Stok aktif Beranda per kode part; dipakai memvalidasi jumlah. */
   stokBeranda?: Record<string, number>;
   /**
    * Dipanggil tepat satu kali setelah BAYAR berhasil. App yang memotong
-   * stok dan menyimpan ke memori browser.
+   * stok, memberi nomor nota, dan menyimpan catatannya ke memori browser.
+   * Nilai baliknya dipakai untuk mencetak struk dari catatan resmi.
    */
-  onBayarSukses?: (keranjang: ItemKasir[]) => void;
+  /**
+   * Mode lokal mengembalikan nota langsung; mode server mengembalikan Promise
+   * karena nomor nota dan potongan stok ditentukan server.
+   */
+  onBayarSukses?: (
+    data: DataBayarKasir,
+  ) => NotaKasir | null | Promise<NotaKasir | null>;
+  /** Nota lunas tersimpan di browser, dibaca riwayat nota harian. */
+  notaTersimpan?: NotaKasir[];
+  /**
+   * Kiriman dari tab Servis: hanya nama mekanik dan biaya jasa. Kasir tidak
+   * memotong stok maupun mencatat nota sampai BAYAR ditekan.
+   */
+  kirimanServis?: KirimanServisKasir | null;
+  /** Profil bengkel dan ukuran kertas nota dari tab Sistem. */
+  pengaturan?: PengaturanSistem;
 }
 
 /**
  * Halaman Kasir (POS): daftar barang yang dibeli di kiri, kalkulator
  * kembalian tunai di kanan, dan ringkasan pembayaran di footer.
  *
- * Barang masuk ke tagihan lewat klik nama barang di Beranda. Tahap ini
- * belum menyambung ke master Stok Barang, Pembukuan, maupun penyimpanan
- * transaksi; penyambungannya dikerjakan bertahap.
+ * Barang masuk ke tagihan lewat klik nama barang di Beranda. Saat BAYAR
+ * berhasil, App memotong stok Beranda dan mencatat nota bernomor; riwayat
+ * nota harian di panel kanan membaca catatan itu tanpa mengubah stok.
+ * Penyambungan ke Pembukuan dan arsip penjualan dikerjakan pada tahap
+ * berikutnya.
  */
 export function KasirPanel({
   keranjang: keranjangApp = [],
@@ -65,6 +102,9 @@ export function KasirPanel({
   daftarMekanik = [],
   stokBeranda = {},
   onBayarSukses,
+  notaTersimpan = [],
+  kirimanServis = null,
+  pengaturan,
 }: KasirPanelProps = {}) {
   const keranjang = keranjangApp;
   const [indeksTerpilihState, setIndeksTerpilihState] = useState(0);
@@ -80,19 +120,47 @@ export function KasirPanel({
   const [modalQty, setModalQty] = useState<ModalQty | null>(null);
   const [struk, setStruk] = useState<PratinjauStruk | null>(null);
   const [pesan, setPesan] = useState<string | null>(null);
+  const [riwayat, setRiwayat] = useState(false);
   // Kunci transaksi: setelah LUNAS, keranjang dikosongkan dan stok sudah
   // terpotong, sehingga BAYAR berikutnya tidak boleh memotong lagi.
   const [sudahBayar, setSudahBayar] = useState(false);
+  // BAYAR mode server menunggu jawaban server; tombol dikunci selama proses.
+  const [memprosesBayar, setMemprosesBayar] = useState(false);
 
   const pilihanMekanik = [TANPA_SERVIS, ...daftarMekanik];
+  // Kiriman dari tab Servis mengisi mekanik dan jasa servis sekali per token.
+  // Tidak ada barang, stok, atau nota yang disentuh di sini. Mekanik yang
+  // belum absen hari ini tidak ada di dropdown, jadi kiriman seperti itu
+  // hanya membawa biaya jasanya dan kasir diminta memilih mekanik hadir.
+  useEffect(() => {
+    if (!kirimanServis) return;
+    const hadir = daftarMekanik.includes(kirimanServis.mekanik);
+    setMekanik(hadir ? kirimanServis.mekanik : TANPA_SERVIS);
+    setJasaServis(Math.max(0, Math.round(kirimanServis.jasaServis)));
+    if (!hadir && kirimanServis.mekanik) {
+      setPesan(
+        `Mekanik ${kirimanServis.mekanik} tidak hadir hari ini.`,
+      );
+    }
+  }, [kirimanServis?.token]);
   // Barang baru yang masuk keranjang berarti transaksi baru: buka kembali
   // kemungkinan bayar setelah nota LUNAS sebelumnya ditutup.
   useEffect(() => {
     if (keranjang.length > 0) setSudahBayar(false);
   }, [keranjang.length]);
+  // Absensi hari ini bisa berubah (mis. mekanik dihapus dari absensi):
+  // pilihan yang tidak lagi hadir dikembalikan ke "Tanpa Servis".
+  useEffect(() => {
+    setMekanik((lama) =>
+      lama === TANPA_SERVIS || daftarMekanik.includes(lama)
+        ? lama
+        : TANPA_SERVIS,
+    );
+  }, [daftarMekanik]);
   const subtotal = hitungSubtotal(keranjang);
   const total = hitungTotal(keranjang, jasaServis);
   const totalQty = hitungTotalQty(keranjang);
+  const jumlahNotaHariIni = notaPadaTanggal(notaTersimpan, tanggalHariIni()).length;
 
   /** Validasi stok untuk satu baris keranjang; null berarti lolos. */
   const pesanStokTidakCukup = (item: ItemKasir, qtyDiminta: number) => {
@@ -191,12 +259,13 @@ export function KasirPanel({
         tunai,
         mekanik,
         status: "ESTIMASI / CETAK ULANG",
+        profil: pengaturan?.profil,
       }),
       jenis: "estimasi",
     });
   };
 
-  const prosesBayar = () => {
+  const prosesBayar = async () => {
     if (sudahBayar) {
       // Nota LUNAS masih terbuka: biarkan pengguna menutupnya dulu.
       if (!struk) {
@@ -225,22 +294,54 @@ export function KasirPanel({
         return;
       }
     }
-    const isiStruk = buatStruk({
+    const cadangan = buatStruk({
       keranjang,
       jasaServis,
       tunai,
       mekanik,
       status: "LUNAS",
+      profil: pengaturan?.profil,
     });
-    // Potong stok sekali di App, lalu kosongkan keranjang dan kunci nota.
-    onBayarSukses?.(keranjang);
+    // App memotong stok dan mencatat nota bernomor sekali di sini; struk
+    // yang tampil dibangun ulang dari catatan resmi tersebut.
+    setMemprosesBayar(true);
+    let nota: NotaKasir | null = null;
+    try {
+      nota = (await onBayarSukses?.({ keranjang, mekanik, jasaServis, tunai })) ?? null;
+    } finally {
+      setMemprosesBayar(false);
+    }
+    if (!nota) {
+      // Server menolak (mis. stok berubah): keranjang dibiarkan utuh supaya
+      // kasir bisa memperbaiki, dan pesan galat tampil dari App.
+      return;
+    }
     setKeranjang([]);
     setIndeksTerpilih(0);
     setSudahBayar(true);
     setStruk({
-      judul: "NOTA TRANSAKSI BENGKEL",
-      isi: isiStruk,
+      judul: `NOTA LUNAS ${nota.nomor}`,
+      isi: strukDariNota(nota, pengaturan?.profil),
       jenis: "lunas",
+    });
+    void cadangan;
+  };
+
+  const bukaRiwayat = () => setRiwayat(true);
+
+  /**
+   * Buka satu nota dari riwayat. Hanya menampilkan struk dari catatan
+   * tersimpan: tidak memotong stok dan tidak menambah nota baru.
+   */
+  const bukaNotaTersimpan = (nota: NotaKasir, mode: ModeBukaNota) => {
+    setRiwayat(false);
+    setStruk({
+      judul:
+        mode === "cetak"
+          ? `CETAK ULANG NOTA ${nota.nomor}`
+          : `NOTA ${nota.nomor}`,
+      isi: strukDariNota(nota, pengaturan?.profil),
+      jenis: "riwayat",
     });
   };
 
@@ -271,13 +372,15 @@ export function KasirPanel({
 
   useEffect(() => {
     const padaTombol = (event: KeyboardEvent) => {
-      const adaModal = modalQty !== null || struk !== null || pesan !== null;
+      const adaModal =
+        modalQty !== null || struk !== null || pesan !== null || riwayat;
       if (event.key === "Escape") {
         if (adaModal) {
           event.preventDefault();
           setModalQty(null);
           setStruk(null);
           setPesan(null);
+          setRiwayat(false);
         }
         return;
       }
@@ -334,6 +437,8 @@ export function KasirPanel({
           onTekanAngka={tekanAngka}
           onKosongkanTunai={() => setTunai(0)}
           onAksi={jalankanAksi}
+          onBukaRiwayat={bukaRiwayat}
+          jumlahNotaHariIni={jumlahNotaHariIni}
         />
       </div>
 
@@ -348,6 +453,7 @@ export function KasirPanel({
         onUbahMekanik={ubahMekanik}
         onUbahJasaServis={(teks) => setJasaServis(ambilDigit(teks))}
         onBayar={prosesBayar}
+        memproses={memprosesBayar}
       />
 
       {modalQty ? (
@@ -394,15 +500,40 @@ export function KasirPanel({
         </KasirModal>
       ) : null}
 
+      {riwayat ? (
+        <KasirModal
+          judul="RIWAYAT NOTA HARIAN"
+          lebar={660}
+          onTutup={() => setRiwayat(false)}
+          aksi={
+            <button
+              type="button"
+              className={`${styles.tombolModal} ${styles.tombolPrimer}`}
+              onClick={() => setRiwayat(false)}
+            >
+              Tutup
+            </button>
+          }
+        >
+          <KasirRiwayatNota
+            nota={notaTersimpan}
+            onBukaNota={bukaNotaTersimpan}
+          />
+        </KasirModal>
+      ) : null}
+
       {struk ? (
         <KasirModal
           judul={struk.judul}
           onTutup={() => {
             const lunas = struk.jenis === "lunas";
+            const kembaliKeRiwayat = struk.jenis === "riwayat";
             setStruk(null);
             // Menutup nota LUNAS mengakhiri transaksi, sama seperti tombol
             // Transaksi Baru, supaya kas dan jasa servis tidak tertinggal.
+            // Nota hasil cetak ulang hanya kembali ke daftar riwayat.
             if (lunas) resetTransaksi();
+            if (kembaliKeRiwayat) setRiwayat(true);
           }}
           aksi={
             <>
@@ -424,6 +555,17 @@ export function KasirPanel({
                 >
                   Transaksi Baru
                 </button>
+              ) : struk.jenis === "riwayat" ? (
+                <button
+                  type="button"
+                  className={`${styles.tombolModal} ${styles.tombolPrimer}`}
+                  onClick={() => {
+                    setStruk(null);
+                    setRiwayat(true);
+                  }}
+                >
+                  Kembali ke Riwayat
+                </button>
               ) : (
                 <button
                   type="button"
@@ -436,7 +578,16 @@ export function KasirPanel({
             </>
           }
         >
-          <pre className={styles.pratinjauNota}>{struk.isi}</pre>
+          <div
+            className={styles.lembarCetak}
+            style={
+              {
+                "--lebar-nota": lebarKertas(pengaturan?.ukuranKertas ?? "80mm"),
+              } as CSSProperties
+            }
+          >
+            <pre className={styles.pratinjauNota}>{struk.isi}</pre>
+          </div>
         </KasirModal>
       ) : null}
 

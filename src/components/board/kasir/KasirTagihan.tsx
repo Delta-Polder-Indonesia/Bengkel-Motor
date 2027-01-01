@@ -26,8 +26,9 @@ interface KasirTagihanProps {
 
 /**
  * Tabel tagihan kasir. Kolom identitasnya memakai skema kolom Beranda yang
- * sama persis (judul, urutan, dan lebar proporsional), lalu ditambah empat
- * kolom transaksi: Qty, Satuan, Disc%, dan Subtotal+Tax.
+ * sama persis (judul, urutan, dan lebar proporsional), lalu ditambah satu
+ * kolom transaksi: Jumlah. Bengkel ini bebas pajak, jadi tidak ada kolom
+ * Diskon maupun Subtotal + Pajak.
  */
 export function KasirTagihan({
   keranjang,

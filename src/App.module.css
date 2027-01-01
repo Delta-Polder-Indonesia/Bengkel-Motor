@@ -58,3 +58,58 @@
 .mainWrapper > header {
   flex: 0 0 var(--header-height);
 }
+
+/* Layar tunggu dan bilah informasi mode data (Tahap 9E). */
+.layarMemuat {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  color: #3f3f46;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bilahGalat,
+.bilahInfo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.bilahGalat {
+  border: 1px solid #e7b7b9;
+  background: #fde9ea;
+  color: #7d080b;
+}
+
+.bilahInfo {
+  border: 1px solid #cfe0b8;
+  background: #f1f7e8;
+  color: #3f6b21;
+}
+
+.bilahTeks {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.bilahTombol {
+  padding: 3px 10px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}

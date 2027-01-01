@@ -6,20 +6,24 @@ kalkulator kembalian tunai, dan ringkasan pembayaran.
 ## Berkas
 
 - `KasirPanel.tsx` — pemilik state transaksi (keranjang, tunai, mekanik,
-  jasa servis), pintasan papan ketik, dan ketiga modal (ubah qty, nota,
-  informasi).
+  jasa servis), pintasan papan ketik, dan keempat modal (ubah qty, nota,
+  riwayat nota harian, informasi).
 - `KasirTagihan.tsx` — tabel barang yang dibeli (tanpa input pencarian;
   barang masuk dari Beranda).
 - `KasirKalkulator.tsx` — total tagihan, input tunai, aksi cepat, dan
   keypad angka.
 - `KasirFooter.tsx` — ringkasan item/qty, pilihan mekanik, biaya jasa
   servis, subtotal, total, dan tombol Bayar (F12).
-- `KasirModal.tsx` — jendela modal bersama untuk ketiga dialog di atas.
-- `kasir.utils.ts` — perhitungan subtotal/total dan penyusun teks nota.
+- `KasirRiwayatNota.tsx` — isi jendela riwayat nota harian: filter tanggal,
+  ringkasan hari itu, dan tombol Lihat/Cetak Ulang.
+- `KasirModal.tsx` — jendela modal bersama untuk keempat dialog di atas.
+- `kasir.utils.ts` — perhitungan subtotal/total serta penyusun teks nota
+  dari keranjang (`buatStruk`) dan dari catatan tersimpan (`strukDariNota`).
 
-Data (`mekanikKasirContoh`, `kolomTransaksiKasir`, `aksiKasir`,
-`tombolKeypadKasir`, `PAJAK_KASIR`) ada di `src/data/kasir.ts` dan dirender
-dengan `.map()`. Ikon aksi diambil lewat pintu ikon.
+Data (`kolomTransaksiKasir`, `aksiKasir`, `tombolKeypadKasir`,
+`IDENTITAS_NOTA`) ada di `src/data/kasir.ts` dan dirender dengan `.map()`.
+Aturan nota ada di `src/data/notaKasir.ts` dan penyimpanannya di
+`src/data/notaStorage.ts`. Ikon aksi diambil lewat pintu ikon.
 
 ### Asal judul kolom (kenapa ada yang berbeda dari Beranda)
 
@@ -75,18 +79,18 @@ Hasil audit modul kasir (data contoh bawaan dibersihkan):
 | Temuan | Tindakan |
 | --- | --- |
 | `mekanikKasirContoh` menyalin nama mekanik dari master Tabelbase | dihapus; daftar mekanik dikirim `App.tsx` dari `mekanikMasterContoh` lewat prop `daftarMekanik`, jadi hanya ada satu sumber data |
-| Nama bengkel dan kalimat penutup nota ditulis di dalam `kasir.utils.ts` | dipusatkan di `IDENTITAS_NOTA` (`src/data/kasir.ts`), satu-satunya sumber teks nota |
+| Nama bengkel dan kalimat penutup nota ditulis di dalam `kasir.utils.ts` | nama bawaan dipusatkan di `IDENTITAS_NOTA` (`src/data/kasir.ts`), sedangkan nama, alamat, dan kontak yang dipakai struk diambil dari profil bengkel di tab Sistem |
+| Ukuran kertas nota ditentukan di komponen | `lebarKertas()` di `src/data/sistem.ts` mengisi variabel CSS `--lebar-nota` yang dipakai aturan `@media print` pada pratinjau nota (58 mm atau 80 mm) |
 | Tarif pajak 11% dan diskon per item tertanam di rumus | dihapus seluruhnya karena bengkel motor bebas pajak; rumus kini harga x jumlah |
 | Tipe `ItemKatalogKasir` menyisakan konsep katalog yang sudah tidak ada | diganti `BarisKasir` |
 | `satuanDariBeranda` dan `selBeranda` hanya dipakai internal tetapi ikut diekspor di pintu data | dijadikan fungsi privat modul data |
 | `katalogKasirContoh` (data sparepart contoh) | sudah dihapus pada tahap sebelumnya dan tidak dirujuk lagi |
 
-Kasir juga tidak pernah menulis balik ke data lain: setelah transaksi
-dibayar, stok di Beranda dan simpanan `bengkel.stok-barang.v1` tidak
-berubah, karena tagihan hanya hidup di state `App.tsx`
-(`keranjangKasir`). Nilai sel Beranda (`ItemKasir.cells`) disalin saat nama
-diklik, sehingga baris kasir memakai harga dan stok pada saat itu walau
-Beranda diterbitkan ulang di tengah transaksi.
+Kasir hanya menulis dua hal saat BAYAR berhasil: stok (`bengkel.stok-barang.v1`)
+dan nota (`bengkel.transaksi.v1`), keduanya lewat `App.tsx`. Pembukuan dan
+Arsip penjualan belum disentuh. Nilai sel Beranda (`ItemKasir.cells`)
+disalin saat nama diklik, sehingga baris kasir memakai harga dan stok pada
+saat itu walau Beranda diterbitkan ulang di tengah transaksi.
 
 ## Stok: potong saat lunas, bukan saat masuk keranjang
 
@@ -116,11 +120,70 @@ ulang dari master tersebut.
    simpanan browser ditulis dalam satu langkah, memuat ulang halaman
    menampilkan angka yang sudah terpotong sekali, bukan dua kali.
 
+## Nota: nomor harian, riwayat, dan cetak ulang
+
+Semua aturan nota ada di dua modul data, bukan di komponen:
+
+- `src/data/notaKasir.ts` — bentuk catatan (`NotaKasir`), nomor
+  `TRX-YYYYMMDD-0001`, `buatNota()`, `tambahNota()`, dan filter harian.
+- `src/data/notaStorage.ts` — simpanan browser pada kunci tersendiri,
+  `bengkel.transaksi.v1`, terpisah dari `bengkel.stok-barang.v1`.
+
+1. **Nomor berurutan per hari.** Urutan diambil dari nomor tertinggi yang
+   sudah tersimpan pada tanggal itu, lalu ditambah satu, sehingga dua
+   transaksi beruntun menjadi `TRX-20270101-0001` dan `TRX-20270101-0002`.
+2. **Isi yang disimpan.** Nomor, tanggal lokal, waktu ISO, daftar item
+   (kode, nama, satuan, harga, qty, subtotal), mekanik, jasa servis,
+   subtotal, total, tunai, kembalian, dan status LUNAS.
+3. **Sekali catat.** `tambahNota()` menolak nomor yang sudah ada, jadi
+   BAYAR berulang untuk transaksi yang sama tidak membuat catatan kedua.
+4. **Riwayat nota harian.** Tombol **RIWAYAT NOTA HARIAN** di kalkulator
+   membuka daftar nota dengan filter tanggal, ringkasan nota/qty/uang hari
+   itu, serta tombol **Lihat** dan **Cetak Ulang**.
+5. **Cetak ulang aman.** Struk dibangun ulang dari catatan tersimpan lewat
+   `strukDariNota()`, jadi angkanya sama dengan struk saat lunas; fungsi itu
+   hanya membaca, tidak memotong stok, tidak menyentuh keranjang, dan tidak
+   menambah catatan.
+
+## Kas masuk Pembukuan dan Arsip penjualan
+
+Nota yang lunas juga menulis ke dua tempat lain, tetap lewat satu titik di
+`App.tsx` (`selesaikanPembayaran`):
+
+- `src/data/kasirPembukuan.ts` — pemetaan murni `NotaKasir` menjadi
+  `KasMasuk` dan `ArsipTransaksi`, plus `gabungKasMasuk`/`gabungArsip`.
+- `src/data/pembukuanStorage.ts` — kunci `bengkel.pembukuan.v1`, terpisah
+  dari stok dan riwayat nota.
+
+1. **Idempoten per nomor nota.** Kas masuk memakai id `<nomor>#part` dan
+   `<nomor>#jasa`; arsip memakai `<nomor>` nota. Penggabungan menolak id
+   yang sudah ada, jadi BAYAR berulang atau cetak ulang tidak menambah
+   baris.
+2. **Kategori dipisah.** Barang dan jasa servis menjadi dua baris kas masuk
+   (`Sparepart` dan `Jasa Servis`); transaksi barang saja tetap satu baris
+   karena baris jasa hanya dibuat bila biaya jasa lebih dari nol.
+3. **Arsip penjualan.** Satu baris per nota berisi nomor nota, tanggal dan
+   jam, ringkasan barang, qty, mekanik, kategori, dan total. Kolom unit
+   diisi tanda kosong karena Kasir belum mencatat nomor polisi.
+4. **Tampilan.** Bagian "Kas Masuk Kasir" pada Pembukuan sudah dihapus,
+   jadi halaman itu hanya berisi tabel servis per mekanik. Kas masuk tetap
+   ditulis ke `bengkel.pembukuan.v1` dan dibaca API lewat view `v_kas_masuk`;
+   Arsip penjualan tetap menggabungkan entri kasir dengan data arsip yang ada
+   dan membuka bulan berjalan agar transaksi baru langsung terlihat.
+5. **Hanya membaca.** Cetak ulang, filter tanggal, Batal, dan Reset tidak
+   memanggil pemetaan ini karena hanya `selesaikanPembayaran` yang menulis
+   Pembukuan dan Arsip.
+
 ## Batas tahap ini
 
-Nama mekanik masih data contoh untuk pratinjau tata letak, dan harga
-mengikuti data Beranda. Nota belum bernomor dan belum disimpan sebagai
-riwayat (tahap 4), serta belum masuk ke Pembukuan (tahap 5). Panel ini sudah memotong stok Beranda dan menyimpannya ke memori browser,
-tetapi belum menulis ke Pembukuan, belum
-mencetak ke printer thermal sungguhan, dan belum menyimpan transaksi ke
-mana pun. Penyambungan data dan penyimpanan dikerjakan bertahap berikutnya.
+Pilihan Nama Mekanik di footer diambil dari modul Mekanik (`namaMekanikHadir`
+pada `src/data/servisMekanik.ts`): hanya mekanik berstatus Aktif yang sudah
+absen dengan status Hadir pada tanggal hari ini. Absensi itu sama dengan yang
+dicatat di halaman Pembukuan, jadi tidak ada dua daftar kehadiran. Mekanik
+yang dikirim tab Servis tetapi belum absen tidak dipilihkan otomatis; kasir
+diminta memilih mekanik yang hadir agar servisnya masuk ke tabel mekanik yang
+benar. Harga mengikuti data Beranda. Nota sudah bernomor, punya riwayat harian, dan
+tercatat sebagai kas masuk Pembukuan serta Arsip penjualan. Yang belum ada:
+cetak ke printer thermal sungguhan, laporan/ekspor, pembatalan nota, dan
+backend. Seluruh riwayat hidup di browser pengguna, sehingga menghapus data
+situs menghilangkan riwayatnya.
