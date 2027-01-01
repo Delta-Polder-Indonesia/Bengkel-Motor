@@ -63,10 +63,11 @@ export {
 export { arsipPenjualanContoh } from "./arsip";
 export {
   aksiKasir,
-  katalogKasirContoh,
+  itemKasirDariBeranda,
   kolomTagihanKasir,
   mekanikKasirContoh,
   PAJAK_KASIR,
+  satuanDariBeranda,
   TANPA_SERVIS,
   tombolKeypadKasir,
 } from "./kasir";

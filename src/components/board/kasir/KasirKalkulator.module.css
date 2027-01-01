@@ -14,8 +14,8 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  background: #dcdedf;
-  border: 1px solid #8c8f94;
+  background: #ffffff;
+  border: 1px solid #c9ccd0;
   overflow: hidden;
 }
 
@@ -43,8 +43,8 @@
   flex-direction: column;
   gap: 6px;
   padding: 7px 8px;
-  background: #cfd1d4;
-  border: 1px solid #8c8f94;
+  background: #ffffff;
+  border: 1px solid #d5d8dc;
   border-radius: 2px;
 }
 
@@ -100,8 +100,8 @@
   justify-content: space-between;
   gap: 8px;
   padding: 6px 8px;
-  background: #cfd1d4;
-  border: 1px solid #8c8f94;
+  background: #ffffff;
+  border: 1px solid #d5d8dc;
 }
 
 .labelKembalian {
@@ -134,9 +134,9 @@
   justify-content: center;
   gap: 4px;
   padding: 6px 3px;
-  border: 1px solid #8c8f94;
+  border: 1px solid #b9bdc2;
   border-radius: 2px;
-  background: #e6e8ea;
+  background: #f7f8f9;
   color: #111111;
   font-family: inherit;
   font-size: 10px;
@@ -185,9 +185,9 @@
 
 .tombolAngka {
   min-height: 34px;
-  border: 1px solid #8c8f94;
+  border: 1px solid #b9bdc2;
   border-radius: 2px;
-  background: #f0f1f3;
+  background: #f7f8f9;
   color: #111111;
   font-family: inherit;
   font-size: 14px;
@@ -200,7 +200,7 @@
 }
 
 .tombolAngka:active {
-  background: #b8babc;
+  background: #e4e7ea;
 }
 
 .tombolHapus {

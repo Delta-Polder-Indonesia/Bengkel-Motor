@@ -20,6 +20,8 @@ import {
   type BerandaColumn,
   type DraftSelStok,
   type KolomAreaKerjaSimpanan,
+  itemKasirDariBeranda,
+  type ItemKasir,
   type Part,
   type PartOrder,
 } from "./data";
@@ -50,6 +52,9 @@ export default function App() {
   const [skemaAreaKerja, setSkemaAreaKerja] = useState<KolomAreaKerjaSimpanan[]>(
     () => simpananAwal?.skemaAreaKerja ?? [],
   );
+  // Baris tagihan kasir dimiliki App: klik nama barang di Beranda langsung
+  // menambahkannya, walau halaman Kasir sedang tidak dibuka.
+  const [keranjangKasir, setKeranjangKasir] = useState<ItemKasir[]>([]);
   // Draft edit sel area kerja disimpan di App agar tidak hilang saat pindah menu.
   const [draftSel, setDraftSel] = useState<Record<string, DraftSelStok>>({});
   // Keadaan terakhir yang benar-benar diterbitkan, dipakai tombol Batal.
@@ -76,6 +81,19 @@ export default function App() {
       ? tersimpan.columns
       : KOLOM_BERANDA_AWAL;
   });
+  // Klik nama barang pada tabel Beranda menambahkan barang ke tagihan kasir.
+  const tambahKeKasir = useCallback((barang: BarangBeranda) => {
+    setKeranjangKasir((lama) => {
+      const posisi = lama.findIndex((item) => item.kode === barang.kode);
+      if (posisi >= 0) {
+        return lama.map((item, indeks) =>
+          indeks === posisi ? { ...item, qty: item.qty + 1 } : item,
+        );
+      }
+      return [...lama, itemKasirDariBeranda(barang)];
+    });
+  }, []);
+
   // Terapkan pada tab Stok Barang memanggil ini: terbitkan tabel atas ke Beranda.
   const terbitkanStock = useCallback((parts: Part[], columns: BerandaColumn[]) => {
     setDataBeranda(petakanStockKeBeranda(parts, columns));
@@ -159,7 +177,10 @@ export default function App() {
           />
         )}
         {kasirAktif ? (
-          <KasirPanel />
+          <KasirPanel
+            keranjang={keranjangKasir}
+            onKeranjangChange={setKeranjangKasir}
+          />
         ) : tabelbaseAktif ? (
           <ArsipPenjualanPanel />
         ) : tambahProdukAktif ? (
@@ -184,6 +205,8 @@ export default function App() {
             onKataKunciChange={setKataKunci}
             barang={dataBeranda}
             columns={berandaColumns}
+            onTambahKeKasir={tambahKeKasir}
+            jumlahKasir={keranjangKasir.length}
           />
         )}
       </div>

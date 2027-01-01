@@ -8,8 +8,8 @@ kalkulator kembalian tunai, dan ringkasan pembayaran.
 - `KasirPanel.tsx` — pemilik state transaksi (keranjang, tunai, mekanik,
   jasa servis), pintasan papan ketik, dan ketiga modal (ubah qty, nota,
   informasi).
-- `KasirTagihan.tsx` — tabel barang yang dibeli beserta input cepat
-  sparepart (F1).
+- `KasirTagihan.tsx` — tabel barang yang dibeli (tanpa input pencarian;
+  barang masuk dari Beranda).
 - `KasirKalkulator.tsx` — total tagihan, input tunai, aksi cepat, dan
   keypad angka.
 - `KasirFooter.tsx` — ringkasan item/qty, pilihan mekanik, biaya jasa
@@ -17,14 +17,22 @@ kalkulator kembalian tunai, dan ringkasan pembayaran.
 - `KasirModal.tsx` — jendela modal bersama untuk ketiga dialog di atas.
 - `kasir.utils.ts` — perhitungan pajak/subtotal/total dan penyusun teks nota.
 
-Data contoh (`katalogKasirContoh`, `mekanikKasirContoh`, `kolomTagihanKasir`,
-`aksiKasir`, `tombolKeypadKasir`, `PAJAK_KASIR`) ada di `src/data/kasir.ts`
-dan dirender dengan `.map()`. Ikon aksi diambil lewat pintu ikon.
+Data (`mekanikKasirContoh`, `kolomTagihanKasir`, `aksiKasir`,
+`tombolKeypadKasir`, `PAJAK_KASIR`) ada di `src/data/kasir.ts` dan dirender
+dengan `.map()`. Ikon aksi diambil lewat pintu ikon.
+
+Daftar tagihan dimiliki `App.tsx` (`keranjangKasir`), bukan panel kasir,
+supaya klik nama barang di Beranda langsung masuk ke tabel kasir walaupun
+halaman Kasir belum dibuka. Pemetaan baris Beranda menjadi baris tagihan
+ada di `itemKasirDariBeranda()` (`src/data/kasir.ts`): kode, nama,
+kategori, dan harga diambil dari Beranda, sedangkan satuan dibaca dari teks
+stok (mis. "8 pcs" menjadi pcs).
 
 ## Perilaku
 
-1. Memilih sparepart pada dropdown langsung menambahkannya ke tagihan;
-   memilih barang yang sama menambah qty baris tersebut.
+1. Barang masuk ke tagihan dengan **mengklik nama barang di Beranda**.
+   Mengklik nama yang sama lagi menambah qty baris tersebut, dan footer
+   Beranda menampilkan berapa barang yang sudah menunggu di tabel kasir.
 2. Klik baris memilih item, klik dua kali atau tombol **EDIT QTY** membuka
    dialog qty dan diskon item.
 3. Kolom **Subtotal+Tax** memakai `PAJAK_KASIR` (PPN 11%) dan diskon item.
@@ -40,8 +48,8 @@ dan dirender dengan `.map()`. Ikon aksi diambil lewat pintu ikon.
 
 ## Batas tahap ini
 
-Katalog, harga, dan nama mekanik masih data contoh untuk pratinjau tata
-letak. Panel ini belum membaca master Stok Barang (sehingga stok tidak
-berkurang setelah bayar), belum menulis ke Pembukuan atau Beranda, belum
+Nama mekanik masih data contoh untuk pratinjau tata letak, dan harga
+mengikuti data Beranda. Panel ini belum membaca master Stok Barang (sehingga stok tidak
+berkurang setelah bayar), belum menulis ke Pembukuan, belum
 mencetak ke printer thermal sungguhan, dan belum menyimpan transaksi ke
 mana pun. Penyambungan data dan penyimpanan dikerjakan bertahap berikutnya.

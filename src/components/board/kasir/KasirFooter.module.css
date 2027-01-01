@@ -6,8 +6,8 @@
   gap: 8px;
   flex-shrink: 0;
   padding: 6px 8px;
-  background: #d4d6d8;
-  border-top: 1px solid #9da0a4;
+  background: #ffffff;
+  border-top: 1px solid #d5d8dc;
 }
 
 .ringkasan {
@@ -15,8 +15,8 @@
   grid-template-columns: 1fr 1.55fr 1.25fr;
   align-items: center;
   padding: 6px 12px;
-  background: #dcdedf;
-  border: 1px solid #9da0a4;
+  background: #ffffff;
+  border: 1px solid #d5d8dc;
 }
 
 .kolom {
