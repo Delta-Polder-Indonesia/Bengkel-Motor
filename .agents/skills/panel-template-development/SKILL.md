@@ -8,8 +8,8 @@ description: Mengembangkan dan mengaudit panel template UMKM bengkel motor ini (
 ## Konteks proyek
 
 Proyek ini adalah template antarmuka panel untuk UMKM bengkel motor.
-Panel kiri mempunyai modul Beranda, Pembukuan, Tabelbase, Tambah produk,
-Notifikasi, Pesan, dan Pengaturan. Pada tahap sekarang modul tersebut
+Panel kiri mempunyai modul Beranda, Kasir, Pembukuan, Tabelbase, Tambah
+produk, Notifikasi, Pesan, dan Pengaturan. Pada tahap sekarang modul tersebut
 adalah label navigasi dan halaman/data nyatanya belum dibangun — jangan
 mengarang seolah-olah fitur tersebut sudah ada.
 

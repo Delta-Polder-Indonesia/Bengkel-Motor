@@ -1,0 +1,163 @@
+/* Tabel tagihan kasir: daftar barang yang dibeli (kolom kiri). */
+
+.wadahTabel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: #b8babc;
+  border: 1px solid #8c8f94;
+  overflow: hidden;
+}
+
+.barisCepat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  background: #dcdedf;
+  border-bottom: 1px solid #8c8f94;
+}
+
+.labelCepat {
+  flex-shrink: 0;
+  color: #222222;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pilihBarang {
+  flex: 1 1 220px;
+  min-width: 0;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid #7a7d82;
+  border-radius: 2px;
+  background: #ffffff;
+  color: #111111;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+}
+
+.pilihBarang:focus {
+  border-color: #9e0b0f;
+}
+
+.tombolTambah {
+  height: 26px;
+  padding: 0 12px;
+  border: 1px solid #6e0508;
+  border-radius: 2px;
+  background: #9e0b0f;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tombolTambah:hover {
+  background: #b80d12;
+}
+
+.gulirTabel {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tabel {
+  width: 100%;
+  min-width: 660px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12px;
+}
+
+.tabel thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px;
+  background: #9e0b0f;
+  color: #ffffff;
+  border-right: 1px solid #b83236;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tabel tbody tr {
+  background: #dcdedf;
+  border-bottom: 1px solid #b0b2b5;
+  cursor: pointer;
+}
+
+.tabel tbody tr:nth-child(even) {
+  background: #cfd1d4;
+}
+
+.tabel tbody tr.barisTerpilih {
+  background: #a8aaad;
+  color: #9e0b0f;
+  font-weight: 700;
+}
+
+.tabel tbody tr:focus-visible {
+  outline: 2px solid #9e0b0f;
+  outline-offset: -2px;
+}
+
+.tabel td {
+  padding: 5px 6px;
+  border-right: 1px solid #c2c4c7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.barisKosong td {
+  padding: 14px 8px;
+  color: #4b4d50;
+  font-weight: 600;
+  text-align: center;
+  background: #d3d5d8;
+  cursor: default;
+}
+
+.tengah {
+  text-align: center;
+}
+
+.kanan {
+  text-align: right;
+}
+
+.kotakQty {
+  display: inline-block;
+  min-width: 30px;
+  padding: 1px 6px;
+  border: 1px solid #666666;
+  border-radius: 2px;
+  background: #ffffff;
+  color: #000000;
+  font-weight: 700;
+  text-align: center;
+}
+
+.barisTerpilih .kotakQty {
+  border-color: #9e0b0f;
+  color: #9e0b0f;
+}
+
+@media (max-width: 640px) {
+  .labelCepat {
+    width: 100%;
+  }
+}

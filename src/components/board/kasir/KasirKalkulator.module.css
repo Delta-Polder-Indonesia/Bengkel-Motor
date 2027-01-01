@@ -1,0 +1,217 @@
+/* Kalkulator kembalian tunai: panel kanan halaman kasir. */
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  width: 255px;
+  flex-shrink: 0;
+}
+
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  background: #dcdedf;
+  border: 1px solid #8c8f94;
+  overflow: hidden;
+}
+
+.judulPanel {
+  padding: 6px 8px;
+  background: #9e0b0f;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.isiPanel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 0;
+  padding: 8px;
+  overflow-y: auto;
+}
+
+.kotakTotal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 8px;
+  background: #cfd1d4;
+  border: 1px solid #8c8f94;
+  border-radius: 2px;
+}
+
+.barisTotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #222222;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.barisTotal strong {
+  color: #9e0b0f;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.bungkusInput {
+  display: flex;
+  align-items: center;
+  padding: 3px 6px;
+  background: #ffffff;
+  border: 1px solid #7a7d82;
+  border-radius: 2px;
+}
+
+.bungkusInput span {
+  margin-right: 4px;
+  color: #444444;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.inputTunai {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: #111111;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: right;
+  outline: none;
+}
+
+.kotakKembalian {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  background: #cfd1d4;
+  border: 1px solid #8c8f94;
+}
+
+.labelKembalian {
+  color: #222222;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nilaiKembalian {
+  color: #0b6e1d;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.nilaiKembalian.kurang {
+  color: #9e0b0f;
+  font-size: 13px;
+}
+
+.gridAksi {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.tombolAksi {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 3px;
+  border: 1px solid #8c8f94;
+  border-radius: 2px;
+  background: #e6e8ea;
+  color: #111111;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  cursor: pointer;
+}
+
+.tombolAksi svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.tombolAksi:hover {
+  background: #9db4d4;
+}
+
+.tombolCetak {
+  background: #d0e2ff;
+  border-color: #5b85c7;
+  color: #0d3b82;
+}
+
+.tombolCetak:hover {
+  background: #b8d3ff;
+}
+
+.tombolBahaya {
+  color: #9e0b0f;
+}
+
+.tombolBahaya:hover {
+  background: #f8d7da;
+  border-color: #b83236;
+}
+
+.keypad {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  min-height: 150px;
+}
+
+.tombolAngka {
+  min-height: 34px;
+  border: 1px solid #8c8f94;
+  border-radius: 2px;
+  background: #f0f1f3;
+  color: #111111;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tombolAngka:hover {
+  background: #d6d8db;
+}
+
+.tombolAngka:active {
+  background: #b8babc;
+}
+
+.tombolHapus {
+  background: #f8d7da;
+  border-color: #b83236;
+  color: #9e0b0f;
+}
+
+@media (max-width: 820px) {
+  .sidebar {
+    width: 100%;
+    max-height: 380px;
+  }
+}

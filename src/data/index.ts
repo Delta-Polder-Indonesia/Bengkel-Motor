@@ -9,6 +9,14 @@ export type { KolomAreaKerjaSimpanan, SimpananStok } from "./stockStorage";
 export type { AbsensiMekanik, JadwalPembukuan } from "./pembukuan";
 export type { ArsipTransaksi, KategoriArsip } from "./arsip";
 export type {
+  AksiKasir,
+  IdAksiKasir,
+  ItemKasir,
+  ItemKatalogKasir,
+  KolomTagihanKasir,
+  TombolKeypadKasir,
+} from "./kasir";
+export type {
   Mekanik,
   MekanikPit,
   MenuFilter,
@@ -53,6 +61,15 @@ export {
   tanggalHariIni,
 } from "./pembukuan";
 export { arsipPenjualanContoh } from "./arsip";
+export {
+  aksiKasir,
+  katalogKasirContoh,
+  kolomTagihanKasir,
+  mekanikKasirContoh,
+  PAJAK_KASIR,
+  TANPA_SERVIS,
+  tombolKeypadKasir,
+} from "./kasir";
 export {
   kategoriPartForm,
   spesialisasiMekanikForm,

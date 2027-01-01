@@ -19,6 +19,12 @@ export {
   MessageIcon,
   MoreHorizontalIcon,
   MechanicIcon,
+  CartIcon,
+  PrinterIcon,
+  CashDrawerIcon,
+  ExactMoneyIcon,
+  EditQtyIcon,
+  ResetIcon,
   ServiceMotorIcon,
   TransactionIcon,
   StockBoxIcon,
@@ -32,4 +38,10 @@ export { Tooltip } from "./tooltip";
 
 export { Sidebar, TopHeader } from "./layout";
 export type { NavItemId } from "./layout";
-export { ArsipPenjualanPanel, PembukuanPanel, TabelbasePanel, WorkshopPanel } from "./board";
+export {
+  ArsipPenjualanPanel,
+  KasirPanel,
+  PembukuanPanel,
+  TabelbasePanel,
+  WorkshopPanel,
+} from "./board";

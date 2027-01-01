@@ -5,3 +5,4 @@ export { WorkshopPanel } from "./WorkshopPanel";
 export { PembukuanPanel } from "./pembukuan/PembukuanPanel";
 export { TabelbasePanel } from "./tabelbase/TabelbasePanel";
 export { ArsipPenjualanPanel } from "./arsip/ArsipPenjualanPanel";
+export { KasirPanel } from "./kasir/KasirPanel";
