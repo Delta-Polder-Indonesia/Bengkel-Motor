@@ -94,7 +94,24 @@ const kartuServis = () => [
 ];
 
 const hasil = [];
-const catat = (nama, nilai) => hasil.push({ skenario: nama, hasil: nilai });
+// Nama skenario terakhir dipakai saat uji gagal, supaya CI menampilkan titik
+// berhentinya lewat anotasi GitHub Actions, bukan hanya kode keluar 1.
+let skenarioAktif = "(awal)";
+const catat = (nama, nilai) => {
+  skenarioAktif = nama;
+  hasil.push({ skenario: nama, hasil: nilai });
+};
+const laporkanGalat = (galat) => {
+  const rincian = String(galat?.stack ?? galat)
+    .split("\n")
+    .slice(0, 12)
+    .join("%0A");
+  process.stderr.write(
+    `::error::Uji lokal gagal setelah skenario "${skenarioAktif}"%0A${rincian}\n`,
+  );
+};
+process.on("uncaughtException", laporkanGalat);
+process.on("unhandledRejection", laporkanGalat);
 
 catat("mode data", data.MODE_DATA_AKTIF);
 catat("mode repositori", data.repositoriAktif().mode);
