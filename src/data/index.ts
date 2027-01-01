@@ -66,7 +66,6 @@ export {
   IDENTITAS_NOTA,
   itemKasirDariBeranda,
   kolomTransaksiKasir,
-  PAJAK_KASIR,
   TANPA_SERVIS,
   tombolKeypadKasir,
 } from "./kasir";
