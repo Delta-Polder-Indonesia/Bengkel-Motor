@@ -5,18 +5,39 @@ import {
   type FormEvent,
   type SetStateAction,
 } from "react";
-import type { Part, PartOrder } from "../../../data";
+import {
+  indeksAreaKerja,
+  kolomBeranda,
+  type BerandaColumn,
+  type Part,
+  type PartOrder,
+} from "../../../data";
 import { useTabelbaseState } from "./useTabelbaseState";
-import type { RestockCellChange } from "./tabelbase.types";
+import type { RestockCellChange, RestockColumnSnapshot } from "./tabelbase.types";
 import { buatIdBerikutnya } from "./tabelbase.utils";
 
-type RestockPartChanges = Partial<Pick<Part, "code" | "name" | "merk" | "motor" | "price">>;
+/** Hasil penyusunan tabel atas dari draft area kerja. */
+interface HasilSusun {
+  parts: Part[];
+  sisaOrders: PartOrder[];
+  diterapkan: number;
+  dibuang: number;
+  rowKeysDikonsumsi: string[];
+  /** Alasan tidak ada draft yang bisa diterapkan. */
+  pesanKosong?: string;
+}
+
+type RestockPartChanges = Partial<
+  Pick<Part, "code" | "name" | "merk" | "motor" | "category" | "price" | "rak">
+>;
 
 interface UseTabelbasePanelOptions {
   partsMaster?: Part[];
   onPartsMasterChange?: Dispatch<SetStateAction<Part[]>>;
   partsOrderList?: PartOrder[];
   onPartsOrderListChange?: Dispatch<SetStateAction<PartOrder[]>>;
+  /** Penerbitan tabel atas Stock Barang ke halaman Beranda. */
+  onTerbitkanBeranda?: (parts: Part[], columns: BerandaColumn[]) => void;
 }
 
 /** Operasi bisnis Tabelbase di atas state dan efek yang terpisah. */
@@ -25,6 +46,7 @@ export function useTabelbasePanel({
   onPartsMasterChange,
   partsOrderList: controlledPartsOrderList,
   onPartsOrderListChange,
+  onTerbitkanBeranda,
 }: UseTabelbasePanelOptions = {}) {
   const state = useTabelbaseState({
     partsMaster: controlledPartsMaster,
@@ -101,16 +123,19 @@ export function useTabelbasePanel({
       if (value !== undefined) changes[key] = value;
     };
 
-    // Indeks mengikuti skema kasir area kerja bawah: Kode Part, Nama
-    // Sparepart, Merk, Tipe Motor, Harga Jual, Stok.
-    setChange("code", valueFor(0));
-    setChange("name", valueFor(1));
-    setChange("merk", valueFor(2));
-    setChange("motor", valueFor(3));
-    setChange("price", valueFor(4));
+    // Indeks mengikuti skema area kerja bawah yang sama dengan tabel atas:
+    // No, Kode Part, Nama Sparepart, Merk, Tipe Motor, Kategori, Stok,
+    // Harga Jual, Rak. Kolom No tidak menghasilkan perubahan data.
+    setChange("code", valueFor(indeksAreaKerja("code")));
+    setChange("name", valueFor(indeksAreaKerja("name")));
+    setChange("merk", valueFor(indeksAreaKerja("merk")));
+    setChange("motor", valueFor(indeksAreaKerja("motor")));
+    setChange("category", valueFor(indeksAreaKerja("category")));
+    setChange("price", valueFor(indeksAreaKerja("price")));
+    setChange("rak", valueFor(indeksAreaKerja("rak")));
 
     const baseStock = part?.stock ?? order.stock ?? 0;
-    const stockValue = valueFor(5);
+    const stockValue = valueFor(indeksAreaKerja("stock"));
     const stockMatch = stockValue?.replace(/,/g, "").match(/-?\d+/);
     const parsedStock = stockMatch ? Number.parseInt(stockMatch[0], 10) : null;
     const stock = stockValue === undefined
@@ -188,7 +213,12 @@ export function useTabelbasePanel({
     showToast("Baris baru ditambahkan di tabel bawah.");
   };
 
-  const terapkanDraftRestock = (orders: PartOrder[]) => {
+  /**
+   * Menyusun tabel atas baru dari draft area kerja tanpa menyentuh state.
+   * Aksi Tambah Stok dan Terapkan memakai hasil yang sama, sehingga Terapkan
+   * selalu menerbitkan data terbaru termasuk draft yang belum di-push.
+   */
+  const susunTabelAtas = (orders: PartOrder[]): HasilSusun => {
     const emptyRowKeys = Array.from(new Set(
       Object.values(restockCellChangesRef.current)
         .map((change) => change.rowKey)
@@ -206,9 +236,16 @@ export function useTabelbasePanel({
         status: "Menunggu Masuk",
       }));
     const allOrders = [...orders, ...emptyRowOrders];
+    const tanpaPerubahan = (pesanKosong: string, dibuang = 0): HasilSusun => ({
+      parts: partsMaster,
+      sisaOrders: partsOrderListRef.current,
+      diterapkan: 0,
+      dibuang,
+      rowKeysDikonsumsi: [],
+      pesanKosong,
+    });
     if (allOrders.length === 0) {
-      showToast("Tidak ada draft Restock untuk diterapkan.");
-      return false;
+      return tanpaPerubahan("Tidak ada draft di area kerja. Edit sel atau tambah baris dulu.");
     }
 
     const drafts = allOrders.map((order) => {
@@ -216,8 +253,11 @@ export function useTabelbasePanel({
       // barang tidak ditemukan untuk baris baru sehingga basisnya kosong.
       const draft = bacaDraftRestock(order, partsMaster.find((part) => part.code === order.code));
       const changes = { ...draft.changes };
-      if (changes.code !== undefined) changes.code = changes.code.trim();
-      if (changes.name !== undefined) changes.name = changes.name.trim();
+      Object.entries(changes).forEach(([key, value]) => {
+        if (typeof value === "string") {
+          (changes as Record<string, string>)[key] = value.trim();
+        }
+      });
       return { order, draft: { ...draft, changes } };
     });
     const masterCodes = new Set(partsMaster.map((part) => part.code));
@@ -261,8 +301,10 @@ export function useTabelbasePanel({
       return true;
     });
     if (validDrafts.length === 0) {
-      showToast("Draft Restock tidak valid atau barang tidak ditemukan.");
-      return false;
+      return tanpaPerubahan(
+        "Draft tidak valid: kode dan nama wajib diisi, stok tidak boleh negatif, kode tidak boleh bentrok.",
+        allOrders.length,
+      );
     }
 
     // Gabungkan draft untuk barang yang sama sebelum menulis ke tabel atas.
@@ -285,16 +327,16 @@ export function useTabelbasePanel({
     const newParts: Part[] = validDrafts.filter(({ order }) => order.isNew).map(({ order, draft }) => ({
       code: draft.changes.code ?? order.code,
       name: draft.changes.name ?? order.name,
-      category: order.category ?? "",
+      category: draft.changes.category ?? order.category ?? "Lainnya",
       stock: draft.stock,
       price: draft.changes.price ?? order.price ?? "Rp 0",
-      rak: order.rak ?? "-",
+      rak: draft.changes.rak ?? order.rak ?? "-",
       merk: draft.changes.merk ?? order.merk,
       motor: draft.changes.motor ?? order.motor,
       extraCells: { ...order.extraCells, ...draft.extraCells },
     }));
-    setPartsMaster((old) => [
-      ...old.map((part) => {
+    const parts: Part[] = [
+      ...partsMaster.map((part) => {
         const update = updates.get(part.code);
         if (!update) return part;
         return {
@@ -305,19 +347,34 @@ export function useTabelbasePanel({
         };
       }),
       ...newParts,
-    ]);
+    ];
 
     const appliedIds = new Set(validDrafts.map(({ order }) => order.no));
     const remainingOrders = partsOrderListRef.current.filter((order) => !appliedIds.has(order.no));
-    partsOrderListRef.current = remainingOrders;
-    setPartsOrderList(remainingOrders);
-    validDrafts.forEach(({ order }) => hapusDraftRestock(order.no));
-    // Draft baris kosong ikut dikonsumsi aksi apply: yang valid diterapkan,
-    // yang tidak valid dibuang agar tidak tersisa sebagai data hantu.
-    emptyRowKeys.forEach((rowKey) => hapusDraftRestock(rowKey));
+    return {
+      parts,
+      sisaOrders: remainingOrders,
+      diterapkan: validDrafts.length,
+      dibuang: allOrders.length - validDrafts.length,
+      // Draft yang sudah masuk tabel atas dan draft baris kosong sama-sama
+      // dikonsumsi agar tidak tersisa sebagai data hantu.
+      rowKeysDikonsumsi: [
+        ...validDrafts.map(({ order }) => order.no),
+        ...emptyRowKeys,
+      ],
+    };
+  };
+
+  /** Menyimpan hasil susunan ke tabel atas dan membersihkan draft terkait. */
+  const teruskanDraftKeTabelAtas = (orders: PartOrder[]): HasilSusun => {
+    const hasil = susunTabelAtas(orders);
+    if (hasil.diterapkan === 0) return hasil;
+    setPartsMaster(hasil.parts);
+    partsOrderListRef.current = hasil.sisaOrders;
+    setPartsOrderList(hasil.sisaOrders);
+    hasil.rowKeysDikonsumsi.forEach((rowKey) => hapusDraftRestock(rowKey));
     setSelectedBottomId(null);
-    showToast(`${validDrafts.length} draft Restock diterapkan ke tabel atas.`);
-    return true;
+    return hasil;
   };
 
   const simpanModal = (event: FormEvent<HTMLFormElement>) => {
@@ -441,23 +498,31 @@ export function useTabelbasePanel({
     }
   };
 
-  const tambahKeBawah = () => {
+  /** Tambah Stok: seluruh perubahan area kerja masuk ke tabel atas. */
+  const tambahKeBawah = (): number => {
     if (activeMain === "stok") {
-      const orders = selectedBottomId
-        ? partsOrderListRef.current.filter((order) => order.no === selectedBottomId)
-        : partsOrderListRef.current;
-      return terapkanDraftRestock(orders);
+      const hasil = teruskanDraftKeTabelAtas(partsOrderListRef.current);
+      if (hasil.diterapkan === 0) {
+        showToast(hasil.pesanKosong ?? "Tidak ada draft yang bisa diterapkan.");
+        return 0;
+      }
+      showToast(
+        hasil.dibuang > 0
+          ? `${hasil.diterapkan} draft masuk ke tabel atas; ${hasil.dibuang} draft dibuang karena kode/nama kosong, stok negatif, atau kode bentrok. Tekan Terapkan untuk mengirim ke Beranda.`
+          : `${hasil.diterapkan} draft masuk ke tabel atas. Tekan Terapkan untuk mengirim ke Beranda.`,
+      );
+      return hasil.diterapkan;
     }
     if (!selectedTopId) {
       showToast("Pilih salah satu baris pada tabel atas terlebih dahulu!");
-      return false;
+      return 0;
     }
     if (activeMain === "mekanik") {
       const item = mechanicsMaster.find((mechanic) => mechanic.id === selectedTopId);
-      if (!item) return false;
+      if (!item) return 0;
       if (mechanicsAssigned.some((assigned) => assigned.id === item.id)) {
         showToast(`${item.name} sudah bertugas di Pit!`);
-        return false;
+        return 0;
       }
       const pit = buatIdBerikutnya("PIT ", mechanicsAssigned.map((assigned) => assigned.pit));
       setMechanicsAssigned((old) => [
@@ -465,10 +530,10 @@ export function useTabelbasePanel({
         { pit, id: item.id, name: item.name, specialty: item.specialty, status: "Aktif Bertugas" },
       ]);
       showToast(`${item.name} ditempatkan di ${pit}`);
-      return false;
+      return 0;
     }
     openManualForm();
-    return false;
+    return 0;
   };
 
   const hapusBarisBawah = (id: string, message = "Item terpilih berhasil dihapus.") => {
@@ -513,13 +578,38 @@ export function useTabelbasePanel({
     showToast(`Servis ${item.nopol} selesai!`);
   };
 
-  const terapkan = () => {
-    if (activeMain === "stok") {
-      // Draft baris kosong juga ikut diproses meski tidak ada draft ORD.
-      return terapkanDraftRestock(partsOrderListRef.current);
+  /**
+   * Terapkan: menerbitkan tabel atas ke Beranda. Draft area kerja yang belum
+   * di-push lewat Tambah Stok ikut dimasukkan lebih dulu, sehingga tidak ada
+   * hasil edit pengguna yang tertinggal saat data diterbitkan.
+   */
+  const terapkan = (
+    skemaAreaKerja: RestockColumnSnapshot[] = [],
+  ): { diterbitkan: number; draftDikonsumsi: number } => {
+    if (activeMain !== "stok") {
+      showToast("Tab ini belum punya penerbitan data. Beralih ke STOK BARANG untuk mengirim ke Beranda.");
+      return { diterbitkan: 0, draftDikonsumsi: 0 };
     }
-    showToast("Pengaturan berhasil diterapkan!");
-    return false;
+
+    const hasil = teruskanDraftKeTabelAtas(partsOrderListRef.current);
+    const parts = hasil.diterapkan > 0 ? hasil.parts : partsMaster;
+    const draftDikonsumsi = hasil.diterapkan;
+
+    if (parts.length === 0) {
+      showToast(hasil.pesanKosong ?? "Tabel atas masih kosong. Tambah Stok dulu agar ada data yang diterbitkan.");
+      return { diterbitkan: 0, draftDikonsumsi };
+    }
+
+    const kolomTambahan = skemaAreaKerja
+      .filter((kolom) => kolom.sourceIndex === null)
+      .map((kolom) => ({ id: kolom.id, title: kolom.title }));
+    onTerbitkanBeranda?.(parts, kolomBeranda(kolomTambahan));
+    showToast(
+      draftDikonsumsi > 0
+        ? `${draftDikonsumsi} draft ikut masuk tabel atas, lalu ${parts.length} barang diterbitkan ke Beranda.`
+        : `${parts.length} barang tabel atas diterbitkan ke Beranda.`,
+    );
+    return { diterbitkan: parts.length, draftDikonsumsi };
   };
 
   return {

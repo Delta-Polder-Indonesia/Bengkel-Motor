@@ -8,21 +8,17 @@ interface BerandaStockTableProps {
   onSelect: (item: BarangBeranda) => void;
 }
 
-// Proporsi mengikuti tabel kasir Beranda (skema area kerja Stok Barang):
-// Kode Part, Nama Sparepart, Merk, Tipe Motor, Harga Jual, Stok.
-const COLUMN_WEIGHTS = [0.10, 0.30, 0.17, 0.21, 0.13, 0.09];
 const DEFAULT_COLUMN_WEIGHT = 0.12;
 
 function columnWeight(column: BerandaColumn): number {
-  if (column.sourceIndex === null) return DEFAULT_COLUMN_WEIGHT;
-  return COLUMN_WEIGHTS[column.sourceIndex] ?? DEFAULT_COLUMN_WEIGHT;
+  return column.weight ?? DEFAULT_COLUMN_WEIGHT;
 }
 
-function isNumericColumn(column: BerandaColumn): boolean {
-  return column.sourceIndex === 4 || column.sourceIndex === 5;
-}
-
-/** Tabel native untuk skema Stock Barang yang diterbitkan ke Beranda. */
+/**
+ * Tabel native untuk skema Stock Barang yang diterbitkan ke Beranda.
+ * Nilai sel dibaca per id kolom, sehingga judul dan isinya selalu sepasang
+ * dengan skema yang sama seperti tabel atas.
+ */
 export function BerandaStockTable({
   barang,
   columns,
@@ -53,7 +49,7 @@ export function BerandaStockTable({
                 key={column.id}
                 scope="col"
                 role="columnheader"
-                className={isNumericColumn(column) ? styles.numericHeader : undefined}
+                className={column.numeric ? styles.numericHeader : undefined}
               >
                 {column.title}
               </th>
@@ -85,13 +81,13 @@ export function BerandaStockTable({
                     }
                   }}
                 >
-                  {columns.map((column, columnIndex) => {
-                    const value = item.cells?.[columnIndex] ?? "";
-                    const cellClass = column.sourceIndex === 1
+                  {columns.map((column) => {
+                    const value = item.cells?.[column.id] ?? "";
+                    const cellClass = column.field === "name"
                       ? styles.itemName
-                      : column.sourceIndex === 5
+                      : column.field === "stock"
                         ? `${styles.stockCell} ${item.stok <= 5 ? styles.stockLow : ""}`
-                        : column.sourceIndex === 4
+                        : column.field === "price"
                           ? styles.priceCell
                           : undefined;
                     return (
@@ -99,10 +95,10 @@ export function BerandaStockTable({
                         key={column.id}
                         role="cell"
                         className={cellClass}
-                        title={column.sourceIndex === 1 ? value : undefined}
+                        title={column.field === "name" ? value : undefined}
                       >
-                        {column.sourceIndex === 0
-                          ? <span className={styles.codeBadge}>{value}</span>
+                        {column.field === "code"
+                          ? <span className={styles.kodeBadge}>{value}</span>
                           : value}
                       </td>
                     );

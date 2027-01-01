@@ -9,7 +9,7 @@ import {
   type NavItemId,
 } from "./components";
 import {
-  masterBarang,
+  KOLOM_BERANDA_AWAL,
   partMasterContoh,
   partOrderContoh,
   petakanStockKeBeranda,
@@ -40,14 +40,17 @@ export default function App() {
   const [partsOrderList, setPartsOrderList] = useState<PartOrder[]>(() => [
     ...partOrderContoh,
   ]);
-  const [dataBeranda, setDataBeranda] = useState<BarangBeranda[]>(() => [
-    ...masterBarang,
-  ]);
-  const [stockTopColumns, setStockTopColumns] = useState<BerandaColumn[] | null>(null);
-  const [berandaColumns, setBerandaColumns] = useState<BerandaColumn[] | null>(null);
+  // Beranda adalah hasil tabel Stock Barang: nilai awalnya sudah dipetakan
+  // dari master stok yang sama, bukan katalog terpisah.
+  const [dataBeranda, setDataBeranda] = useState<BarangBeranda[]>(() =>
+    petakanStockKeBeranda(partMasterContoh, KOLOM_BERANDA_AWAL),
+  );
+  const [berandaColumns, setBerandaColumns] = useState<BerandaColumn[]>(
+    KOLOM_BERANDA_AWAL,
+  );
+  // Terapkan pada tab Stok Barang memanggil ini: terbitkan tabel atas ke Beranda.
   const terbitkanStock = useCallback((parts: Part[], columns: BerandaColumn[]) => {
     setDataBeranda(petakanStockKeBeranda(parts, columns));
-    setStockTopColumns(columns);
     setBerandaColumns(columns);
   }, []);
   const berandaAktif = panelAktif === "home";
@@ -86,8 +89,6 @@ export default function App() {
             onPartsMasterChange={setStockBarang}
             partsOrderList={partsOrderList}
             onPartsOrderListChange={setPartsOrderList}
-            stockTopColumns={stockTopColumns}
-            onStockTopColumnsChange={setStockTopColumns}
             onStockPublished={terbitkanStock}
           />
         ) : pembukuanAktif ? (
@@ -97,7 +98,7 @@ export default function App() {
             kataKunci={kataKunci}
             onKataKunciChange={setKataKunci}
             barang={dataBeranda}
-            columns={berandaColumns ?? undefined}
+            columns={berandaColumns}
           />
         )}
       </div>

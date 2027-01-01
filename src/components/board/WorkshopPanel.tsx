@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import {
   formatRupiah,
-  masterBarang,
+  KOLOM_BERANDA_AWAL,
   type BarangBeranda,
   type BerandaColumn,
 } from "../../data";
@@ -19,14 +19,13 @@ interface WorkshopPanelProps {
 export function WorkshopPanel({
   kataKunci,
   onKataKunciChange,
-  barang = masterBarang,
-  columns,
+  barang = [],
+  columns = KOLOM_BERANDA_AWAL,
 }: WorkshopPanelProps) {
   const [kategori, setKategori] = useState("");
   const [merk, setMerk] = useState("");
   const [motor, setMotor] = useState("");
   const [kodeTerpilih, setKodeTerpilih] = useState<string | null>(null);
-  const dynamicColumns = columns?.length ? columns : null;
 
   const kategoriOptions = useMemo(
     () => Array.from(new Set(barang.map((item) => item.kategori).filter(Boolean))),
@@ -126,67 +125,13 @@ export function WorkshopPanel({
           </div>
         </div>
 
-        <div
-          className={styles.fileTableBox}
-          role={dynamicColumns ? undefined : "table"}
-          aria-label={dynamicColumns ? undefined : "Daftar sparepart"}
-        >
-          {dynamicColumns ? (
-            <BerandaStockTable
-              barang={barangTampilan}
-              columns={dynamicColumns}
-              selectedCode={kodeTerpilih}
-              onSelect={pilihBarang}
-            />
-          ) : (
-            <>
-          <div className={styles.tableHeader} role="row">
-            <div role="columnheader">Kode Part</div>
-            <div role="columnheader">Nama Sparepart</div>
-            <div role="columnheader">Merk</div>
-            <div role="columnheader">Tipe Motor</div>
-            <div role="columnheader">Harga Jual</div>
-            <div role="columnheader">Stok</div>
-          </div>
-          <div className={styles.tableBody} id="barangTableBody" role="rowgroup">
-            {barangTampilan.length === 0 ? (
-              <div className={styles.emptyState}>
-                Sparepart tidak ditemukan. Coba kata kunci lain atau klik Reset.
-              </div>
-            ) : (
-              barangTampilan.map((item) => {
-                const selected = kodeTerpilih === item.kode;
-                const stokClass = `${styles.stockCell} ${
-                  item.stok <= 5 ? styles.stockLow : ""
-                }`;
-                return (
-                  <div
-                    key={item.kode}
-                    className={`${styles.fileRow} ${selected ? styles.selected : ""}`}
-                    role="row"
-                    tabIndex={0}
-                    aria-selected={selected}
-                    onClick={() => pilihBarang(item)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        pilihBarang(item);
-                      }
-                    }}
-                  >
-                    <div role="cell"><span className={styles.kodeBadge}>{item.kode}</span></div>
-                    <div role="cell" className={styles.itemName} title={item.nama}>{item.nama}</div>
-                    <div role="cell">{item.merk}</div>
-                    <div role="cell">{item.motor}</div>
-                    <div role="cell" className={styles.priceCell}>{formatRupiah(item.harga)}</div>
-                    <div role="cell" className={stokClass}>{item.stok}</div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-            </>
-          )}
+        <div className={styles.fileTableBox}>
+          <BerandaStockTable
+            barang={barangTampilan}
+            columns={columns}
+            selectedCode={kodeTerpilih}
+            onSelect={pilihBarang}
+          />
         </div>
 
         <div

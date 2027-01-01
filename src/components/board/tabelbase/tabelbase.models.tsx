@@ -1,10 +1,13 @@
-import type {
-  Mekanik,
-  MekanikPit,
-  Part,
-  PartOrder,
-  ServiceItem,
-  TabelbaseTabId,
+import {
+  JUDUL_AREA_KERJA,
+  SKEMA_STOK,
+  nilaiStok,
+  type Mekanik,
+  type MekanikPit,
+  type Part,
+  type PartOrder,
+  type ServiceItem,
+  type TabelbaseTabId,
 } from "../../../data";
 import { Tooltip } from "../../tooltip";
 import cellStyles from "./TabelbaseCells.module.css";
@@ -133,10 +136,10 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
   }
 
   if (activeMain === "stok") {
-    // Tabel atas adalah tampilan master stok; panel bawah adalah area kerja
-    // berbasis skema kasir yang nantinya diterbitkan ke Beranda.
-    const stockColumns = ["No", "Kode Part", "Nama Sparepart / Barang", "Kategori", "Stok", "Harga Jual", "Rak"];
-    const kasirColumns = ["Kode Part", "Nama Sparepart", "Merk", "Tipe Motor", "Harga Jual", "Stok"];
+    // Tabel atas adalah area review: memuat seluruh kolom skema Stock Barang
+    // yang akan diterbitkan ke Beranda, sehingga nilai di Beranda selalu sama
+    // dengan yang terlihat di sini. Area kerja bawah memakai skema edit kasir.
+    const stockColumns = ["No", ...SKEMA_STOK.map((kolom) => kolom.title)];
     return {
       top: {
         columns: stockColumns,
@@ -147,18 +150,19 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
           extraCells: item.extraCells,
           cells: [
             index + 1,
-            item.code,
-            item.name,
-            item.category,
-            stockCell(item.stock),
-            item.price,
-            item.rak,
+            ...SKEMA_STOK.map((kolom) =>
+              kolom.field === "stock"
+                ? stockCell(item.stock)
+                : nilaiStok(item, kolom.field),
+            ),
           ],
         })),
       },
       bottom: {
-        columns: kasirColumns,
-        rows: partsOrderList.map((item) => {
+        // Daftar header area kerja bawah sengaja sama dengan tabel atas agar
+        // bentuk kedua tabel identik; kolom "No" hanya nomor baris (read-only).
+        columns: JUDUL_AREA_KERJA,
+        rows: partsOrderList.map((item, index) => {
           const part = partsMaster.find((part) => part.code === item.code);
           const stock = item.stock ?? part?.stock;
           const stockDisplay = item.qtyAdd !== undefined
@@ -173,12 +177,15 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
             extraCells: item.extraCells,
             isNew: item.isNew,
             cells: [
+              index + 1,
               item.code,
               item.name,
               item.merk ?? part?.merk ?? "",
               item.motor ?? part?.motor ?? "",
-              item.price ?? part?.price ?? "",
+              item.category ?? part?.category ?? "",
               stockDisplay,
+              item.price ?? part?.price ?? "",
+              item.rak ?? part?.rak ?? "",
             ],
           };
         }),

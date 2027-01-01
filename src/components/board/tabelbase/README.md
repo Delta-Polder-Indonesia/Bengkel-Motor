@@ -14,34 +14,48 @@ masih berupa **data contoh**, bukan data bengkel nyata.
   toolbar tengah, grafik bulanan, dan modal input transaksi.
 - **Panel existing Tambah Produk** memuat tabel atas dan panel bawah untuk data
   mekanik, servis, stok, dan sistem.
-- **Tabel atas** menampilkan master stok (No, Kode Part, Nama Sparepart /
-  Barang, Kategori, Stok, Harga Jual, Rak) yang dapat dipilih pengguna.
-- **Panel bawah** adalah area kerja berbasis skema kasir: Kode Part, Nama
-  Sparepart, Merk, Tipe Motor, Harga Jual, Stok. Empat kolom identitas
-  (Kode Part, Nama Sparepart, Merk, Tipe Motor) sengaja dikunci agar skema
-  halaman kasir tidak berubah tak sengaja; Harga Jual dan Stok bebas
-  diedit dan pengguna dapat menambah kolom sendiri.
+- **Tabel atas** adalah area review dan memakai skema kanonik
+  `src/data/stock.ts`: No, Kode Part, Nama Sparepart, Merk, Tipe Motor,
+  Kategori, Stok, Harga Jual, Rak. Seluruh field yang akan tampil di
+  Beranda terlihat di sini, sehingga review dan halaman kasir tidak
+  memakai pemetaan judul yang berbeda.
+- **Panel bawah** adalah area kerja edit dengan daftar header yang sama
+  persis seperti tabel atas: No, Kode Part, Nama Sparepart, Merk, Tipe
+  Motor, Kategori, Stok, Harga Jual, Rak. Kolom **No** hanya nomor baris
+  sehingga selnya read-only; empat kolom identitas (Kode Part, Nama
+  Sparepart, Merk, Tipe Motor) judulnya dikunci agar skema kasir tidak
+  berubah tak sengaja. Sel lain bebas diedit, baris bisa ditambah/dihapus,
+  dan pengguna tetap dapat menambah serta menghapus kolom sendiri.
+- **Pemetaan draft** memakai `indeksAreaKerja()` dari `src/data/stock.ts`,
+  bukan urutan kolom di layar, sehingga mengedit kategori, stok, harga,
+  maupun rak selalu masuk ke field yang benar pada tabel atas.
 - **Baris kosong** pada panel bawah adalah area input untuk membuat draft
-  barang baru. Draft baris kosong dikonsumsi oleh tombol **Terapkan**
-  maupun **Tambah Stok**: draft valid diterapkan ke tabel atas, sedangkan
-  draft tidak valid dibuang (perlu diketik ulang).
+  barang baru. Draft baris kosong dikonsumsi oleh tombol **Tambah Stok**:
+  draft valid masuk ke tabel atas, sedangkan draft tidak valid dibuang
+  (perlu diketik ulang).
 - **Tombol Simpan** menyimpan perubahan data di state Tabelbase.
-- **Tombol Terapkan** pada tab **STOK BARANG** menerapkan draft ke tabel
-  atas lalu menerbitkan katalog spare part ke content Beranda (halaman
-  kasir) beserta skema kolom kasirnya, sehingga kasir mudah mencari nama
-  barang, harga, dan tipe motor. Jasa servis tidak diterbitkan ke Beranda;
-  publikasi jasa servis ke Pembukuan belum diimplementasikan.
+- **Tombol Terapkan** pada tab **STOK BARANG** menerbitkan tabel atas ke
+  content Beranda (halaman kasir), termasuk skema kolom kasir dan kolom
+  tambahan buatan pengguna. Draft area kerja yang belum di-push lewat
+  Tambah Stok ikut dimasukkan lebih dulu, lalu diumumkan di toast, sehingga
+  menekan Terapkan tidak pernah kehilangan hasil edit. Pada tab lain tombol
+  ini memberi pesan bahwa penerbitan hanya tersedia di tab STOK BARANG.
+  Jasa servis tidak diterbitkan ke Beranda; publikasi jasa servis ke
+  Pembukuan belum diimplementasikan.
 
 ## Alur interaksi yang dicatat
 
 1. Pengguna memilih salah satu nama atau baris pada tabel atas.
 2. Data baris tersebut muncul pada formulir panel bawah untuk diedit.
-3. Tombol **Tugaskan ke Pit** memindahkan atau menerapkan data edit dari panel
-   bawah ke tabel atas.
-4. Tombol **Simpan** menyimpan perubahan sebelum data diterbitkan.
-5. Tombol **Terapkan** pada tab **STOK BARANG** menerapkan seluruh draft
-   (termasuk baris kosong) ke tabel atas, lalu meneruskan katalog dan skema
-   kolom kasir ke content Beranda.
+3. Tombol **Tambah Stok** pada tab **STOK BARANG** memindahkan seluruh draft
+   (edit sel, baris kosong, kolom baru) ke tabel atas, lalu mengosongkan
+   draft yang sudah dikonsumsi. Kedua tabel memakai daftar header yang sama,
+   jadi tidak ada lagi pemetaan judul antara tabel atas dan bawah.
+4. Tabel atas menjadi area review: hanya data di sini yang akan diterbitkan.
+5. Tombol **Terapkan** meneruskan tabel atas beserta skemanya ke content
+   Beranda, sehingga baris dan nilai di Beranda sama dengan tabel atas.
+   Draft yang masih tertinggal di area kerja dimasukkan lebih dulu pada
+   aksi yang sama.
 
 ## Catatan implementasi dan mode offline
 
