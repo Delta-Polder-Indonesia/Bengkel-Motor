@@ -115,11 +115,19 @@ export function itemKasirDariBeranda(barang: BarangBeranda): ItemKasir {
 /** Pilihan mekanik pada footer; "Tanpa Servis" berarti tanpa biaya jasa. */
 export const TANPA_SERVIS = "Tanpa Servis";
 
+/**
+ * Empat kolom khusus transaksi yang ditambahkan SETELAH kolom Beranda.
+ * Kolom 1-9 (No sampai Rak) tidak ditulis di sini: judulnya dibaca langsung
+ * dari SKEMA_STOK lewat `KOLOM_BERANDA_AWAL`, jadi tidak mungkin berbeda
+ * dengan tabel Beranda. Judul di bawah ini memakai ejaan Indonesia yang
+ * sama dengan kolom lain (bukan singkatan "Qty"/"Disc%"/"Tax" warisan
+ * prototipe HTML).
+ */
 export const kolomTransaksiKasir: KolomTransaksiKasir[] = [
-  { id: "qty", judul: "Qty", rata: "tengah", lebar: "58px" },
-  { id: "satuan", judul: "Satuan", rata: "tengah", lebar: "62px" },
-  { id: "diskon", judul: "Disc%", rata: "kanan", lebar: "56px" },
-  { id: "subtotal", judul: "Subtotal+Tax", rata: "kanan", lebar: "108px" },
+  { id: "qty", judul: "Jumlah", rata: "tengah", lebar: "66px" },
+  { id: "satuan", judul: "Satuan", rata: "tengah", lebar: "66px" },
+  { id: "diskon", judul: "Diskon (%)", rata: "kanan", lebar: "92px" },
+  { id: "subtotal", judul: "Subtotal + Pajak", rata: "kanan", lebar: "132px" },
 ];
 
 export const aksiKasir: AksiKasir[] = [
