@@ -44,9 +44,10 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
   inventaris, tombol cari berdasarkan gambar, serta kontrol profil dan
   dropdown akun, masing-masing dilengkapi tooltip. Di Beranda header
   disembunyikan; pencarian barang berada di panel Beranda sendiri.
-- Area konten Beranda: form pencarian sparepart (kategori, merk, tipe motor,
-  nama/kode barang) di bagian atas dan tabel inventaris di bawah. Katalog
-  beserta skema kolomnya dapat diterbitkan dari tab Stok Barang (Tambah
+- Area konten Beranda (halaman kasir): form pencarian sparepart (kategori,
+  merk, tipe motor, nama/kode barang) di bagian atas dan tabel inventaris
+  (Kode Part, Nama Sparepart, Merk, Tipe Motor, Harga Jual, Stok) di bawah.
+  Katalog beserta skema kolomnya diterbitkan dari tab Stok Barang (Tambah
   produk) lewat tombol Terapkan; sebelum diterbitkan, tabel memakai contoh
   inventaris statis.
 - Panel Pembukuan: dialog absensi mekanik, daftar nama harian di panel kiri,
