@@ -88,10 +88,39 @@ berubah, karena tagihan hanya hidup di state `App.tsx`
 diklik, sehingga baris kasir memakai harga dan stok pada saat itu walau
 Beranda diterbitkan ulang di tengah transaksi.
 
+## Stok: potong saat lunas, bukan saat masuk keranjang
+
+Aturan stok ada di `src/data/kasirStok.ts` (fungsi murni, tanpa efek samping):
+`petaStokBeranda()` menyiapkan stok aktif per kode part, `cekStok()`
+memvalidasi jumlah, dan `kurangiStok()` menghasilkan daftar part baru dengan
+stok terpotong. `App.tsx` tetap pemilik tunggal stok (`stockBarang`), dengan
+Beranda (`dataBeranda`) dan keadaan terbit (`partsTerbit`) selalu dipetakan
+ulang dari master tersebut.
+
+1. **Validasi saat menambah dan mengubah jumlah.** Klik nama barang di
+   Beranda dan dialog "Ubah Jumlah Barang" ditolak bila total baris melebihi
+   stok aktif Beranda, dengan pesan seperti "Stok Aki Kering GTZ5S MF
+   tinggal 8. Jumlah 9 melebihi stok yang tersedia."
+2. **Potong stok hanya saat BAYAR berhasil.** `KasirPanel` memvalidasi ulang
+   seluruh baris, menyusun teks nota, lalu memanggil `onBayarSukses` satu
+   kali. App memotong stok master, memetakan ulang Beranda, menurunkan
+   `partsTerbit` (agar tombol Batal di Tabelbase tidak menghidupkan stok
+   terjual), dan menulis `bengkel.stok-barang.v1` pada saat yang sama.
+3. **Tidak ada potongan ganda.** Setelah lunas, keranjang langsung
+   dikosongkan dan transaksi dikunci; BAYAR berikutnya berbunyi "Belum ada
+   barang yang dibeli". Menutup nota LUNAS atau menekan Transaksi Baru
+   mengakhiri transaksi tanpa menyentuh stok lagi.
+4. **Reset sebelum bayar tidak mengubah stok.** Tombol RESET, Hapus Item, dan
+   perubahan jumlah hanya menyentuh keranjang dan kas.
+5. **Reload mempertahankan stok terbaru.** Karena stok terpotong dan
+   simpanan browser ditulis dalam satu langkah, memuat ulang halaman
+   menampilkan angka yang sudah terpotong sekali, bukan dua kali.
+
 ## Batas tahap ini
 
 Nama mekanik masih data contoh untuk pratinjau tata letak, dan harga
-mengikuti data Beranda. Panel ini belum membaca master Stok Barang (sehingga stok tidak
-berkurang setelah bayar), belum menulis ke Pembukuan, belum
+mengikuti data Beranda. Nota belum bernomor dan belum disimpan sebagai
+riwayat (tahap 4), serta belum masuk ke Pembukuan (tahap 5). Panel ini sudah memotong stok Beranda dan menyimpannya ke memori browser,
+tetapi belum menulis ke Pembukuan, belum
 mencetak ke printer thermal sungguhan, dan belum menyimpan transaksi ke
 mana pun. Penyambungan data dan penyimpanan dikerjakan bertahap berikutnya.

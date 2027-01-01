@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArsipPenjualanPanel,
   KasirPanel,
@@ -21,7 +21,11 @@ import {
   type BerandaColumn,
   type DraftSelStok,
   type KolomAreaKerjaSimpanan,
+  cekStok,
   itemKasirDariBeranda,
+  kurangiStok,
+  petaStokBeranda,
+  type HasilTambahKasir,
   type ItemKasir,
   type Part,
   type PartOrder,
@@ -82,18 +86,75 @@ export default function App() {
       ? tersimpan.columns
       : KOLOM_BERANDA_AWAL;
   });
+  // Stok aktif yang dilihat kasir = stok pada tabel Beranda.
+  const stokBeranda = useMemo(() => petaStokBeranda(dataBeranda), [dataBeranda]);
+
   // Klik nama barang pada tabel Beranda menambahkan barang ke tagihan kasir.
-  const tambahKeKasir = useCallback((barang: BarangBeranda) => {
-    setKeranjangKasir((lama) => {
-      const posisi = lama.findIndex((item) => item.kode === barang.kode);
-      if (posisi >= 0) {
-        return lama.map((item, indeks) =>
-          indeks === posisi ? { ...item, qty: item.qty + 1 } : item,
-        );
+  // Validasi stok dilakukan di sini karena App pemilik data stok.
+  const tambahKeKasir = useCallback(
+    (barang: BarangBeranda): HasilTambahKasir => {
+      const sudahDiKeranjang =
+        keranjangKasir.find((item) => item.kode === barang.kode)?.qty ?? 0;
+      const cek = cekStok({
+        nama: barang.nama,
+        qtyDiminta: sudahDiKeranjang + 1,
+        stokTersedia: stokBeranda[barang.kode],
+      });
+      if (!cek.boleh) {
+        return {
+          berhasil: false,
+          pesan: cek.pesan ?? `Stok ${barang.nama} tidak mencukupi.`,
+        };
       }
-      return [...lama, itemKasirDariBeranda(barang)];
-    });
-  }, []);
+      setKeranjangKasir((lama) => {
+        const posisi = lama.findIndex((item) => item.kode === barang.kode);
+        if (posisi >= 0) {
+          return lama.map((item, indeks) =>
+            indeks === posisi ? { ...item, qty: item.qty + 1 } : item,
+          );
+        }
+        return [...lama, itemKasirDariBeranda(barang)];
+      });
+      return {
+        berhasil: true,
+        pesan: `${barang.nama} masuk ke tabel Kasir.`,
+      };
+    },
+    [keranjangKasir, stokBeranda],
+  );
+
+  /**
+   * Potong stok setelah BAYAR berhasil. Ini satu-satunya tempat stok kasir
+   * berkurang: master tabel atas, tampilan Beranda, dan simpanan browser
+   * diperbarui bersamaan supaya reload tidak memotong dua kali.
+   */
+  const potongStokKasir = useCallback(
+    (keranjang: ItemKasir[]) => {
+      if (keranjang.length === 0) return;
+      const partsBaru = kurangiStok(stockBarang, keranjang);
+      const barangBaru = petakanStockKeBeranda(partsBaru, berandaColumns);
+      setStockBarang(partsBaru);
+      setDataBeranda(barangBaru);
+      // Keadaan terbit ikut turun agar tombol Batal di Tabelbase tidak
+      // menghidupkan kembali stok yang sudah terjual.
+      setPartsTerbit(partsBaru.map((part) => ({ ...part })));
+      tulisSimpananStok({
+        parts: partsBaru,
+        orders: partsOrderList,
+        skemaAreaKerja,
+        partsTerbit: partsBaru,
+        skemaTerbit,
+        beranda: { columns: berandaColumns, barang: barangBaru },
+      });
+    },
+    [
+      berandaColumns,
+      partsOrderList,
+      skemaAreaKerja,
+      skemaTerbit,
+      stockBarang,
+    ],
+  );
 
   // Terapkan pada tab Stok Barang memanggil ini: terbitkan tabel atas ke Beranda.
   const terbitkanStock = useCallback((parts: Part[], columns: BerandaColumn[]) => {
@@ -183,6 +244,8 @@ export default function App() {
             keranjang={keranjangKasir}
             onKeranjangChange={setKeranjangKasir}
             kolomBeranda={berandaColumns}
+            stokBeranda={stokBeranda}
+            onBayarSukses={potongStokKasir}
             daftarMekanik={mekanikMasterContoh.map((mekanik) => mekanik.name)}
           />
         ) : tabelbaseAktif ? (
