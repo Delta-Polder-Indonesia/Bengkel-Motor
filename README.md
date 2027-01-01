@@ -61,8 +61,8 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
 - Panel Kasir: tabel barang yang dibeli dengan latar putih. Judul dan
   urutan kolomnya sama persis dengan tabel Beranda (No, Kode Part, Nama
   Sparepart, Merk, Tipe Motor, Kategori, Stok, Harga Jual, Rak, plus kolom
-  tambahan pengguna), lalu ditambah empat kolom transaksi: Qty, Satuan,
-  Disc%, Subtotal+Tax. Barang masuk dengan **mengklik nama barang di
+  tambahan pengguna), lalu ditambah empat kolom transaksi khusus kasir:
+  Jumlah, Satuan, Diskon (%), dan Subtotal + Pajak. Barang masuk dengan **mengklik nama barang di
   Beranda**; tidak ada kolom input barang di panel kasir. Setiap klik
   memunculkan notifikasi singkat, menambah lencana jumlah di menu Kasir,
   dan klik nama yang sama menambah qty baris. Panel kanan berisi kalkulator kembalian tunai (total
