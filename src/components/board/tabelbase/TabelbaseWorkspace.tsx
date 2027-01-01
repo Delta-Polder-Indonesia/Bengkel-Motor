@@ -55,6 +55,7 @@ interface TabelbaseWorkspaceProps {
   onRestockColumnDelete: (columnId: string) => void;
   onRestockRowDelete: (rowKey: string) => void;
   restockApplyRevision?: number;
+  restoredCellEdits?: Record<string, string>;
 }
 
 /** Navigasi, sidebar, sub-tab, dua tabel, dan kontrol Tabelbase. */
@@ -87,6 +88,7 @@ export function TabelbaseWorkspace({
   onRestockColumnDelete,
   onRestockRowDelete,
   restockApplyRevision,
+  restoredCellEdits,
 }: TabelbaseWorkspaceProps) {
   const bottomTableRef = useRef<TabelbaseDataTableHandle>(null);
   const handleOpenManual = () => {
@@ -184,6 +186,7 @@ export function TabelbaseWorkspace({
               onRestockColumnDelete={onRestockColumnDelete}
               onRestockRowDelete={onRestockRowDelete}
               restockApplyRevision={restockApplyRevision}
+              restoredCellEdits={restoredCellEdits}
             />
 
             <div className={buttonStyles.bottomControls}>

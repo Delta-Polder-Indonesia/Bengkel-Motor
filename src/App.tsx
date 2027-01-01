@@ -17,6 +17,7 @@ import {
   tulisSimpananStok,
   type BarangBeranda,
   type BerandaColumn,
+  type DraftSelStok,
   type KolomAreaKerjaSimpanan,
   type Part,
   type PartOrder,
@@ -48,6 +49,15 @@ export default function App() {
   const [skemaAreaKerja, setSkemaAreaKerja] = useState<KolomAreaKerjaSimpanan[]>(
     () => simpananAwal?.skemaAreaKerja ?? [],
   );
+  // Draft edit sel area kerja disimpan di App agar tidak hilang saat pindah menu.
+  const [draftSel, setDraftSel] = useState<Record<string, DraftSelStok>>({});
+  // Keadaan terakhir yang benar-benar diterbitkan, dipakai tombol Batal.
+  const [partsTerbit, setPartsTerbit] = useState<Part[]>(() =>
+    simpananAwal ? [...simpananAwal.partsTerbit] : [...partMasterContoh],
+  );
+  const [skemaTerbit, setSkemaTerbit] = useState<KolomAreaKerjaSimpanan[]>(
+    () => simpananAwal?.skemaTerbit ?? [],
+  );
   // Beranda adalah hasil tabel Stock Barang: nilai awalnya sudah dipetakan
   // dari master stok yang sama, bukan katalog terpisah. Bila ada simpanan,
   // Beranda memakai tampilan terakhir yang benar-benar diterbitkan.
@@ -69,7 +79,33 @@ export default function App() {
   const terbitkanStock = useCallback((parts: Part[], columns: BerandaColumn[]) => {
     setDataBeranda(petakanStockKeBeranda(parts, columns));
     setBerandaColumns(columns);
-  }, []);
+    // Simpan keadaan terbit untuk tombol Batal.
+    setPartsTerbit(parts.map((part) => ({ ...part })));
+    setSkemaTerbit(skemaAreaKerja.map((kolom) => ({ ...kolom })));
+  }, [skemaAreaKerja]);
+
+  // Batal: buang perubahan yang belum diterbitkan dan sinkronkan tabel atas
+  // dengan data yang sekarang tampil di Beranda.
+  const batalKeBeranda = useCallback(() => {
+    const parts = partsTerbit.map((part) => ({ ...part }));
+    setStockBarang(parts);
+    setPartsOrderList([]);
+    setDraftSel({});
+    setSkemaAreaKerja(skemaTerbit);
+    // Simpanan browser diselaraskan dengan tampilan hasil reset supaya reload
+    // tidak memunculkan kembali draft yang sudah dibatalkan.
+    if (bacaSimpananStok()) {
+      tulisSimpananStok({
+        parts,
+        orders: [],
+        skemaAreaKerja: skemaTerbit,
+        partsTerbit,
+        skemaTerbit,
+        beranda: { columns: berandaColumns, barang: dataBeranda },
+      });
+    }
+    return parts.length;
+  }, [berandaColumns, dataBeranda, partsTerbit, skemaTerbit]);
   // Simpan pada tab Stok Barang memanggil ini: tulis keadaan modul ke memori
   // browser tanpa menerbitkan apa pun ke Beranda.
   const simpanStok = useCallback(
@@ -82,13 +118,15 @@ export default function App() {
         parts: state.parts,
         orders: state.orders,
         skemaAreaKerja: state.skemaAreaKerja,
+        partsTerbit,
+        skemaTerbit,
         beranda: { columns: berandaColumns, barang: dataBeranda },
       });
       if (!hasil) return false;
       setSkemaAreaKerja(state.skemaAreaKerja);
       return true;
     },
-    [berandaColumns, dataBeranda],
+    [berandaColumns, dataBeranda, partsTerbit, skemaTerbit],
   );
   const berandaAktif = panelAktif === "home";
   const pembukuanAktif = panelAktif === "explore";
@@ -128,7 +166,11 @@ export default function App() {
             onPartsOrderListChange={setPartsOrderList}
             onStockPublished={terbitkanStock}
             onSimpanStok={simpanStok}
-            skemaAwalAreaKerja={skemaAreaKerja}
+            skemaAreaKerja={skemaAreaKerja}
+            onSkemaAreaKerjaChange={setSkemaAreaKerja}
+            draftSel={draftSel}
+            onDraftSelChange={setDraftSel}
+            onBatalKeBeranda={batalKeBeranda}
           />
         ) : pembukuanAktif ? (
           <PembukuanPanel />

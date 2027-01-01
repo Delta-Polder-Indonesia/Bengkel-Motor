@@ -19,6 +19,16 @@ export type StokField =
   | "price"
   | "rak";
 
+/** Perubahan satu sel draft area kerja Stok Barang. */
+export interface DraftSelStok {
+  key: string;
+  rowKey: string;
+  columnId: string;
+  /** Indeks kolom asli; null untuk kolom tambahan buatan pengguna. */
+  sourceIndex: number | null;
+  value: string;
+}
+
 export interface KolomStok {
   field: StokField;
   title: string;

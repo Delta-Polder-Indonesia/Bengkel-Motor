@@ -77,10 +77,15 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
      Tambah Stok lebih dulu, sehingga tidak ada draft yang melompat ke tabel
      atas maupun ke Beranda tanpa direview.
   5. **Simpan** menyimpan keadaan modul Stok Barang (tabel atas, baris draft
-     area kerja, skema kolom, dan tampilan Beranda terakhir) ke memori
-     browser memakai `localStorage` sebagai penyimpanan demo. Simpan tidak
-     menerbitkan apa pun ke Beranda, dan data hanya bertahan di browser yang
-     dipakai (belum ada backend/database).
+     area kerja, skema kolom, tampilan Beranda terakhir, serta keadaan
+     terbit untuk Batal) ke memori browser memakai `localStorage` sebagai
+     penyimpanan demo. Simpan tidak menerbitkan apa pun ke Beranda, dan data
+     hanya bertahan di browser yang dipakai (belum ada backend/database).
+  6. **Batal** membuang perubahan yang belum diterbitkan: draft area kerja
+     dikosongkan dan tabel atas langsung disinkronkan dengan isi Beranda,
+     sehingga keduanya kembali sama tanpa perlu Terapkan ulang.
+     Draft juga tetap hidup saat pengguna berpindah menu, karena nilainya
+     disimpan di `App.tsx`.
 - Arsitektur komponen satu pintu: semua komponen hanya diexport melalui
   `src/components/index.ts`, ikon melalui `src/components/icons/index.ts`,
   dan data melalui `src/data/index.ts`.

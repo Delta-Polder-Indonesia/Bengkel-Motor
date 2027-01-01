@@ -34,6 +34,8 @@ interface TabelbaseDataTableProps {
   onRestockRowDelete?: (rowKey: string) => void;
   /** Naik setiap kali draft Restock diterapkan; membersihkan edit baris kosong. */
   restockApplyRevision?: number;
+  /** Edit sel yang dipulihkan (mis. setelah pindah menu). */
+  restoredCellEdits?: Record<string, string>;
 }
 
 export interface TabelbaseDataTableHandle {
@@ -152,6 +154,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
   onRestockColumnDelete,
   onRestockRowDelete,
   restockApplyRevision = 0,
+  restoredCellEdits,
 }: TabelbaseDataTableProps, ref) {
   const manualRowCount = restockMode && !isTop
     ? model.rows.filter((row) => row.isNew).length
@@ -159,7 +162,9 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
   const minimumRows = restockMode && isTop ? 0 : isTop ? 6 : 4 + manualRowCount;
   const dapatEdit = editableColumns && !isTop;
   const [restockColumns, setRestockColumns] = useState<RestockColumn[] | null>(null);
-  const [cellEdits, setCellEdits] = useState<Record<string, string>>({});
+  const [cellEdits, setCellEdits] = useState<Record<string, string>>(
+    () => ({ ...(restoredCellEdits ?? {}) }),
+  );
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingCell, setEditingCell] = useState<CellPosition | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -196,6 +201,14 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
     if (!column) return false;
     return !isBottomCellReadOnly(column);
   };
+
+  // Skema kolom area kerja dimiliki App (bertahan saat pindah menu); saat
+  // nilai itu berubah (mis. tombol Batal), tabel mengikuti.
+  const appliedColumnsSignature = JSON.stringify(appliedRestockColumns ?? null);
+  useEffect(() => {
+    if (!dapatEdit || !appliedRestockColumns) return;
+    setRestockColumns(appliedRestockColumns.map((column) => ({ ...column })));
+  }, [dapatEdit, appliedColumnsSignature]);
 
   const columnsSignature = JSON.stringify(columns);
   const rowSignatures = model.rows.map((row, index) => ({
