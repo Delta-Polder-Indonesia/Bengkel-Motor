@@ -1,0 +1,119 @@
+/* Halaman Kasir: area kerja POS dan elemen modalnya. */
+
+.halaman {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: #c6c8ca;
+  color: #111111;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.halaman input,
+.halaman select,
+.halaman button {
+  font-family: inherit;
+}
+
+.areaKerja {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 255px;
+  gap: 8px;
+  min-height: 0;
+  padding: 6px 8px;
+  overflow: hidden;
+}
+
+/* Isi modal */
+.labelQty {
+  color: #9e0b0f;
+  font-weight: 700;
+}
+
+.barisIsian {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.isianAngka {
+  width: 150px;
+  padding: 6px 8px;
+  border: 1px solid #777777;
+  background: #ffffff;
+  color: #111111;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.pratinjauNota {
+  max-height: 320px;
+  padding: 12px;
+  border: 1px dashed #666666;
+  background: #ffffff;
+  color: #000000;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  line-height: 1.4;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+.teksPesan {
+  color: #222222;
+  font-weight: 600;
+}
+
+.tombolModal {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  border: 1px solid #666666;
+  background: #e8eaed;
+  color: #111111;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.tombolModal:hover {
+  background: #d6d8db;
+}
+
+.tombolPrimer {
+  border-color: #6e0508;
+  background: #9e0b0f;
+  color: #ffffff;
+}
+
+.tombolPrimer:hover {
+  background: #b80d12;
+}
+
+@media (max-width: 820px) {
+  .areaKerja {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(220px, 1fr) auto;
+    overflow: auto;
+  }
+}
+
+@media (max-width: 390px) {
+  .areaKerja {
+    padding: 4px;
+  }
+
+  .isianAngka {
+    width: 120px;
+  }
+}

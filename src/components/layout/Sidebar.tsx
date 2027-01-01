@@ -3,6 +3,7 @@ import { useState, type ComponentType } from "react";
 import {
   BellIcon,
   BoardIcon,
+  CartIcon,
   CreateIcon,
   ExploreIcon,
   HomeIcon,
@@ -15,6 +16,7 @@ import styles from "./Sidebar.module.css";
 
 export type NavItemId =
   | "home"
+  | "kasir"
   | "explore"
   | "board"
   | "create"
@@ -31,6 +33,7 @@ interface SidebarNavItem {
 
 const TOP_NAV_ITEMS: readonly SidebarNavItem[] = [
   { id: "home", title: "Beranda", Icon: HomeIcon },
+  { id: "kasir", title: "Kasir", Icon: CartIcon },
   { id: "explore", title: "Pembukuan", Icon: ExploreIcon },
   { id: "board", title: "Tabelbase", Icon: BoardIcon },
   { id: "create", title: "Tambah produk", Icon: CreateIcon },

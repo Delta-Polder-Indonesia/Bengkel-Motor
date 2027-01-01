@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   ArsipPenjualanPanel,
+  KasirPanel,
   PembukuanPanel,
   Sidebar,
   TabelbasePanel,
@@ -129,10 +130,11 @@ export default function App() {
     [berandaColumns, dataBeranda, partsTerbit, skemaTerbit],
   );
   const berandaAktif = panelAktif === "home";
+  const kasirAktif = panelAktif === "kasir";
   const pembukuanAktif = panelAktif === "explore";
   const tabelbaseAktif = panelAktif === "board";
   const tambahProdukAktif = panelAktif === "create";
-  const panelTanpaHeaderAktif = tabelbaseAktif || tambahProdukAktif;
+  const panelTanpaHeaderAktif = tabelbaseAktif || tambahProdukAktif || kasirAktif;
 
   useEffect(() => {
     try {
@@ -156,7 +158,9 @@ export default function App() {
             onPencarianChange={setKataKunci}
           />
         )}
-        {tabelbaseAktif ? (
+        {kasirAktif ? (
+          <KasirPanel />
+        ) : tabelbaseAktif ? (
           <ArsipPenjualanPanel />
         ) : tambahProdukAktif ? (
           <TabelbasePanel

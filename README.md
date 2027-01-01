@@ -20,6 +20,8 @@ Tujuan tersebut diterjemahkan menjadi modul-modul panel yang namanya
 sudah tercermin pada navigasi kiri:
 
 - **Beranda** — titik masuk utama dan ringkasan aktivitas bengkel.
+- **Kasir** — halaman transaksi penjualan (POS): daftar barang yang dibeli,
+  kalkulator kembalian tunai, dan ringkasan pembayaran.
 - **Pembukuan** — fondasi pencatatan keuangan bengkel (kas masuk/keluar
   dari jasa servis dan penjualan sparepart).
 - **Tabelbase** — membuka panel arsip penjualan dari referensi HTML.
@@ -56,6 +58,15 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
   mekanik tersebut di panel kanan. Saat ada absensi, tombol absensi mengisi
   lebar panel dan berada di bawahnya. Absensi disimpan sementara di state
   panel; nama dan hasil pekerjaan contoh hanya untuk pratinjau desain.
+- Panel Kasir: tabel barang yang dibeli (No, Kode Part, Nama Barang,
+  Kategori, Qty, Satuan, Harga, Disc%, Subtotal+Tax) dengan input cepat
+  sparepart di atasnya, kalkulator kembalian tunai di kolom kanan (total
+  tagihan, input tunai, aksi cepat print nota/buka laci/uang pas/edit
+  qty/hapus item/reset, serta keypad angka), dan footer berisi ringkasan
+  item/qty, pilihan mekanik, biaya jasa servis, subtotal, total, serta
+  tombol Bayar. Klik baris memilih item, klik dua kali membuka dialog qty
+  dan diskon; pintasan papan ketik F1, F4, F12, Ctrl+D, panah atas/bawah,
+  dan Escape mengikuti prototipe kasir.
 - Panel Tabelbase: sidebar folder/kalender/filter, tabel arsip penjualan,
   toolbar tengah, grafik bulanan, dan modal input nota dari referensi HTML.
 - Panel Tambah Produk (panel Tabelbase existing): tab Mekanik, Servis, Transaksi,
@@ -95,7 +106,11 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
 
 ## Status Pengembangan
 
-Repository ini berada pada **tahap template antarmuka**. Beranda menampilkan
+Repository ini berada pada **tahap template antarmuka**. Halaman Kasir sudah
+punya tata letak dan alur transaksi lengkap dengan katalog contoh, tetapi
+belum tersambung ke master Stok Barang, Pembukuan, maupun Beranda dan belum
+menyimpan transaksi ke mana pun; penyambungannya dikerjakan bertahap.
+Beranda menampilkan
 hasil terbitan tabel Stok Barang (form filter + tabel) sebagai pola tata letak;
 Pembukuan berisi template jadwal mekanik dengan tabel 10 kolom; Tabelbase
 membuka arsip penjualan dari HTML, sedangkan Tambah Produk membuka panel
