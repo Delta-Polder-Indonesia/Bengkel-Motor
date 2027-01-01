@@ -31,7 +31,7 @@ interface TabelbaseModelContext {
 }
 
 function aksiTabel(label: string, onClick: () => void) {
-  const isDelete = label === "\u2715";
+  const isDelete = label === "✕";
   const button = (
     <button
       type="button"
@@ -120,7 +120,7 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
               index + 1,
               item.pit,
               aksiTabel("Ganti Status", () => onToggleMechanicStatus(id)),
-              aksiTabel("\u2715", () => onDeleteBottom(id, "Mekanik dihapus dari daftar Pit.")),
+              aksiTabel("✕", () => onDeleteBottom(id, "Mekanik dihapus dari daftar Pit.")),
               statusBadge(item.status, item.status === "Aktif Bertugas"),
               item.id,
               item.name,
@@ -216,7 +216,7 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
             index + 1,
             item.antrian,
             aksiTabel("Cetak", () => onPrint(item.nopol)),
-            aksiTabel("\u2715", () => onDeleteBottom(id, "Riwayat servis dihapus.")),
+            aksiTabel("✕", () => onDeleteBottom(id, "Riwayat servis dihapus.")),
             statusBadge(item.status, true),
             item.nopol,
             item.motor,
