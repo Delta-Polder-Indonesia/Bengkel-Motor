@@ -130,13 +130,24 @@ merombak fondasi.
 
 ## Arah Pengembangan
 
-1. Perapihan konten template, termasuk penghapusan slot gambar placeholder
-   yang tidak terpakai.
-2. Halaman per modul navigasi yang tersisa (Notifikasi, Pesan, Pengaturan).
-3. Model data bengkel: pelanggan, kendaraan, layanan servis, sparepart,
-   dan transaksi pembukuan.
-4. Backend, database, dan autentikasi pengguna bengkel.
-5. Pengujian dan deployment produksi.
+Pengerjaan berjalan bertahap per modul, bukan sekali jadi. Tahapan di bawah
+adalah urutan yang disepakati; satu tahap diselesaikan dan diuji dulu sebelum
+tahap berikutnya dimulai.
+
+| Tahap | Lingkup | Status |
+| --- | --- | --- |
+| 1 | Kerangka halaman Kasir: tabel tagihan, kalkulator tunai, footer, nota, dan penambahan barang lewat klik nama di Beranda | selesai |
+| 2 | Penyeragaman header kasir dengan Beranda dan aturan bebas pajak (tanpa diskon, tanpa kolom pajak) | selesai |
+| 3 | Kasir memotong stok: bayar mengurangi stok Beranda, Batal/Reset mengembalikannya, dan simpanan browser ikut diperbarui | berikutnya |
+| 4 | Penyimpanan transaksi kasir: nomor nota, riwayat nota harian, cetak ulang | belum |
+| 5 | Kasir menulis ke Pembukuan (kas masuk) dan Arsip penjualan | belum |
+| 6 | Tab Mekanik pada Tambah produk: data mekanik, absensi dan shift, komisi servis | belum |
+| 7 | Tab Servis pada Tambah produk: antrian, status pengerjaan, estimasi biaya | belum |
+| 8 | Tab Transaksi dan Sistem: laporan harian, profil bengkel, printer nota, pengaturan | belum |
+| 9 | Backend, database, autentikasi pengguna, dan deployment produksi | belum |
+
+Catatan: karena bengkel bebas pajak, sub-tab "Pengaturan Pajak" pada menu
+Sistem tidak akan dipakai dan bisa dibuang saat tahap 8 dikerjakan.
 
 Rincian tahapan, urutan pengerjaan, dan kriteria selesainya ada di
 [.agent.md](.agent.md).
