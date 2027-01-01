@@ -8,10 +8,10 @@ interface BerandaStockTableProps {
   onSelect: (item: BarangBeranda) => void;
 }
 
-// Proporsi sama dengan tabel Stock Barang agar skema yang diterbitkan
-// tetap terlihat konsisten antara kedua panel.
-const COLUMN_WEIGHTS = [0.0823, 0.1346, 0.2566, 0.1480, 0.0959, 0.1404, 0.1421];
-const DEFAULT_COLUMN_WEIGHT = COLUMN_WEIGHTS[6];
+// Proporsi mengikuti tabel kasir Beranda (skema area kerja Stok Barang):
+// Kode Part, Nama Sparepart, Merk, Tipe Motor, Harga Jual, Stok.
+const COLUMN_WEIGHTS = [0.10, 0.30, 0.17, 0.21, 0.13, 0.09];
+const DEFAULT_COLUMN_WEIGHT = 0.12;
 
 function columnWeight(column: BerandaColumn): number {
   if (column.sourceIndex === null) return DEFAULT_COLUMN_WEIGHT;
@@ -87,11 +87,11 @@ export function BerandaStockTable({
                 >
                   {columns.map((column, columnIndex) => {
                     const value = item.cells?.[columnIndex] ?? "";
-                    const cellClass = column.sourceIndex === 2
+                    const cellClass = column.sourceIndex === 1
                       ? styles.itemName
-                      : column.sourceIndex === 4
+                      : column.sourceIndex === 5
                         ? `${styles.stockCell} ${item.stok <= 5 ? styles.stockLow : ""}`
-                        : column.sourceIndex === 5
+                        : column.sourceIndex === 4
                           ? styles.priceCell
                           : undefined;
                     return (
@@ -99,9 +99,9 @@ export function BerandaStockTable({
                         key={column.id}
                         role="cell"
                         className={cellClass}
-                        title={column.sourceIndex === 2 ? value : undefined}
+                        title={column.sourceIndex === 1 ? value : undefined}
                       >
-                        {column.sourceIndex === 1
+                        {column.sourceIndex === 0
                           ? <span className={styles.codeBadge}>{value}</span>
                           : value}
                       </td>
