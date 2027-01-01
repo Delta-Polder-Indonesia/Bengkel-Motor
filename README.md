@@ -72,9 +72,15 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
      kode bentrok) dibuang agar tidak menjadi data hantu.
   3. **Tabel atas** adalah area review: satu skema kanonik berisi No, Kode
      Part, Nama Sparepart, Merk, Tipe Motor, Kategori, Stok, Harga Jual, Rak.
-  4. **Terapkan** menerbitkan tabel atas ke Beranda. Draft area kerja yang
-     belum di-push lewat Tambah Stok ikut dimasukkan lebih dulu, sehingga
-     hasil edit pengguna tidak pernah tertinggal saat data diterbitkan.
+  4. **Terapkan** hanya menerbitkan tabel atas (hasil review) ke Beranda.
+     Selama masih ada draft di area kerja, Terapkan menolak dan meminta
+     Tambah Stok lebih dulu, sehingga tidak ada draft yang melompat ke tabel
+     atas maupun ke Beranda tanpa direview.
+  5. **Simpan** menyimpan keadaan modul Stok Barang (tabel atas, baris draft
+     area kerja, skema kolom, dan tampilan Beranda terakhir) ke memori
+     browser memakai `localStorage` sebagai penyimpanan demo. Simpan tidak
+     menerbitkan apa pun ke Beranda, dan data hanya bertahan di browser yang
+     dipakai (belum ada backend/database).
 - Arsitektur komponen satu pintu: semua komponen hanya diexport melalui
   `src/components/index.ts`, ikon melalui `src/components/icons/index.ts`,
   dan data melalui `src/data/index.ts`.

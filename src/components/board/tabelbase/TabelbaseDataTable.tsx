@@ -251,26 +251,17 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
     }
   }, [rowsSignature, columnsSignature]);
 
-  // Draft baris kosong dikonsumsi oleh aksi Terapkan/Tambah Stok. Kunci
-  // "empty-N" tidak stabil antar render sehingga tidak bisa diandalkan pada
-  // efek di atas; revisi apply menjadi sinyal pembersihannya.
+  // Revisi naik saat draft dikonsumsi (Tambah Stok) atau dibekukan (Simpan).
+  // Kunci "empty-N" tidak stabil antar render sehingga tidak bisa diandalkan
+  // pada efek di atas; revisi menjadi sinyal pembersihan edit sel.
   const prevApplyRevisionRef = useRef(restockApplyRevision);
   useEffect(() => {
     if (prevApplyRevisionRef.current === restockApplyRevision) return;
     prevApplyRevisionRef.current = restockApplyRevision;
-    setCellEdits((current) => {
-      const next: Record<string, string> = {};
-      let changed = false;
-      Object.entries(current).forEach(([key, value]) => {
-        if (key.split("::")[0].startsWith("empty-")) {
-          changed = true;
-          return;
-        }
-        next[key] = value;
-      });
-      return changed ? next : current;
-    });
-    if (editingCell?.rowKey.startsWith("empty-")) {
+    // Seluruh edit sel sudah dibekukan ke baris draft, jadi tampilan cukup
+    // membaca nilai baris (model) agar tidak ada draft hantu.
+    setCellEdits((current) => (Object.keys(current).length > 0 ? {} : current));
+    if (editingCell) {
       activeCellEditRef.current = null;
       setEditingCell(null);
     }
