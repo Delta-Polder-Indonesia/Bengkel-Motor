@@ -33,14 +33,21 @@ masih berupa **data contoh**, bukan data bengkel nyata.
   barang baru. Draft baris kosong dikonsumsi oleh tombol **Tambah Stok**:
   draft valid masuk ke tabel atas, sedangkan draft tidak valid dibuang
   (perlu diketik ulang).
-- **Tombol Simpan** menyimpan perubahan data di state Tabelbase.
+- **Tombol Simpan** membekukan nilai sel area kerja ke baris draft (tanpa
+  menaikkan ke tabel atas), lalu menyimpan keadaan modul Stok Barang ke
+  memori browser (`localStorage`, kunci `bengkel.stok-barang.v1`) sebagai
+  penyimpanan demo: tabel atas, baris draft, skema kolom, dan tampilan
+  Beranda terakhir. Saat halaman dimuat ulang, keadaan itu dipulihkan.
+  Simpan tidak menerbitkan apa pun ke Beranda. Draft area kerja hanya
+  bertahan selama panel terbuka bila belum ditekan Simpan.
 - **Tombol Terapkan** pada tab **STOK BARANG** menerbitkan tabel atas ke
   content Beranda (halaman kasir) dengan daftar kolom yang sama persis
   (No + skema Stock Barang) beserta kolom tambahan buatan pengguna.
-  Kolom "No" di Beranda adalah nomor baris, sama seperti tabel atas. Draft area kerja yang belum di-push lewat
-  Tambah Stok ikut dimasukkan lebih dulu, lalu diumumkan di toast, sehingga
-  menekan Terapkan tidak pernah kehilangan hasil edit. Pada tab lain tombol
-  ini memberi pesan bahwa penerbitan hanya tersedia di tab STOK BARANG.
+  Kolom "No" di Beranda adalah nomor baris, sama seperti tabel atas. Bila
+  masih ada draft di area kerja, Terapkan **menolak** dan meminta Tambah
+  Stok lebih dulu, sehingga draft tidak pernah melompat ke tabel atas atau
+  Beranda tanpa direview. Pada tab lain tombol ini memberi pesan bahwa
+  penerbitan hanya tersedia di tab STOK BARANG.
   Jasa servis tidak diterbitkan ke Beranda; publikasi jasa servis ke
   Pembukuan belum diimplementasikan.
 
@@ -53,10 +60,11 @@ masih berupa **data contoh**, bukan data bengkel nyata.
    draft yang sudah dikonsumsi. Kedua tabel memakai daftar header yang sama,
    jadi tidak ada lagi pemetaan judul antara tabel atas dan bawah.
 4. Tabel atas menjadi area review: hanya data di sini yang akan diterbitkan.
-5. Tombol **Terapkan** meneruskan tabel atas beserta skemanya ke content
+5. Tombol **Simpan** membekukan draft dan menyimpannya ke memori browser.
+6. Tombol **Terapkan** meneruskan tabel atas beserta skemanya ke content
    Beranda, sehingga baris dan nilai di Beranda sama dengan tabel atas.
-   Draft yang masih tertinggal di area kerja dimasukkan lebih dulu pada
-   aksi yang sama.
+   Aksi ini menolak berjalan selama masih ada draft yang belum masuk tabel
+   atas.
 
 ## Catatan implementasi dan mode offline
 

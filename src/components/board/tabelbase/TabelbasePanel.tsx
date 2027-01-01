@@ -5,7 +5,12 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import type { BerandaColumn, Part, PartOrder } from "../../../data";
+import type {
+  BerandaColumn,
+  KolomAreaKerjaSimpanan,
+  Part,
+  PartOrder,
+} from "../../../data";
 import { TabelbaseModal } from "./TabelbaseModal";
 import { TabelbaseToast } from "./TabelbaseToast";
 import { TabelbaseWorkspace } from "./TabelbaseWorkspace";
@@ -21,6 +26,14 @@ interface TabelbasePanelProps {
   onPartsOrderListChange?: Dispatch<SetStateAction<PartOrder[]>>;
   /** Dipanggil tombol Terapkan: tabel atas diterbitkan ke Beranda. */
   onStockPublished?: (parts: Part[], columns: BerandaColumn[]) => void;
+  /** Dipanggil tombol Simpan: keadaan modul disimpan di memori browser. */
+  onSimpanStok?: (state: {
+    parts: Part[];
+    orders: PartOrder[];
+    skemaAreaKerja: KolomAreaKerjaSimpanan[];
+  }) => boolean;
+  /** Skema area kerja yang terakhir disimpan, dipulihkan saat panel dibuka. */
+  skemaAwalAreaKerja?: KolomAreaKerjaSimpanan[];
 }
 
 /** TabelbasePanel existing untuk nav Tambah Produk. */
@@ -30,6 +43,8 @@ export function TabelbasePanel({
   partsOrderList: controlledPartsOrderList,
   onPartsOrderListChange,
   onStockPublished,
+  onSimpanStok,
+  skemaAwalAreaKerja,
 }: TabelbasePanelProps = {}) {
   const panel = useTabelbasePanel({
     partsMaster: controlledPartsMaster,
@@ -42,7 +57,7 @@ export function TabelbasePanel({
   // disimpan di ref agar aksi baca nilai terbaru tanpa render tambahan.
   const [appliedRestockColumns, setAppliedRestockColumns] = useState<
     RestockColumnSnapshot[] | null
-  >(null);
+  >(() => (skemaAwalAreaKerja && skemaAwalAreaKerja.length > 0 ? skemaAwalAreaKerja : null));
   const stockColumnDraftRef = useRef<RestockColumnSnapshot[] | null>(null);
   const [applyRevision, setApplyRevision] = useState(0);
 
@@ -78,13 +93,31 @@ export function TabelbasePanel({
       panel.terapkan();
       return;
     }
-    // Terapkan: draft yang belum masuk tabel atas ikut dibawa, lalu seluruh
-    // tabel atas diterbitkan ke halaman Beranda.
-    const hasil = panel.terapkan(simpanSkemaAreaKerja());
-    if (hasil.draftDikonsumsi > 0) {
-      // Draft sudah dikonsumsi; bersihkan sisa edit baris kosong di area kerja.
-      setApplyRevision((revision) => revision + 1);
+    // Terapkan: hanya menerbitkan tabel atas (hasil review) ke Beranda.
+    // Draft area kerja tidak ikut; alurnya Tambah Stok lebih dulu.
+    panel.terapkan(simpanSkemaAreaKerja());
+  };
+
+  const handleSave = () => {
+    if (panel.activeMain !== "stok") {
+      panel.showToast("Simpan data Stok Barang tersedia di tab STOK BARANG.");
+      return;
     }
+    const skema = simpanSkemaAreaKerja();
+    // Nilai sel dibekukan ke baris draft; belum naik ke tabel atas dan belum
+    // diterbitkan ke Beranda.
+    const hasil = panel.bekukanDraftAreaKerja();
+    setApplyRevision((revision) => revision + 1);
+    const tersimpan = onSimpanStok?.({
+      parts: panel.partsMaster,
+      orders: hasil.orders,
+      skemaAreaKerja: skema,
+    });
+    panel.showToast(
+      tersimpan
+        ? `Disimpan di memori browser: ${hasil.orders.length} baris area kerja dan ${panel.partsMaster.length} barang tabel atas${hasil.dibuang > 0 ? `; ${hasil.dibuang} baris kosong tidak valid dibuang` : ""}. Belum diterbitkan ke Beranda.`
+        : "Gagal menyimpan: memori browser tidak tersedia.",
+    );
   };
 
   const models = buildTabelbaseModels({
@@ -140,7 +173,7 @@ export function TabelbasePanel({
         onDeleteSelected={panel.hapusTerpilih}
         onOpenManual={panel.openManualForm}
         onAddRow={panel.tambahBarisBaru}
-        onSave={() => panel.showToast("Perubahan tersimpan di tabel atas; tekan Terapkan untuk mengirim ke Beranda.")}
+        onSave={handleSave}
         onCancel={panel.batalSeleksi}
         onApply={handleApply}
         applyLabel={applyLabel}
