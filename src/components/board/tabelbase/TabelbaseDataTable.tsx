@@ -47,14 +47,13 @@ interface RestockColumn {
   sourceIndex: number | null;
 }
 
-// Header tabel bawah menampilkan judul kolom apa adanya (skema data tabel
-// atas) agar label selalu sesuai dengan isi selnya.
+// Empat kolom identitas barang pada area kerja bawah sengaja dikunci agar
+// skema halaman kasir (Beranda) tetap stabil dan tidak berubah tak sengaja.
 const LOCKED_HEADERS = new Set([
-  "No",
   "Kode Part",
-  "Nama Sparepart / Barang",
-  "Kategori",
-  "Stok",
+  "Nama Sparepart",
+  "Merk",
+  "Tipe Motor",
 ]);
 
 const isBottomHeaderLocked = (column: RestockColumn | undefined) => {
@@ -89,14 +88,17 @@ const hasOwn = (value: Record<string, string>, key: string) =>
   Object.prototype.hasOwnProperty.call(value, key);
 
 const RESTOCK_CONTROL_WIDTH = 44;
+// Bobot proporsi kolom dibagi skema: tabel atas (No, Kode, Nama, Kategori,
+// Stok, Harga, Rak) dan area kerja bawah (Kode, Nama, Merk, Tipe Motor,
+// Harga, Stok) memakai bobot yang sama per sourceIndex.
 const DEFAULT_RESTOCK_COLUMN_WEIGHTS = [
-  0.0823, // No
-  0.1346, // Kode Part
-  0.2566, // Nama Sparepart / Barang
-  0.1480, // Kategori
-  0.0959, // Stok
-  0.1404, // Harga Jual
-  0.1421, // Rak / kolom tambahan
+  0.0823,
+  0.1346,
+  0.2566,
+  0.1480,
+  0.0959,
+  0.1404,
+  0.1421,
 ];
 
 /**
@@ -191,14 +193,10 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
       }))
     : model.rows;
 
-  const isReadOnlyColumn = (column: RestockColumn) =>
-    column.sourceIndex === 0;
   const canEditPosition = (columnIndex: number) => {
-    const column = columns[columnIndex];
-    if (!column) return false;
-    // Baris kosong adalah area input untuk membuat draft data baru;
-    // kolom "No" tetap read-only di semua baris.
-    return !isReadOnlyColumn(column);
+    // Seluruh sel area kerja bawah dapat diedit; baris kosong menjadi
+    // area input untuk membuat draft barang baru.
+    return Boolean(columns[columnIndex]);
   };
 
   const columnsSignature = JSON.stringify(columns);
