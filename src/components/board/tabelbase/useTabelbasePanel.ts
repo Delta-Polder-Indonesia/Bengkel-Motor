@@ -10,7 +10,7 @@ import { useTabelbaseState } from "./useTabelbaseState";
 import type { RestockCellChange } from "./tabelbase.types";
 import { buatIdBerikutnya } from "./tabelbase.utils";
 
-type RestockPartChanges = Partial<Pick<Part, "code" | "name" | "category" | "price" | "rak">>;
+type RestockPartChanges = Partial<Pick<Part, "code" | "name" | "merk" | "motor" | "price">>;
 
 interface UseTabelbasePanelOptions {
   partsMaster?: Part[];
@@ -101,15 +101,16 @@ export function useTabelbasePanel({
       if (value !== undefined) changes[key] = value;
     };
 
-    // Indeks mengikuti field asli pada tabel atas, bukan posisi kolom draft.
-    setChange("code", valueFor(1));
-    setChange("name", valueFor(2));
-    setChange("category", valueFor(3));
-    setChange("price", valueFor(5));
-    setChange("rak", valueFor(6));
+    // Indeks mengikuti skema kasir area kerja bawah: Kode Part, Nama
+    // Sparepart, Merk, Tipe Motor, Harga Jual, Stok.
+    setChange("code", valueFor(0));
+    setChange("name", valueFor(1));
+    setChange("merk", valueFor(2));
+    setChange("motor", valueFor(3));
+    setChange("price", valueFor(4));
 
     const baseStock = part?.stock ?? order.stock ?? 0;
-    const stockValue = valueFor(4);
+    const stockValue = valueFor(5);
     const stockMatch = stockValue?.replace(/,/g, "").match(/-?\d+/);
     const parsedStock = stockMatch ? Number.parseInt(stockMatch[0], 10) : null;
     const stock = stockValue === undefined
@@ -284,10 +285,12 @@ export function useTabelbasePanel({
     const newParts: Part[] = validDrafts.filter(({ order }) => order.isNew).map(({ order, draft }) => ({
       code: draft.changes.code ?? order.code,
       name: draft.changes.name ?? order.name,
-      category: draft.changes.category ?? order.category ?? "",
+      category: order.category ?? "",
       stock: draft.stock,
       price: draft.changes.price ?? order.price ?? "Rp 0",
-      rak: draft.changes.rak ?? order.rak ?? "-",
+      rak: order.rak ?? "-",
+      merk: draft.changes.merk ?? order.merk,
+      motor: draft.changes.motor ?? order.motor,
       extraCells: { ...order.extraCells, ...draft.extraCells },
     }));
     setPartsMaster((old) => [
