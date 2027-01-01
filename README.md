@@ -42,11 +42,14 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
   di samping ikon. Di layar kecil, keadaan terbuka menjadi overlay.
 - Header dengan pencarian nama barang yang langsung menyaring tabel
   inventaris, tombol cari berdasarkan gambar, serta kontrol profil dan
-  dropdown akun, masing-masing dilengkapi tooltip.
-- Area konten Beranda: tangga filter di kiri (kategori → jenis → merek,
-  mis. Oli → 4 tak → AHM) dan tabel inventaris di kanan yang mengisi sisa
-  wrapper hingga tepi kanan dan bawah viewport; scroll vertikal berada di
-  dalam kontainer tabel.
+  dropdown akun, masing-masing dilengkapi tooltip. Di Beranda header
+  disembunyikan; pencarian barang berada di panel Beranda sendiri.
+- Area konten Beranda (halaman kasir): form pencarian sparepart (kategori,
+  merk, tipe motor, nama/kode barang) di bagian atas dan tabel inventaris
+  (Kode Part, Nama Sparepart, Merk, Tipe Motor, Harga Jual, Stok) di bawah.
+  Katalog beserta skema kolomnya diterbitkan dari tab Stok Barang (Tambah
+  produk) lewat tombol Terapkan; sebelum diterbitkan, tabel memakai contoh
+  inventaris statis.
 - Panel Pembukuan: dialog absensi mekanik, daftar nama harian di panel kiri,
   dan tabel jadwal 10 kolom. Memilih nama menampilkan pekerjaan personal
   mekanik tersebut di panel kanan. Saat ada absensi, tombol absensi mengisi
@@ -68,7 +71,7 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
 ## Status Pengembangan
 
 Repository ini berada pada **tahap template antarmuka**. Beranda berisi
-contoh inventaris statis (tangga filter + tabel) sebagai pola tata letak;
+contoh inventaris statis (form filter + tabel) sebagai pola tata letak;
 Pembukuan berisi template jadwal mekanik dengan tabel 10 kolom; Tabelbase
 membuka arsip penjualan dari HTML, sedangkan Tambah Produk membuka panel
 existing dengan dua tabel dan data contoh untuk pratinjau desain. Halaman modul

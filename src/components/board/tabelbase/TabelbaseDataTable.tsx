@@ -32,6 +32,8 @@ interface TabelbaseDataTableProps {
   onRestockColumnsChange?: (columns: RestockColumnSnapshot[]) => void;
   onRestockColumnDelete?: (columnId: string) => void;
   onRestockRowDelete?: (rowKey: string) => void;
+  /** Naik setiap kali draft Restock diterapkan; membersihkan edit baris kosong. */
+  restockApplyRevision?: number;
 }
 
 export interface TabelbaseDataTableHandle {
@@ -44,6 +46,20 @@ interface RestockColumn {
   /** Indeks sel asli; null berarti kolom tambahan buatan pengguna. */
   sourceIndex: number | null;
 }
+
+// Empat kolom identitas barang pada area kerja bawah sengaja dikunci agar
+// skema halaman kasir (Beranda) tetap stabil dan tidak berubah tak sengaja.
+const LOCKED_HEADERS = new Set([
+  "Kode Part",
+  "Nama Sparepart",
+  "Merk",
+  "Tipe Motor",
+]);
+
+const isBottomHeaderLocked = (column: RestockColumn | undefined) => {
+  if (!column) return false;
+  return LOCKED_HEADERS.has(column.title);
+};
 
 interface MenuPosition {
   top: number;
@@ -72,14 +88,17 @@ const hasOwn = (value: Record<string, string>, key: string) =>
   Object.prototype.hasOwnProperty.call(value, key);
 
 const RESTOCK_CONTROL_WIDTH = 44;
+// Bobot proporsi kolom dibagi skema: tabel atas (No, Kode, Nama, Kategori,
+// Stok, Harga, Rak) dan area kerja bawah (Kode, Nama, Merk, Tipe Motor,
+// Harga, Stok) memakai bobot yang sama per sourceIndex.
 const DEFAULT_RESTOCK_COLUMN_WEIGHTS = [
-  0.0823, // No
-  0.1346, // Kode Part
-  0.2566, // Nama Sparepart / Barang
-  0.1480, // Kategori
-  0.0959, // Stok
-  0.1404, // Harga Jual
-  0.1421, // Rak / kolom tambahan
+  0.0823,
+  0.1346,
+  0.2566,
+  0.1480,
+  0.0959,
+  0.1404,
+  0.1421,
 ];
 
 /**
@@ -136,6 +155,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
   onRestockColumnsChange,
   onRestockColumnDelete,
   onRestockRowDelete,
+  restockApplyRevision = 0,
 }: TabelbaseDataTableProps, ref) {
   const manualRowCount = restockMode && !isTop
     ? model.rows.filter((row) => row.isNew).length
@@ -156,6 +176,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const menuScrollIgnoreUntilRef = useRef(0);
   const tableWrapperRef = useRef<HTMLDivElement | null>(null);
+  const rowSignaturesRef = useRef<Record<string, string>>({});
 
   const rowCount = Math.max(minimumRows, model.rows.length);
   const columns = dapatEdit
@@ -172,15 +193,91 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
       }))
     : model.rows;
 
-  const isReadOnlyColumn = (column: RestockColumn) =>
-    column.sourceIndex === 0;
-  const canEditPosition = (rowIndex: number, columnIndex: number) => {
-    const row = rows[rowIndex];
-    const column = columns[columnIndex];
-    return Boolean(row && column && !isReadOnlyColumn(column));
+  const canEditPosition = (columnIndex: number) => {
+    // Seluruh sel area kerja bawah dapat diedit; baris kosong menjadi
+    // area input untuk membuat draft barang baru.
+    return Boolean(columns[columnIndex]);
   };
 
   const columnsSignature = JSON.stringify(columns);
+  const rowSignatures = model.rows.map((row, index) => ({
+    key: getRowKey(row, index),
+    value: JSON.stringify([
+      row.isNew ?? false,
+      row.cells.map(nodeToText),
+    ]),
+  }));
+  const rowsSignature = JSON.stringify(rowSignatures);
+
+  useEffect(() => {
+    if (!dapatEdit) return;
+    const activeRowKeys = new Set(
+      Array.from({ length: rowCount }, (_, index) => getRowKey(model.rows[index], index)),
+    );
+    const activeColumnIds = new Set(columns.map((column) => column.id));
+    const currentRowSignatures: Record<string, string> = {};
+    rowSignatures.forEach(({ key, value }) => {
+      currentRowSignatures[key] = value;
+    });
+    const changedRowKeys = new Set(
+      Object.keys(rowSignaturesRef.current).filter((key) =>
+        !(key in currentRowSignatures)
+        || rowSignaturesRef.current[key] !== currentRowSignatures[key]
+      ),
+    );
+    rowSignaturesRef.current = currentRowSignatures;
+    setCellEdits((current) => {
+      const next = { ...current };
+      Object.keys(next).forEach((key) => {
+        const separator = key.indexOf("::");
+        const rowKey = separator < 0 ? "" : key.slice(0, separator);
+        if (
+          separator < 0
+          || !activeRowKeys.has(rowKey)
+          || changedRowKeys.has(rowKey)
+          || !activeColumnIds.has(key.slice(separator + 2))
+        ) {
+          delete next[key];
+        }
+      });
+      return Object.keys(next).length === Object.keys(current).length ? current : next;
+    });
+    const editingRowKey = editingCell?.rowKey
+      ?? activeCellEditRef.current?.split("::")[0];
+    if (
+      editingRowKey
+      && (!activeRowKeys.has(editingRowKey) || changedRowKeys.has(editingRowKey))
+    ) {
+      activeCellEditRef.current = null;
+      setEditingCell(null);
+    }
+  }, [rowsSignature, columnsSignature]);
+
+  // Draft baris kosong dikonsumsi oleh aksi Terapkan/Tambah Stok. Kunci
+  // "empty-N" tidak stabil antar render sehingga tidak bisa diandalkan pada
+  // efek di atas; revisi apply menjadi sinyal pembersihannya.
+  const prevApplyRevisionRef = useRef(restockApplyRevision);
+  useEffect(() => {
+    if (prevApplyRevisionRef.current === restockApplyRevision) return;
+    prevApplyRevisionRef.current = restockApplyRevision;
+    setCellEdits((current) => {
+      const next: Record<string, string> = {};
+      let changed = false;
+      Object.entries(current).forEach(([key, value]) => {
+        if (key.split("::")[0].startsWith("empty-")) {
+          changed = true;
+          return;
+        }
+        next[key] = value;
+      });
+      return changed ? next : current;
+    });
+    if (editingCell?.rowKey.startsWith("empty-")) {
+      activeCellEditRef.current = null;
+      setEditingCell(null);
+    }
+  }, [restockApplyRevision, editingCell]);
+
   const topRestockColumns: RestockColumnSnapshot[] = restockMode && isTop
     ? restockColumnLayout ?? model.columns.map((title, index) => ({
         id: `restock-original-${index}`,
@@ -228,7 +325,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
     for (let index = current + step; index < total; index += step) {
       const nextRow = Math.floor(index / columns.length);
       const nextColumn = index % columns.length;
-      if (canEditPosition(nextRow, nextColumn)) {
+      if (canEditPosition(nextColumn)) {
         return makePosition(nextRow, nextColumn);
       }
     }
@@ -377,16 +474,19 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
 
   const simpanHeader = (id: string, value: string) => {
     if (activeEditRef.current !== id) return;
+    const column = columns.find((item) => item.id === id);
     activeEditRef.current = null;
+    setEditingId(null);
+    if (!column || isBottomHeaderLocked(column)) return;
+
     const nama = value.replace(/\r?\n|\r/g, "").trim();
-    if (nama) {
-      const nextColumns = columns.map((column) =>
-        column.id === id ? { ...column, title: nama } : column,
+    if (nama && !LOCKED_HEADERS.has(nama)) {
+      const nextColumns = columns.map((item) =>
+        item.id === id ? { ...item, title: nama } : item,
       );
       setRestockColumns(nextColumns);
       onRestockColumnsChange?.(nextColumns);
     }
-    setEditingId(null);
   };
 
   const batalkanEdit = (id: string) => {
@@ -396,7 +496,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
   };
 
   const mulaiEdit = (id: string) => {
-    if (!dapatEdit) return;
+    if (!dapatEdit || isBottomHeaderLocked(columns.find((column) => column.id === id))) return;
     if (editingCell && activeCellEditRef.current === getCellKey(editingCell.rowKey, editingCell.columnId)) {
       commitCellEdit(editingCell, null, cellEditorRef.current?.textContent ?? "");
     } else {
@@ -408,7 +508,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
   };
 
   const startCellEdit = (position: CellPosition) => {
-    if (!dapatEdit || !canEditPosition(position.rowIndex, position.columnIndex)) return;
+    if (!dapatEdit || !canEditPosition(position.columnIndex)) return;
     rows[position.rowIndex]?.onSelect();
     if (activeEditRef.current) {
       simpanHeader(activeEditRef.current, editableRef.current?.textContent ?? "");
@@ -476,6 +576,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
   };
 
   const toggleDropdown = (id: string, trigger: HTMLButtonElement) => {
+    if (isBottomHeaderLocked(columns.find((column) => column.id === id))) return;
     if (openMenuId === id) {
       closeDropdown();
       return;
@@ -518,8 +619,9 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
   const deleteColumn = () => {
     const id = openMenuId;
     if (!id || columns.length <= 1) return;
-    if (!columns.some((column) => column.id === id)) return;
-    const nextColumns = columns.filter((column) => column.id !== id);
+    const column = columns.find((item) => item.id === id);
+    if (!column || isBottomHeaderLocked(column)) return;
+    const nextColumns = columns.filter((item) => item.id !== id);
     setRestockColumns(nextColumns);
     onRestockColumnsChange?.(nextColumns);
     if (editingId === id) {
@@ -561,7 +663,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
     };
     const details = getCellDetails(position);
     if (!details) return null;
-    const readOnly = !canEditPosition(rowIndex, columnIndex);
+    const readOnly = !canEditPosition(columnIndex);
     const isEditing = !readOnly
       && editingCell?.rowKey === position.rowKey
       && editingCell.columnId === column.id;
@@ -698,70 +800,75 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
           </colgroup>
           <thead>
             <tr>
-              {columns.map((column) => (
-                <th
-                  key={column.id}
-                  scope="col"
-                >
-                  <div
-                    className={`${styles.headerSplitBox} ${editingId === column.id ? styles.headerSplitBoxEditing : ""}`}
+              {columns.map((column) => {
+                const locked = isBottomHeaderLocked(column);
+                const headerTitle = column.title;
+                const isEditing = !locked && editingId === column.id;
+                return (
+                  <th
+                    key={column.id}
+                    scope="col"
                   >
                     <div
-                      className={styles.headerLeftEdit}
-                      title="Klik untuk mengedit nama kolom"
-                      onClick={(event) => {
-                        if (editingId === column.id) {
-                          if (event.target === event.currentTarget && editableRef.current) {
-                            placeCaretAtEnd(editableRef.current);
+                      className={`${styles.headerSplitBox} ${isEditing ? styles.headerSplitBoxEditing : ""} ${locked ? styles.headerSplitBoxLocked : ""}`}
+                    >
+                      <div
+                        className={styles.headerLeftEdit}
+                        title={locked ? "Header kolom terkunci (tidak dapat diedit)" : "Klik untuk mengedit nama kolom"}
+                        onClick={locked ? undefined : (event) => {
+                          if (isEditing) {
+                            if (event.target === event.currentTarget && editableRef.current) {
+                              placeCaretAtEnd(editableRef.current);
+                            }
+                            return;
                           }
-                          return;
-                        }
-                        mulaiEdit(column.id);
-                      }}
-                    >
-                      {editingId === column.id ? (
-                        <span
-                          key="editing"
-                          ref={(element) => {
-                            editableRef.current = element;
-                          }}
-                          className={styles.headerEditableText}
-                          contentEditable
-                          suppressContentEditableWarning
-                          spellCheck={false}
-                          role="textbox"
-                          aria-label="Edit judul kolom"
-                          onKeyDownCapture={(event) => handleHeaderKeyDown(event, column.id)}
-                          onBlur={(event) => {
-                            if (activeEditRef.current !== column.id) return;
-                            simpanHeader(column.id, event.currentTarget.textContent ?? "");
-                          }}
-                          onPaste={handlePlainTextPaste}
-                        >
-                          {column.title}
-                        </span>
-                      ) : (
-                        <span key="label" className={styles.headerTitleLabel}>{column.title}</span>
-                      )}
+                          mulaiEdit(column.id);
+                        }}
+                      >
+                        {isEditing ? (
+                          <span
+                            key="editing"
+                            ref={(element) => {
+                              editableRef.current = element;
+                            }}
+                            className={styles.headerEditableText}
+                            contentEditable
+                            suppressContentEditableWarning
+                            spellCheck={false}
+                            role="textbox"
+                            aria-label="Edit judul kolom"
+                            onKeyDownCapture={(event) => handleHeaderKeyDown(event, column.id)}
+                            onBlur={(event) => {
+                              if (activeEditRef.current !== column.id) return;
+                              simpanHeader(column.id, event.currentTarget.textContent ?? "");
+                            }}
+                            onPaste={handlePlainTextPaste}
+                          >
+                            {headerTitle}
+                          </span>
+                        ) : (
+                          <span key="label" className={styles.headerTitleLabel}>{headerTitle}</span>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        className={`${styles.headerRightTrigger} ${!locked && openMenuId === column.id ? styles.headerRightTriggerActive : ""}`}
+                        title={locked ? "Header kolom terkunci" : "Opsi kolom"}
+                        aria-label={locked ? `Header kolom ${headerTitle} terkunci` : `Opsi kolom ${headerTitle}`}
+                        aria-expanded={!locked && openMenuId === column.id}
+                        data-restock-column-trigger={locked ? undefined : column.id}
+                        onMouseDown={locked ? undefined : (event) => event.preventDefault()}
+                        onClick={locked ? undefined : (event) => {
+                          event.stopPropagation();
+                          toggleDropdown(column.id, event.currentTarget);
+                        }}
+                      >
+                        <ColumnOptionsIcon />
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      className={`${styles.headerRightTrigger} ${openMenuId === column.id ? styles.headerRightTriggerActive : ""}`}
-                      title="Opsi kolom"
-                      aria-label={`Opsi kolom ${column.title}`}
-                      aria-expanded={openMenuId === column.id}
-                      data-restock-column-trigger={column.id}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        toggleDropdown(column.id, event.currentTarget);
-                      }}
-                    >
-                      <ColumnOptionsIcon />
-                    </button>
-                  </div>
-                </th>
-              ))}
+                  </th>
+                );
+              })}
               <th className={styles.addColTh} scope="col">
                 <button
                   type="button"

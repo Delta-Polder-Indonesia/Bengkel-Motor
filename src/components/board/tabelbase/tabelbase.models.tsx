@@ -133,33 +133,37 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
   }
 
   if (activeMain === "stok") {
-    const stockColumns = ["No", "Kode Part", "Nama Sparepart / Barang", "Kategori", "Stok", "Harga Jual", "Rak"];
+    // Tabel atas dan area kerja bawah sama-sama memakai skema kasir agar
+    // konsisten dengan halaman Beranda yang akan diterbitkan.
+    const kasirColumns = ["Kode Part", "Nama Sparepart", "Merk", "Tipe Motor", "Harga Jual", "Stok"];
     return {
       top: {
-        columns: stockColumns,
-        rows: filteredParts.map((item, index) => ({
+        columns: kasirColumns,
+        rows: filteredParts.map((item) => ({
           id: item.code,
           selected: selectedTopId === item.code,
           onSelect: () => onSelectTop(item.code),
           extraCells: item.extraCells,
           cells: [
-            index + 1,
             item.code,
             item.name,
-            item.category,
-            stockCell(item.stock),
+            item.merk ?? "-",
+            item.motor ?? "-",
             item.price,
-            item.rak,
+            stockCell(item.stock),
           ],
         })),
       },
       bottom: {
-        columns: stockColumns,
-        rows: partsOrderList.map((item, index) => {
-          const partIndex = partsMaster.findIndex((part) => part.code === item.code);
-          const part = partIndex >= 0 ? partsMaster[partIndex] : undefined;
-          const rowNumber = item.rowNumber ?? (partIndex >= 0 ? partIndex + 1 : index + 1);
+        columns: kasirColumns,
+        rows: partsOrderList.map((item) => {
+          const part = partsMaster.find((part) => part.code === item.code);
           const stock = item.stock ?? part?.stock;
+          const stockDisplay = item.qtyAdd !== undefined
+            ? `+${item.qtyAdd} pcs`
+            : item.isNew && stock === undefined
+              ? ""
+              : stockCell(stock ?? 0);
           return {
             id: item.no,
             selected: selectedBottomId === item.no,
@@ -167,13 +171,12 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
             extraCells: item.extraCells,
             isNew: item.isNew,
             cells: [
-              rowNumber,
               item.code,
               item.name,
-              item.category ?? part?.category ?? "",
-              item.isNew && stock === undefined ? "" : stockCell(stock ?? 0),
+              item.merk ?? part?.merk ?? "",
+              item.motor ?? part?.motor ?? "",
               item.price ?? part?.price ?? "",
-              item.rak ?? part?.rak ?? "",
+              stockDisplay,
             ],
           };
         }),

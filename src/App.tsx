@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ArsipPenjualanPanel,
   PembukuanPanel,
@@ -8,6 +8,16 @@ import {
   WorkshopPanel,
   type NavItemId,
 } from "./components";
+import {
+  masterBarang,
+  partMasterContoh,
+  partOrderContoh,
+  petakanStockKeBeranda,
+  type BarangBeranda,
+  type BerandaColumn,
+  type Part,
+  type PartOrder,
+} from "./data";
 import styles from "./App.module.css";
 
 const NAV_STORAGE_KEY = "navTerbuka";
@@ -23,7 +33,24 @@ function bacaPreferensiNav(): boolean {
 export default function App() {
   const [navTerbuka, setNavTerbuka] = useState(bacaPreferensiNav);
   const [panelAktif, setPanelAktif] = useState<NavItemId>("home");
-  const [kataKunciPencarian, setKataKunciPencarian] = useState("");
+  const [kataKunci, setKataKunci] = useState("");
+  const [stockBarang, setStockBarang] = useState<Part[]>(() => [
+    ...partMasterContoh,
+  ]);
+  const [partsOrderList, setPartsOrderList] = useState<PartOrder[]>(() => [
+    ...partOrderContoh,
+  ]);
+  const [dataBeranda, setDataBeranda] = useState<BarangBeranda[]>(() => [
+    ...masterBarang,
+  ]);
+  const [stockTopColumns, setStockTopColumns] = useState<BerandaColumn[] | null>(null);
+  const [berandaColumns, setBerandaColumns] = useState<BerandaColumn[] | null>(null);
+  const terbitkanStock = useCallback((parts: Part[], columns: BerandaColumn[]) => {
+    setDataBeranda(petakanStockKeBeranda(parts, columns));
+    setStockTopColumns(columns);
+    setBerandaColumns(columns);
+  }, []);
+  const berandaAktif = panelAktif === "home";
   const pembukuanAktif = panelAktif === "explore";
   const tabelbaseAktif = panelAktif === "board";
   const tambahProdukAktif = panelAktif === "create";
@@ -45,20 +72,33 @@ export default function App() {
         onNavigate={setPanelAktif}
       />
       <div className={styles.mainWrapper}>
-        {!pembukuanAktif && !panelTanpaHeaderAktif && (
+        {!berandaAktif && !pembukuanAktif && !panelTanpaHeaderAktif && (
           <TopHeader
-            nilaiPencarian={kataKunciPencarian}
-            onPencarianChange={setKataKunciPencarian}
+            nilaiPencarian={kataKunci}
+            onPencarianChange={setKataKunci}
           />
         )}
         {tabelbaseAktif ? (
           <ArsipPenjualanPanel />
         ) : tambahProdukAktif ? (
-          <TabelbasePanel />
+          <TabelbasePanel
+            partsMaster={stockBarang}
+            onPartsMasterChange={setStockBarang}
+            partsOrderList={partsOrderList}
+            onPartsOrderListChange={setPartsOrderList}
+            stockTopColumns={stockTopColumns}
+            onStockTopColumnsChange={setStockTopColumns}
+            onStockPublished={terbitkanStock}
+          />
         ) : pembukuanAktif ? (
           <PembukuanPanel />
         ) : (
-          <WorkshopPanel kataKunci={kataKunciPencarian} />
+          <WorkshopPanel
+            kataKunci={kataKunci}
+            onKataKunciChange={setKataKunci}
+            barang={dataBeranda}
+            columns={berandaColumns ?? undefined}
+          />
         )}
       </div>
     </>
