@@ -1,6 +1,6 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import {
-  mekanikKasirContoh,
+  PAJAK_KASIR,
   TANPA_SERVIS,
   type BerandaColumn,
   type IdAksiKasir,
@@ -40,6 +40,10 @@ interface KasirPanelProps {
   onKeranjangChange?: Dispatch<SetStateAction<ItemKasir[]>>;
   /** Skema kolom Beranda supaya judul kolom kasir selalu sama. */
   kolomBeranda?: BerandaColumn[];
+  /** Nama mekanik dari master data (tanpa "Tanpa Servis"). */
+  daftarMekanik?: string[];
+  /** Tarif pajak aktif; sementara memakai PAJAK_KASIR sampai ada pengaturan. */
+  pajak?: number;
 }
 
 /**
@@ -54,6 +58,8 @@ export function KasirPanel({
   keranjang: keranjangApp = [],
   onKeranjangChange,
   kolomBeranda,
+  daftarMekanik = [],
+  pajak = PAJAK_KASIR,
 }: KasirPanelProps = {}) {
   const keranjang = keranjangApp;
   const [indeksTerpilihState, setIndeksTerpilihState] = useState(0);
@@ -64,16 +70,15 @@ export function KasirPanel({
   const setIndeksTerpilih = setIndeksTerpilihState;
   const setKeranjang = (next: ItemKasir[]) => onKeranjangChange?.(next);
   const [tunai, setTunai] = useState(0);
-  const [mekanik, setMekanik] = useState<string>(
-    mekanikKasirContoh[0] ?? TANPA_SERVIS,
-  );
+  const [mekanik, setMekanik] = useState<string>(TANPA_SERVIS);
   const [jasaServis, setJasaServis] = useState(0);
   const [modalQty, setModalQty] = useState<ModalQty | null>(null);
   const [struk, setStruk] = useState<PratinjauStruk | null>(null);
   const [pesan, setPesan] = useState<string | null>(null);
 
-  const subtotal = hitungSubtotal(keranjang);
-  const total = hitungTotal(keranjang, jasaServis);
+  const pilihanMekanik = [TANPA_SERVIS, ...daftarMekanik];
+  const subtotal = hitungSubtotal(keranjang, pajak);
+  const total = hitungTotal(keranjang, jasaServis, pajak);
   const totalQty = hitungTotalQty(keranjang);
 
   const hapusItemTerpilih = () => {
@@ -124,7 +129,7 @@ export function KasirPanel({
     setIndeksTerpilih(0);
     setTunai(0);
     setJasaServis(0);
-    setMekanik(mekanikKasirContoh[0] ?? TANPA_SERVIS);
+    setMekanik(TANPA_SERVIS);
   };
 
   const ubahTunai = (teks: string) => setTunai(ambilDigit(teks));
@@ -154,6 +159,7 @@ export function KasirPanel({
         tunai,
         mekanik,
         status: "ESTIMASI / CETAK ULANG",
+        pajak,
       }),
       jenis: "estimasi",
     });
@@ -172,7 +178,14 @@ export function KasirPanel({
     }
     setStruk({
       judul: "NOTA TRANSAKSI BENGKEL",
-      isi: buatStruk({ keranjang, jasaServis, tunai, mekanik, status: "LUNAS" }),
+      isi: buatStruk({
+        keranjang,
+        jasaServis,
+        tunai,
+        mekanik,
+        status: "LUNAS",
+        pajak,
+      }),
       jenis: "lunas",
     });
   };
@@ -256,6 +269,7 @@ export function KasirPanel({
         <KasirTagihan
           keranjang={keranjang}
           kolomBeranda={kolomBeranda}
+          pajak={pajak}
           indeksTerpilih={indeksTerpilih}
           onPilihBaris={setIndeksTerpilih}
           onUbahQty={bukaModalQty}
@@ -276,6 +290,7 @@ export function KasirPanel({
         subtotal={subtotal}
         total={total}
         mekanik={mekanik}
+        pilihanMekanik={pilihanMekanik}
         jasaServis={jasaServis}
         onUbahMekanik={ubahMekanik}
         onUbahJasaServis={(teks) => setJasaServis(ambilDigit(teks))}

@@ -54,6 +54,26 @@ stok (mis. "8 pcs" menjadi pcs).
 7. **RESET** dan **Transaksi Baru** mengembalikan keranjang, tunai, jasa
    servis, dan mekanik ke keadaan awal.
 
+## Audit data: tidak ada data template yang menimpa Beranda
+
+Hasil audit modul kasir (data contoh bawaan dibersihkan):
+
+| Temuan | Tindakan |
+| --- | --- |
+| `mekanikKasirContoh` menyalin nama mekanik dari master Tabelbase | dihapus; daftar mekanik dikirim `App.tsx` dari `mekanikMasterContoh` lewat prop `daftarMekanik`, jadi hanya ada satu sumber data |
+| Nama bengkel dan kalimat penutup nota ditulis di dalam `kasir.utils.ts` | dipusatkan di `IDENTITAS_NOTA` (`src/data/kasir.ts`), satu-satunya sumber teks nota |
+| Tarif pajak 11% tertanam di rumus | menjadi parameter `pajak` (default `PAJAK_KASIR`, diberi catatan sementara) supaya nanti diisi dari pengaturan pajak tanpa mengubah rumus |
+| Tipe `ItemKatalogKasir` menyisakan konsep katalog yang sudah tidak ada | diganti `BarisKasir` |
+| `satuanDariBeranda` dan `selBeranda` hanya dipakai internal tetapi ikut diekspor di pintu data | dijadikan fungsi privat modul data |
+| `katalogKasirContoh` (data sparepart contoh) | sudah dihapus pada tahap sebelumnya dan tidak dirujuk lagi |
+
+Kasir juga tidak pernah menulis balik ke data lain: setelah transaksi
+dibayar, stok di Beranda dan simpanan `bengkel.stok-barang.v1` tidak
+berubah, karena tagihan hanya hidup di state `App.tsx`
+(`keranjangKasir`). Nilai sel Beranda (`ItemKasir.cells`) disalin saat nama
+diklik, sehingga baris kasir memakai harga dan stok pada saat itu walau
+Beranda diterbitkan ulang di tengah transaksi.
+
 ## Batas tahap ini
 
 Nama mekanik masih data contoh untuk pratinjau tata letak, dan harga

@@ -1,5 +1,6 @@
 import {
   formatTanggal,
+  IDENTITAS_NOTA,
   PAJAK_KASIR,
   TANPA_SERVIS,
   tanggalHariIni,
@@ -20,20 +21,33 @@ export function ambilDigit(teks: string): number {
 }
 
 /** Subtotal satu baris setelah diskon item dan pajak. */
-export function subtotalBaris(item: ItemKasir): number {
+export function subtotalBaris(
+  item: ItemKasir,
+  pajak: number = PAJAK_KASIR,
+): number {
   return Math.round(
-    item.harga * item.qty * (1 - item.diskon / 100) * (1 + PAJAK_KASIR),
+    item.harga * item.qty * (1 - item.diskon / 100) * (1 + pajak),
   );
 }
 
 /** Subtotal seluruh barang (setelah diskon dan pajak). */
-export function hitungSubtotal(keranjang: ItemKasir[]): number {
-  return keranjang.reduce((total, item) => total + subtotalBaris(item), 0);
+export function hitungSubtotal(
+  keranjang: ItemKasir[],
+  pajak: number = PAJAK_KASIR,
+): number {
+  return keranjang.reduce(
+    (total, item) => total + subtotalBaris(item, pajak),
+    0,
+  );
 }
 
 /** Total tagihan: subtotal barang ditambah biaya jasa servis. */
-export function hitungTotal(keranjang: ItemKasir[], jasaServis: number): number {
-  return hitungSubtotal(keranjang) + jasaServis;
+export function hitungTotal(
+  keranjang: ItemKasir[],
+  jasaServis: number,
+  pajak: number = PAJAK_KASIR,
+): number {
+  return hitungSubtotal(keranjang, pajak) + jasaServis;
 }
 
 /** Jumlah qty seluruh baris tagihan. */
@@ -47,6 +61,8 @@ interface DataStruk {
   tunai: number;
   mekanik: string;
   status: string;
+  /** Tarif pajak yang dipakai saat nota dicetak. */
+  pajak?: number;
 }
 
 /** Teks nota transaksi untuk pratinjau cetak dan cetak ulang. */
@@ -56,9 +72,10 @@ export function buatStruk({
   tunai,
   mekanik,
   status,
+  pajak = PAJAK_KASIR,
 }: DataStruk): string {
-  const subtotal = hitungSubtotal(keranjang);
-  const total = hitungTotal(keranjang, jasaServis);
+  const subtotal = hitungSubtotal(keranjang, pajak);
+  const total = hitungTotal(keranjang, jasaServis, pajak);
   const kembali = Math.max(0, tunai - total);
   const garis = "--------------------------------------";
 
@@ -67,7 +84,7 @@ export function buatStruk({
       ? keranjang
           .map(
             (item) =>
-              `${item.nama}\n  ${item.qty} ${item.satuan} x ${formatNominal(item.harga)} = Rp ${formatNominal(subtotalBaris(item))}`,
+              `${item.nama}\n  ${item.qty} ${item.satuan} x ${formatNominal(item.harga)} = Rp ${formatNominal(subtotalBaris(item, pajak))}`,
           )
           .join("\n")
       : "(Tidak ada pembelian barang)";
@@ -78,7 +95,7 @@ export function buatStruk({
       : `MEKANIK       : ${mekanik}\nJASA SERVIS   : Rp ${formatNominal(jasaServis)}`;
 
   return `======================================
-       BENGKEL MOTOR
+       ${IDENTITAS_NOTA.namaBengkel}
 ======================================
 Tanggal : ${formatTanggal(tanggalHariIni())}
 Status  : ${status}
@@ -91,6 +108,6 @@ TOTAL TAGIHAN : Rp ${formatNominal(total)}
 TUNAI DITERIMA: Rp ${formatNominal(tunai)}
 KEMBALIAN     : Rp ${formatNominal(kembali)}
 ${garis}
-Terima kasih atas kepercayaan Anda!
+${IDENTITAS_NOTA.penutup}
 ======================================`;
 }
