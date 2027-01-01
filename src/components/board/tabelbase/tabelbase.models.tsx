@@ -31,6 +31,8 @@ interface TabelbaseModelContext {
   onDeleteBottom: (id: string, message?: string) => void;
   onFinishService: (antrian: string) => void;
   onPrint: (nopol: string) => void;
+  /** Kolom tambahan pengguna yang sudah masuk tabel atas. */
+  stockExtraColumns?: Array<{ id: string; title: string }>;
 }
 
 function aksiTabel(label: string, onClick: () => void) {
@@ -90,6 +92,7 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
     onDeleteBottom,
     onFinishService,
     onPrint,
+    stockExtraColumns = [],
   } = context;
 
   if (activeMain === "mekanik") {
@@ -140,9 +143,12 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
     // yang akan diterbitkan ke Beranda, sehingga nilai di Beranda selalu sama
     // dengan yang terlihat di sini. Area kerja bawah memakai skema edit kasir.
     const stockColumns = ["No", ...SKEMA_STOK.map((kolom) => kolom.title)];
+    // Kolom tambahan buatan pengguna ikut ditampilkan agar review di tabel
+    // atas sama persis dengan yang akan diterbitkan ke Beranda.
+    const extraColumns = stockExtraColumns;
     return {
       top: {
-        columns: stockColumns,
+        columns: [...stockColumns, ...extraColumns.map((kolom) => kolom.title)],
         rows: filteredParts.map((item, index) => ({
           id: item.code,
           selected: selectedTopId === item.code,
@@ -155,6 +161,7 @@ export function buildTabelbaseModels(context: TabelbaseModelContext): TabelbaseM
                 ? stockCell(item.stock)
                 : nilaiStok(item, kolom.field),
             ),
+            ...extraColumns.map((kolom) => item.extraCells?.[kolom.id] ?? ""),
           ],
         })),
       },

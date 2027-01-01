@@ -23,8 +23,8 @@ masih berupa **data contoh**, bukan data bengkel nyata.
   persis seperti tabel atas: No, Kode Part, Nama Sparepart, Merk, Tipe
   Motor, Kategori, Stok, Harga Jual, Rak. Kolom **No** hanya nomor baris
   sehingga selnya read-only; empat kolom identitas (Kode Part, Nama
-  Sparepart, Merk, Tipe Motor) judulnya dikunci agar skema kasir tidak
-  berubah tak sengaja. Sel lain bebas diedit, baris bisa ditambah/dihapus,
+  Sparepart, Merk, Tipe Motor) judulnya dikunci berdasarkan identitas kolom
+  (bukan teks judul) agar skema tidak berubah tak sengaja. Sel lain bebas diedit, baris bisa ditambah/dihapus,
   dan pengguna tetap dapat menambah serta menghapus kolom sendiri.
 - **Pemetaan draft** memakai `indeksAreaKerja()` dari `src/data/stock.ts`,
   bukan urutan kolom di layar, sehingga mengedit kategori, stok, harga,
@@ -35,8 +35,9 @@ masih berupa **data contoh**, bukan data bengkel nyata.
   (perlu diketik ulang).
 - **Tombol Simpan** menyimpan perubahan data di state Tabelbase.
 - **Tombol Terapkan** pada tab **STOK BARANG** menerbitkan tabel atas ke
-  content Beranda (halaman kasir), termasuk skema kolom kasir dan kolom
-  tambahan buatan pengguna. Draft area kerja yang belum di-push lewat
+  content Beranda (halaman kasir) dengan daftar kolom yang sama persis
+  (No + skema Stock Barang) beserta kolom tambahan buatan pengguna.
+  Kolom "No" di Beranda adalah nomor baris, sama seperti tabel atas. Draft area kerja yang belum di-push lewat
   Tambah Stok ikut dimasukkan lebih dulu, lalu diumumkan di toast, sehingga
   menekan Terapkan tidak pernah kehilangan hasil edit. Pada tab lain tombol
   ini memberi pesan bahwa penerbitan hanya tersedia di tab STOK BARANG.

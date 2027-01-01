@@ -2,21 +2,23 @@
  * Data halaman Beranda (kasir).
  *
  * Beranda bukan katalog terpisah: isinya adalah hasil terbitan tabel atas
- * Stock Barang. Karena itu kolomnya memakai subset skema kanonik yang sama
- * (`src/data/stock.ts`), sehingga nilai di Beranda selalu sama dengan nilai
- * pada tabel atas.
+ * Stock Barang. Kolomnya memakai daftar yang sama dengan tabel atas
+ * (termasuk kolom "No"), sehingga bentuk dan nilai di Beranda selalu sama
+ * dengan tabel atas.
  */
 
-import { KOLOM_KASIR, nilaiStok, type StokField } from "./stock";
+import { SKEMA_STOK, nilaiStok, type StokField } from "./stock";
 import type { Part } from "./tabelbase";
 
 export interface BerandaColumn {
   id: string;
   title: string;
-  /** Field sumber nilai; null berarti kolom tambahan buatan pengguna. */
+  /** Field sumber nilai; null berarti kolom nomor baris atau kolom tambahan. */
   field: StokField | null;
   weight?: number;
   numeric?: boolean;
+  /** Kolom "No": nilainya nomor baris, bukan data barang. */
+  nomor?: boolean;
 }
 
 export interface BarangBeranda {
@@ -31,19 +33,22 @@ export interface BarangBeranda {
   cells?: Record<string, string>;
 }
 
-/** Kolom Beranda awal: skema kasir sebelum pengguna menambah kolom sendiri. */
-export const KOLOM_BERANDA_AWAL: BerandaColumn[] = KOLOM_KASIR.map((kolom) => ({
-  id: `stok-${kolom.field}`,
-  title: kolom.title,
-  field: kolom.field,
-  weight: kolom.weight,
-  numeric: kolom.numeric,
-}));
+/** Kolom Beranda: sama dengan header tabel atas (No + skema Stock Barang). */
+export const KOLOM_BERANDA_AWAL: BerandaColumn[] = [
+  { id: "stok-nomor", title: "No", field: null, nomor: true, weight: 0.05 },
+  ...SKEMA_STOK.map((kolom) => ({
+    id: `stok-${kolom.field}`,
+    title: kolom.title,
+    field: kolom.field,
+    weight: kolom.weight,
+    numeric: kolom.numeric,
+  })),
+];
 
 /**
- * Skema Beranda = skema kasir ditambah kolom tambahan yang dibuat pengguna
- * pada area kerja bawah. Kolom tambahan tidak punya field asli sehingga
- * nilainya dibaca dari extraCells barang.
+ * Skema Beranda = kolom tabel atas ditambah kolom tambahan yang dibuat
+ * pengguna pada area kerja bawah. Kolom tambahan tidak punya field asli
+ * sehingga nilainya dibaca dari extraCells barang.
  */
 export function kolomBeranda(
   kolomTambahan: Array<{ id: string; title: string }> = [],
@@ -66,12 +71,16 @@ export function petakanStockKeBeranda(
   parts: Part[],
   columns: BerandaColumn[] = KOLOM_BERANDA_AWAL,
 ): BarangBeranda[] {
-  return parts.map((part) => {
+  return parts.map((part, index) => {
     const cells: Record<string, string> = {};
     columns.forEach((column) => {
-      cells[column.id] = column.field
-        ? nilaiStok(part, column.field)
-        : part.extraCells?.[column.id] ?? "";
+      if (column.nomor) {
+        cells[column.id] = String(index + 1);
+      } else {
+        cells[column.id] = column.field
+          ? nilaiStok(part, column.field)
+          : part.extraCells?.[column.id] ?? "";
+      }
     });
     return {
       kode: part.code,

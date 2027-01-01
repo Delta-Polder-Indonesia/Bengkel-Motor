@@ -41,28 +41,6 @@ export const SKEMA_STOK: KolomStok[] = [
 ];
 
 /**
- * Urutan kolom halaman kasir Beranda. Isinya subset skema di atas: nilai dan
- * judulnya diambil dari sumber yang sama dengan tabel atas.
- */
-export const URUTAN_KASIR: StokField[] = [
-  "code",
-  "name",
-  "merk",
-  "motor",
-  "price",
-  "stock",
-];
-
-const kolomStok = (field: StokField): KolomStok => {
-  const kolom = SKEMA_STOK.find((item) => item.field === field);
-  if (!kolom) throw new Error(`Field stok tidak dikenal: ${field}`);
-  return kolom;
-};
-
-/** Kolom area kerja bawah / kasir berurutan sesuai URUTAN_KASIR. */
-export const KOLOM_KASIR: KolomStok[] = URUTAN_KASIR.map(kolomStok);
-
-/**
  * Kolom area kerja bawah: daftar header sama persis dengan tabel atas.
  * `null` menandai kolom "No" yang hanya menampilkan nomor baris, bukan data
  * yang dapat diedit.
