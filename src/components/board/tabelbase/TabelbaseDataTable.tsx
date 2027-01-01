@@ -49,16 +49,26 @@ interface RestockColumn {
 
 // Empat kolom identitas barang pada area kerja bawah sengaja dikunci agar
 // skema halaman kasir (Beranda) tetap stabil dan tidak berubah tak sengaja.
+// "No" ikut dikunci karena hanya nomor baris, bukan data yang dapat diedit.
 const LOCKED_HEADERS = new Set([
+  "No",
   "Kode Part",
   "Nama Sparepart",
   "Merk",
   "Tipe Motor",
 ]);
 
+// Kolom yang selnya tidak boleh diedit: nomor baris milik tabel.
+const READ_ONLY_HEADERS = new Set(["No"]);
+
 const isBottomHeaderLocked = (column: RestockColumn | undefined) => {
   if (!column) return false;
   return LOCKED_HEADERS.has(column.title);
+};
+
+const isBottomCellReadOnly = (column: RestockColumn | undefined) => {
+  if (!column) return false;
+  return READ_ONLY_HEADERS.has(column.title);
 };
 
 interface MenuPosition {
@@ -88,33 +98,24 @@ const hasOwn = (value: Record<string, string>, key: string) =>
   Object.prototype.hasOwnProperty.call(value, key);
 
 const RESTOCK_CONTROL_WIDTH = 44;
-// Bobot proporsi kolom dibagi skema: tabel atas (No, Kode, Nama, Kategori,
-// Stok, Harga, Rak) dan area kerja bawah (Kode, Nama, Merk, Tipe Motor,
-// Harga, Stok) memakai bobot yang sama per sourceIndex.
-const DEFAULT_RESTOCK_COLUMN_WEIGHTS = [
-  0.0823,
-  0.1346,
-  0.2566,
-  0.1480,
-  0.0959,
-  0.1404,
-  0.1421,
-];
+// Tabel atas dan area kerja bawah memakai daftar header yang sama
+// (No + skema Stock Barang), sehingga bobot proporsi kolomnya satu sumber.
+const STOCK_COLUMN_WEIGHTS = [0.05, 0.11, 0.22, 0.13, 0.15, 0.12, 0.09, 0.12, 0.06];
+const EXTRA_COLUMN_WEIGHT = 0.12;
 
-/**
- * Proporsi dihitung dari skema masing-masing tabel, bukan dari lebar hasil
- * pengukuran draft. Karena itu mengedit tabel bawah tidak mengubah tabel atas.
- */
-function getRestockColumnPercentages(columns: RestockColumnSnapshot[]): number[] {
+/** Proporsi kolom dari bobot skema tabel pemiliknya. */
+function getRestockColumnPercentages(
+  columns: RestockColumnSnapshot[],
+  weights: number[],
+): number[] {
   if (columns.length === 0) return [];
-  const weights = columns.map((column) =>
+  const columnWeights = columns.map((column) =>
     column.sourceIndex === null
-      ? DEFAULT_RESTOCK_COLUMN_WEIGHTS[6]
-      : DEFAULT_RESTOCK_COLUMN_WEIGHTS[column.sourceIndex]
-        ?? DEFAULT_RESTOCK_COLUMN_WEIGHTS[6],
+      ? EXTRA_COLUMN_WEIGHT
+      : weights[column.sourceIndex] ?? EXTRA_COLUMN_WEIGHT,
   );
-  const total = weights.reduce((sum, weight) => sum + weight, 0);
-  return weights.map((weight) => weight / total);
+  const total = columnWeights.reduce((sum, weight) => sum + weight, 0);
+  return columnWeights.map((weight) => weight / total);
 }
 
 function getRestockTableMinWidth(columnCount: number): number {
@@ -194,9 +195,11 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
     : model.rows;
 
   const canEditPosition = (columnIndex: number) => {
-    // Seluruh sel area kerja bawah dapat diedit; baris kosong menjadi
-    // area input untuk membuat draft barang baru.
-    return Boolean(columns[columnIndex]);
+    // Seluruh sel area kerja bawah dapat diedit kecuali kolom nomor baris;
+    // baris kosong menjadi area input untuk membuat draft barang baru.
+    const column = columns[columnIndex];
+    if (!column) return false;
+    return !isBottomCellReadOnly(column);
   };
 
   const columnsSignature = JSON.stringify(columns);
@@ -286,7 +289,10 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
       }))
     : [];
   const restockLayoutColumns = isTop ? topRestockColumns : columns;
-  const restockPercentages = getRestockColumnPercentages(restockLayoutColumns);
+  const restockPercentages = getRestockColumnPercentages(
+    restockLayoutColumns,
+    STOCK_COLUMN_WEIGHTS,
+  );
   const restockMinWidth = getRestockTableMinWidth(restockLayoutColumns.length);
 
   useEffect(() => {

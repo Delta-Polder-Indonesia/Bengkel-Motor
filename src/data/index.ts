@@ -4,6 +4,7 @@
  */
 export type { Barang } from "./inventaris";
 export type { BarangBeranda, BerandaColumn } from "./beranda";
+export type { KolomStok, StokField } from "./stock";
 export type { AbsensiMekanik, JadwalPembukuan } from "./pembukuan";
 export type { ArsipTransaksi, KategoriArsip } from "./arsip";
 export type {
@@ -16,7 +17,20 @@ export type {
   TabelbaseMenuConfig,
   TabelbaseTabId,
 } from "./tabelbase";
-export { masterBarang, petakanStockKeBeranda } from "./beranda";
+export {
+  KOLOM_BERANDA_AWAL,
+  kolomBeranda,
+  petakanStockKeBeranda,
+} from "./beranda";
+export {
+  JUDUL_AREA_KERJA,
+  KOLOM_AREA_KERJA,
+  KOLOM_KASIR,
+  SKEMA_STOK,
+  URUTAN_KASIR,
+  indeksAreaKerja,
+  nilaiStok,
+} from "./stock";
 export {
   barangContoh,
   formatRupiah,

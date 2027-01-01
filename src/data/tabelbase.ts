@@ -156,12 +156,21 @@ export const mekanikPitContoh: MekanikPit[] = [
   { pit: "PIT 02", id: "MK-02", name: "Agus Setiawan", specialty: "Kelistrikan & Injeksi", status: "Aktif Bertugas" },
 ];
 
+// Data contoh master stok. Baris pertama sengaja dipertahankan agar draft
+// ORD-01 (SP-004, baris 4) pada partOrderContoh tetap cocok.
 export const partMasterContoh: Part[] = [
   { code: "SP-001", name: "Oli Yamalube Matic 0.8L", category: "Oli & Pelumas", stock: 34, price: "Rp 52.000", rak: "A-01", merk: "Yamalube", motor: "Semua Matic" },
   { code: "SP-002", name: "Oli MPX2 0.8L Honda", category: "Oli & Pelumas", stock: 28, price: "Rp 54.000", rak: "A-02", merk: "AHM Oil", motor: "Beat / Scoopy" },
   { code: "SP-003", name: "Kampas Rem Depan Vario", category: "Pengereman", stock: 15, price: "Rp 45.000", rak: "B-04", merk: "Aspira", motor: "Vario 125/150" },
   { code: "SP-004", name: "V-Belt Set Beat FI", category: "CVT & Transmisi", stock: 8, price: "Rp 135.000", rak: "C-01", merk: "Honda Genuine", motor: "Beat FI" },
   { code: "SP-005", name: "Busi NGK CPR6EA-9", category: "Pengapian", stock: 42, price: "Rp 22.000", rak: "D-03", merk: "NGK", motor: "Universal" },
+  { code: "SP-006", name: "Oli Gardan / Gear Matic 120ml", category: "Oli & Pelumas", stock: 35, price: "Rp 18.000", rak: "A-03", merk: "AHM Oil", motor: "Semua Matic Honda" },
+  { code: "SP-007", name: "Kampas Rem Belakang Tromol", category: "Pengereman", stock: 14, price: "Rp 42.000", rak: "B-05", merk: "Aspira", motor: "Beat / Vario / Scoopy" },
+  { code: "SP-008", name: "V-Belt Only 2DP NMAX", category: "CVT & Transmisi", stock: 5, price: "Rp 145.000", rak: "C-02", merk: "Yamaha Genuine", motor: "NMAX 155" },
+  { code: "SP-009", name: "Roller CVT K44", category: "CVT & Transmisi", stock: 9, price: "Rp 65.000", rak: "C-03", merk: "Honda Genuine", motor: "Beat ESP / Scoopy ESP" },
+  { code: "SP-010", name: "Filter Udara Beat FI", category: "Pengapian", stock: 11, price: "Rp 52.000", rak: "D-01", merk: "Honda Genuine", motor: "Beat FI / Scoopy FI" },
+  { code: "SP-011", name: "Aki Kering GTZ5S MF", category: "Pengapian", stock: 10, price: "Rp 235.000", rak: "D-05", merk: "GS Astra", motor: "Beat / Mio / Supra X" },
+  { code: "SP-012", name: "Ban Tubeless 80/90-14 Depan", category: "Pengereman", stock: 6, price: "Rp 215.000", rak: "E-01", merk: "FDR Genzi Pro", motor: "Matic Ring 14" },
 ];
 
 export const partOrderContoh: PartOrder[] = [

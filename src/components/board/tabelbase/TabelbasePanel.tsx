@@ -1,6 +1,5 @@
 import {
   useCallback,
-  useEffect,
   useRef,
   useState,
   type Dispatch,
@@ -20,8 +19,7 @@ interface TabelbasePanelProps {
   onPartsMasterChange?: Dispatch<SetStateAction<Part[]>>;
   partsOrderList?: PartOrder[];
   onPartsOrderListChange?: Dispatch<SetStateAction<PartOrder[]>>;
-  stockTopColumns?: BerandaColumn[] | null;
-  onStockTopColumnsChange?: Dispatch<SetStateAction<BerandaColumn[] | null>>;
+  /** Dipanggil tombol Terapkan: tabel atas diterbitkan ke Beranda. */
   onStockPublished?: (parts: Part[], columns: BerandaColumn[]) => void;
 }
 
@@ -31,8 +29,6 @@ export function TabelbasePanel({
   onPartsMasterChange,
   partsOrderList: controlledPartsOrderList,
   onPartsOrderListChange,
-  stockTopColumns: controlledStockTopColumns,
-  onStockTopColumnsChange,
   onStockPublished,
 }: TabelbasePanelProps = {}) {
   const panel = useTabelbasePanel({
@@ -40,24 +36,27 @@ export function TabelbasePanel({
     onPartsMasterChange,
     partsOrderList: controlledPartsOrderList,
     onPartsOrderListChange,
+    onTerbitkanBeranda: onStockPublished,
   });
-  // Skema yang sudah di-push. Draft struktur kolom disimpan terpisah di ref.
-  const [localStockTopColumns, setLocalStockTopColumns] = useState<BerandaColumn[] | null>(null);
-  const stockTopColumns = controlledStockTopColumns ?? localStockTopColumns;
-  const setStockTopColumns = onStockTopColumnsChange ?? setLocalStockTopColumns;
+  // Skema area kerja yang sudah di-push ke tabel atas. Draft skema terbaru
+  // disimpan di ref agar aksi baca nilai terbaru tanpa render tambahan.
+  const [appliedRestockColumns, setAppliedRestockColumns] = useState<
+    RestockColumnSnapshot[] | null
+  >(null);
   const stockColumnDraftRef = useRef<RestockColumnSnapshot[] | null>(null);
   const [applyRevision, setApplyRevision] = useState(0);
-  const publishStockRef = useRef(false);
 
   const ubahRestockColumns = useCallback((columns: RestockColumnSnapshot[]) => {
     stockColumnDraftRef.current = columns.map((column) => ({ ...column }));
   }, []);
 
-  const terapkanColumnDraft = () => {
-    const columns = stockColumnDraftRef.current;
-    if (!columns) return false;
-    setStockTopColumns(columns.map((column) => ({ ...column })));
-    return true;
+  /** Simpan skema area kerja; kolom tambahan pengguna ikut terbawa ke Beranda. */
+  const simpanSkemaAreaKerja = (): RestockColumnSnapshot[] => {
+    const draft = stockColumnDraftRef.current;
+    if (!draft) return appliedRestockColumns ?? [];
+    const snapshot = draft.map((column) => ({ ...column }));
+    setAppliedRestockColumns(snapshot);
+    return snapshot;
   };
 
   const handleAddBottom = () => {
@@ -65,9 +64,13 @@ export function TabelbasePanel({
       panel.tambahKeBawah();
       return;
     }
-    terapkanColumnDraft();
-    const applied = panel.tambahKeBawah();
-    if (applied) setApplyRevision((revision) => revision + 1);
+    // Tambah Stok: seluruh edit dan baris baru di area kerja bawah masuk ke
+    // tabel atas. Beranda sengaja belum berubah sampai Terapkan ditekan.
+    simpanSkemaAreaKerja();
+    const diterapkan = panel.tambahKeBawah();
+    if (!diterapkan) return;
+    // Revisi apply menandai draft baris kosong sudah dikonsumsi area kerja.
+    setApplyRevision((revision) => revision + 1);
   };
 
   const handleApply = () => {
@@ -75,19 +78,16 @@ export function TabelbasePanel({
       panel.terapkan();
       return;
     }
-    const columnPushed = terapkanColumnDraft();
-    const applied = panel.terapkan();
-    if (applied) {
-      // Revisi apply menandai draft baris kosong sudah dikonsumsi.
-      publishStockRef.current = true;
+    // Terapkan: draft yang belum masuk tabel atas ikut dibawa, lalu seluruh
+    // tabel atas diterbitkan ke halaman Beranda.
+    const hasil = panel.terapkan(simpanSkemaAreaKerja());
+    if (hasil.draftDikonsumsi > 0) {
+      // Draft sudah dikonsumsi; bersihkan sisa edit baris kosong di area kerja.
       setApplyRevision((revision) => revision + 1);
-    } else if (columnPushed) {
-      // Skema kolom tetap diterbitkan walau tidak ada draft yang diterapkan.
-      publishStockRef.current = true;
     }
   };
 
-  const baseModels = buildTabelbaseModels({
+  const models = buildTabelbaseModels({
     activeMain: panel.activeMain,
     filteredMechanics: panel.filteredMechanics,
     filteredParts: panel.filteredParts,
@@ -107,25 +107,14 @@ export function TabelbasePanel({
     onPrint: panel.cetakNota,
   });
 
-  // Skema kasir yang diterbitkan ke Beranda mengikuti area kerja bawah,
-  // bukan skema tampilan tabel atas.
-  const publishedColumns = stockTopColumns ?? baseModels.bottom.columns.map((title, index) => ({
-    id: `restock-original-${index}`,
-    title,
-    sourceIndex: index,
-  }));
-
-  useEffect(() => {
-    if (!publishStockRef.current) return;
-    publishStockRef.current = false;
-    onStockPublished?.(panel.partsMaster, publishedColumns);
-  }, [applyRevision, onStockPublished, panel.partsMaster, publishedColumns]);
-
-  const models = baseModels;
-
   const primaryLabel = panel.activeMain === "mekanik" ? "Cari Mekanik" : panel.activeMain === "stok" ? "Cari Barang" : "Cari Data";
   const addBottomLabel = panel.activeMain === "mekanik" ? "Tugaskan ke Pit" : panel.activeMain === "stok" ? "Tambah Stok" : "Tambah";
   const manualLabel = panel.activeMain === "mekanik" ? "Daftar Mekanik Baru" : panel.activeMain === "stok" ? "collom baru" : "Tambah Manual";
+  // Jumlah draft yang belum masuk tabel atas ditampilkan agar terlihat bahwa
+  // Terapkan akan membawanya serta ke Beranda.
+  const applyLabel = panel.activeMain === "stok" && panel.partsOrderList.length > 0
+    ? `Terapkan (${panel.partsOrderList.length} draft)`
+    : "Terapkan";
 
   return (
     <main className={styles.tabelbasePage} aria-label="Tabelbase bengkel">
@@ -148,10 +137,11 @@ export function TabelbasePanel({
         onDeleteSelected={panel.hapusTerpilih}
         onOpenManual={panel.openManualForm}
         onAddRow={panel.tambahBarisBaru}
-        onSave={() => panel.showToast("Perubahan disimpan sementara di state panel.")}
+        onSave={() => panel.showToast("Perubahan tersimpan di tabel atas; tekan Terapkan untuk mengirim ke Beranda.")}
         onCancel={panel.batalSeleksi}
         onApply={handleApply}
-        appliedRestockColumns={stockTopColumns ?? undefined}
+        applyLabel={applyLabel}
+        appliedRestockColumns={appliedRestockColumns ?? undefined}
         onRestockCellChange={panel.ubahRestockCell}
         onRestockColumnsChange={ubahRestockColumns}
         onRestockColumnDelete={panel.hapusKolomRestock}

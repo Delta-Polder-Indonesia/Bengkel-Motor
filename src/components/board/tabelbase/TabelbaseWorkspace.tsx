@@ -47,8 +47,9 @@ interface TabelbaseWorkspaceProps {
   onSave: () => void;
   onCancel: () => void;
   onApply: () => void;
+  /** Label tombol Terapkan; menampilkan jumlah draft yang menunggu. */
+  applyLabel?: string;
   appliedRestockColumns?: RestockColumnSnapshot[];
-  restockTopColumns?: RestockColumnSnapshot[];
   onRestockCellChange: (change: RestockCellChange) => void;
   onRestockColumnsChange: (columns: RestockColumnSnapshot[]) => void;
   onRestockColumnDelete: (columnId: string) => void;
@@ -79,8 +80,8 @@ export function TabelbaseWorkspace({
   onSave,
   onCancel,
   onApply,
+  applyLabel = "Terapkan",
   appliedRestockColumns,
-  restockTopColumns,
   onRestockCellChange,
   onRestockColumnsChange,
   onRestockColumnDelete,
@@ -150,7 +151,6 @@ export function TabelbaseWorkspace({
               model={models.top}
               isTop
               restockMode={activeMain === "stok"}
-              restockColumnLayout={restockTopColumns}
             />
 
             <div className={styles.midControls}>
@@ -194,7 +194,7 @@ export function TabelbaseWorkspace({
               <div className={buttonStyles.btnGroupLeft}>
                 <button type="button" className={buttonStyles.dvrBtn} onClick={onSave}>Simpan</button>
                 <button type="button" className={buttonStyles.dvrBtn} onClick={onCancel}>Batal</button>
-                <button type="button" className={buttonStyles.dvrBtn} onClick={onApply}>Terapkan</button>
+                <button type="button" className={buttonStyles.dvrBtn} onClick={onApply}>{applyLabel}</button>
               </div>
             </div>
           </div>
