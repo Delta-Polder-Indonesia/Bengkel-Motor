@@ -166,6 +166,7 @@ export default function App() {
     <>
       <Sidebar
         isExpanded={navTerbuka}
+        jumlahKasir={keranjangKasir.length}
         onToggle={() => setNavTerbuka((terbuka) => !terbuka)}
         onNavigate={setPanelAktif}
       />
@@ -180,6 +181,7 @@ export default function App() {
           <KasirPanel
             keranjang={keranjangKasir}
             onKeranjangChange={setKeranjangKasir}
+            kolomBeranda={berandaColumns}
           />
         ) : tabelbaseAktif ? (
           <ArsipPenjualanPanel />

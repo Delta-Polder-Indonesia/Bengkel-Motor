@@ -17,9 +17,16 @@ kalkulator kembalian tunai, dan ringkasan pembayaran.
 - `KasirModal.tsx` — jendela modal bersama untuk ketiga dialog di atas.
 - `kasir.utils.ts` — perhitungan pajak/subtotal/total dan penyusun teks nota.
 
-Data (`mekanikKasirContoh`, `kolomTagihanKasir`, `aksiKasir`,
+Data (`mekanikKasirContoh`, `kolomTransaksiKasir`, `aksiKasir`,
 `tombolKeypadKasir`, `PAJAK_KASIR`) ada di `src/data/kasir.ts` dan dirender
 dengan `.map()`. Ikon aksi diambil lewat pintu ikon.
+
+Kolom tabel kasir **mengikuti skema kolom Beranda** (`kolomBeranda` dari
+`App.tsx`): judul, urutan, lebar proporsional, dan kolom tambahan pengguna
+sama persis dengan tabel Beranda, lalu ditambah empat kolom transaksi di
+ujung kanan: Qty, Satuan, Disc%, dan Subtotal+Tax. Nilai sel tiap baris
+disimpan di `ItemKasir.cells` (id kolom Beranda), jadi menambah kolom di
+tabel Stok Barang otomatis muncul juga di kasir.
 
 Daftar tagihan dimiliki `App.tsx` (`keranjangKasir`), bukan panel kasir,
 supaya klik nama barang di Beranda langsung masuk ke tabel kasir walaupun
@@ -31,8 +38,9 @@ stok (mis. "8 pcs" menjadi pcs).
 ## Perilaku
 
 1. Barang masuk ke tagihan dengan **mengklik nama barang di Beranda**.
-   Mengklik nama yang sama lagi menambah qty baris tersebut, dan footer
-   Beranda menampilkan berapa barang yang sudah menunggu di tabel kasir.
+   Setiap klik memunculkan notifikasi singkat di Beranda, lencana jumlah di
+   menu Kasir bertambah, dan mengklik nama yang sama lagi menambah qty baris
+   tersebut.
 2. Klik baris memilih item, klik dua kali atau tombol **EDIT QTY** membuka
    dialog qty dan diskon item.
 3. Kolom **Subtotal+Tax** memakai `PAJAK_KASIR` (PPN 11%) dan diskon item.

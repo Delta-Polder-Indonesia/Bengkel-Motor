@@ -13,7 +13,7 @@ export type {
   IdAksiKasir,
   ItemKasir,
   ItemKatalogKasir,
-  KolomTagihanKasir,
+  KolomTransaksiKasir,
   TombolKeypadKasir,
 } from "./kasir";
 export type {
@@ -64,10 +64,11 @@ export { arsipPenjualanContoh } from "./arsip";
 export {
   aksiKasir,
   itemKasirDariBeranda,
-  kolomTagihanKasir,
+  kolomTransaksiKasir,
   mekanikKasirContoh,
   PAJAK_KASIR,
   satuanDariBeranda,
+  selBeranda,
   TANPA_SERVIS,
   tombolKeypadKasir,
 } from "./kasir";

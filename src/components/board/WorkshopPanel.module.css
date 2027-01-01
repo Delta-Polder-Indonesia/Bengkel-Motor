@@ -373,3 +373,29 @@
     transition: none;
   }
 }
+
+/* Notifikasi singkat setelah nama barang dikirim ke tabel kasir. */
+.notifikasiKasir {
+  position: fixed;
+  right: 24px;
+  bottom: 74px;
+  z-index: 20;
+  max-width: 320px;
+  padding: 10px 16px;
+  border: 1px solid #0f766e;
+  border-radius: 8px;
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+}
+
+@media (max-width: 640px) {
+  .notifikasiKasir {
+    right: 12px;
+    left: 12px;
+    bottom: 84px;
+    max-width: none;
+  }
+}

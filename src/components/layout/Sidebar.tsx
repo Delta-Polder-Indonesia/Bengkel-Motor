@@ -51,11 +51,22 @@ interface NavButtonProps {
   item: SidebarNavItem;
   isActive: boolean;
   isExpanded: boolean;
+  /** Jumlah barang yang menunggu di tabel kasir. */
+  jumlahKasir: number;
   onSelect: (id: NavItemId) => void;
 }
 
-function NavButton({ item, isActive, isExpanded, onSelect }: NavButtonProps) {
+function NavButton({
+  item,
+  isActive,
+  isExpanded,
+  jumlahKasir,
+  onSelect,
+}: NavButtonProps) {
   const NavIcon = item.Icon;
+  const jumlahLencana = item.id === "kasir" ? jumlahKasir : 0;
+  const labelTooltip =
+    jumlahLencana > 0 ? `${item.title} (${jumlahLencana} barang)` : item.title;
   const className = [
     styles.navBtn,
     isExpanded ? styles.navBtnExpanded : undefined,
@@ -68,7 +79,7 @@ function NavButton({ item, isActive, isExpanded, onSelect }: NavButtonProps) {
     <button
       type="button"
       className={className}
-      aria-label={isExpanded ? undefined : item.title}
+      aria-label={isExpanded ? undefined : labelTooltip}
       onClick={() => onSelect(item.id)}
     >
       <span className={styles.navIcon} aria-hidden="true">
@@ -81,11 +92,14 @@ function NavButton({ item, isActive, isExpanded, onSelect }: NavButtonProps) {
         {item.title}
       </span>
       {item.showNotificationDot ? <span className={styles.notificationDot} /> : null}
+      {jumlahLencana > 0 ? (
+        <span className={styles.lencanaKasir}>{jumlahLencana}</span>
+      ) : null}
     </button>
   );
 
   return isExpanded ? button : (
-    <Tooltip label={item.title} side="right">
+    <Tooltip label={labelTooltip} side="right">
       {button}
     </Tooltip>
   );
@@ -94,12 +108,18 @@ function NavButton({ item, isActive, isExpanded, onSelect }: NavButtonProps) {
 export interface SidebarProps {
   /** Status terkunci: hover tidak mengubah preferensi ini. */
   isExpanded: boolean;
+  /** Jumlah barang yang sudah menunggu di tabel kasir. */
+  jumlahKasir?: number;
   onToggle: () => void;
   /** Memberi tahu App panel konten yang dipilih tanpa memindahkan state aktif. */
   onNavigate?: (id: NavItemId) => void;
 }
 
-export function Sidebar({ isExpanded: isPinnedOpen, onNavigate }: SidebarProps) {
+export function Sidebar({
+  isExpanded: isPinnedOpen,
+  jumlahKasir = 0,
+  onNavigate,
+}: SidebarProps) {
   const [activeNavId, setActiveNavId] = useState<NavItemId>("home");
   const [navHover, setNavHover] = useState(false);
   const isExpanded = isPinnedOpen || navHover;
@@ -167,6 +187,7 @@ export function Sidebar({ isExpanded: isPinnedOpen, onNavigate }: SidebarProps) 
             item={item}
             isActive={item.id === activeNavId}
             isExpanded={isExpanded}
+            jumlahKasir={jumlahKasir}
             onSelect={pilihNav}
           />
         ))}
@@ -177,6 +198,7 @@ export function Sidebar({ isExpanded: isPinnedOpen, onNavigate }: SidebarProps) 
           item={BOTTOM_NAV_ITEM}
           isActive={BOTTOM_NAV_ITEM.id === activeNavId}
           isExpanded={isExpanded}
+          jumlahKasir={jumlahKasir}
           onSelect={pilihNav}
         />
       </div>
