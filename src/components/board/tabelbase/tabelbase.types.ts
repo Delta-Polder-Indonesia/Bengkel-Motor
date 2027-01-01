@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { DraftSelStok } from "../../../data";
 
 export interface TableRowModel {
   id: string;
@@ -22,14 +23,7 @@ export interface TabelbaseModels {
 }
 
 /** Perubahan satu sel pada draft Restock yang menunggu diterapkan. */
-export interface RestockCellChange {
-  key: string;
-  rowKey: string;
-  columnId: string;
-  /** Indeks kolom asli; null untuk kolom yang ditambahkan pengguna. */
-  sourceIndex: number | null;
-  value: string;
-}
+export type RestockCellChange = DraftSelStok;
 
 /** Struktur kolom draft Restock yang akan di-push ke tabel atas. */
 export interface RestockColumnSnapshot {

@@ -38,8 +38,17 @@ masih berupa **data contoh**, bukan data bengkel nyata.
   memori browser (`localStorage`, kunci `bengkel.stok-barang.v1`) sebagai
   penyimpanan demo: tabel atas, baris draft, skema kolom, dan tampilan
   Beranda terakhir. Saat halaman dimuat ulang, keadaan itu dipulihkan.
-  Simpan tidak menerbitkan apa pun ke Beranda. Draft area kerja hanya
-  bertahan selama panel terbuka bila belum ditekan Simpan.
+  Simpan tidak menerbitkan apa pun ke Beranda.
+- **Draft bertahan saat pindah menu.** Nilai sel area kerja, baris draft,
+  dan skema kolom disimpan di `App.tsx` (bukan di dalam panel), sehingga
+  draft tidak hilang ketika pengguna membuka Beranda lalu kembali ke
+  STOK BARANG tanpa menekan Simpan.
+- **Tombol Batal** membuang semua perubahan yang belum diterbitkan: draft
+  sel dan baris area kerja dikosongkan, lalu tabel atas langsung
+  disinkronkan dengan data yang sedang tampil di Beranda (keadaan terakhir
+  yang benar-benar diterbitkan, termasuk hasil Simpan). Batal tidak
+  menyentuh isi Beranda; simpanan browser ikut diselaraskan agar reload
+  tidak memunculkan kembali draft yang sudah dibatalkan.
 - **Tombol Terapkan** pada tab **STOK BARANG** menerbitkan tabel atas ke
   content Beranda (halaman kasir) dengan daftar kolom yang sama persis
   (No + skema Stock Barang) beserta kolom tambahan buatan pengguna.
@@ -65,6 +74,8 @@ masih berupa **data contoh**, bukan data bengkel nyata.
    Beranda, sehingga baris dan nilai di Beranda sama dengan tabel atas.
    Aksi ini menolak berjalan selama masih ada draft yang belum masuk tabel
    atas.
+7. Tombol **Batal** mengosongkan draft area kerja dan mengembalikan tabel
+   atas ke isi Beranda terakhir, jadi tabel atas dan Beranda kembali sama.
 
 ## Catatan implementasi dan mode offline
 

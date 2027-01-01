@@ -26,6 +26,10 @@ export interface SimpananStok {
   /** Baris area kerja bawah beserta nilai edit yang sudah dibekukan. */
   orders: PartOrder[];
   skemaAreaKerja: KolomAreaKerjaSimpanan[];
+  /** Isi tabel atas saat terakhir diterbitkan (dipakai tombol Batal). */
+  partsTerbit: Part[];
+  /** Skema kolom saat terakhir diterbitkan. */
+  skemaTerbit: KolomAreaKerjaSimpanan[];
   /** Tampilan Beranda terakhir yang diterbitkan lewat tombol Terapkan. */
   beranda: {
     columns: BerandaColumn[];
@@ -48,6 +52,12 @@ export function bacaSimpananStok(): SimpananStok | null {
       parts: data.parts,
       orders: data.orders,
       skemaAreaKerja: Array.isArray(data.skemaAreaKerja) ? data.skemaAreaKerja : [],
+      partsTerbit: Array.isArray(data.partsTerbit) ? data.partsTerbit : data.parts,
+      skemaTerbit: Array.isArray(data.skemaTerbit)
+        ? data.skemaTerbit
+        : Array.isArray(data.skemaAreaKerja)
+          ? data.skemaAreaKerja
+          : [],
       beranda: {
         columns: beranda && Array.isArray(beranda.columns) ? beranda.columns : [],
         barang: beranda && Array.isArray(beranda.barang) ? beranda.barang : [],

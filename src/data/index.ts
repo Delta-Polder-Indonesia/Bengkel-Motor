@@ -4,7 +4,7 @@
  */
 export type { Barang } from "./inventaris";
 export type { BarangBeranda, BerandaColumn } from "./beranda";
-export type { KolomStok, StokField } from "./stock";
+export type { DraftSelStok, KolomStok, StokField } from "./stock";
 export type { KolomAreaKerjaSimpanan, SimpananStok } from "./stockStorage";
 export type { AbsensiMekanik, JadwalPembukuan } from "./pembukuan";
 export type { ArsipTransaksi, KategoriArsip } from "./arsip";

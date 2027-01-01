@@ -38,6 +38,9 @@ interface UseTabelbasePanelOptions {
   onPartsOrderListChange?: Dispatch<SetStateAction<PartOrder[]>>;
   /** Penerbitan tabel atas Stock Barang ke halaman Beranda. */
   onTerbitkanBeranda?: (parts: Part[], columns: BerandaColumn[]) => void;
+  /** Draft sel area kerja; disimpan di App agar bertahan saat pindah menu. */
+  draftSel?: Record<string, RestockCellChange>;
+  onDraftSelChange?: (next: Record<string, RestockCellChange>) => void;
 }
 
 /** Operasi bisnis Tabelbase di atas state dan efek yang terpisah. */
@@ -47,6 +50,8 @@ export function useTabelbasePanel({
   partsOrderList: controlledPartsOrderList,
   onPartsOrderListChange,
   onTerbitkanBeranda,
+  draftSel: draftSelAwal,
+  onDraftSelChange,
 }: UseTabelbasePanelOptions = {}) {
   const state = useTabelbaseState({
     partsMaster: controlledPartsMaster,
@@ -55,8 +60,11 @@ export function useTabelbasePanel({
     onPartsOrderListChange,
   });
   // Draft sel disimpan di ref agar aksi Apply selalu membaca nilai terbaru,
-  // termasuk saat blur dan klik tombol terjadi berurutan.
-  const restockCellChangesRef = useRef<Record<string, RestockCellChange>>({});
+  // termasuk saat blur dan klik tombol terjadi berurutan. Nilai awalnya
+  // diambil dari App supaya draft tetap hidup saat panel dibuka ulang.
+  const restockCellChangesRef = useRef<Record<string, RestockCellChange>>({
+    ...(draftSelAwal ?? {}),
+  });
   const {
     activeMain,
     mechanicsMaster,
@@ -89,11 +97,17 @@ export function useTabelbasePanel({
     partsOrderListRef.current = partsOrderList;
   }, [partsOrderList]);
 
+  /** Menulis draft sel ke ref sekaligus memberi tahu App. */
+  const setDraftSel = (next: Record<string, RestockCellChange>) => {
+    restockCellChangesRef.current = next;
+    onDraftSelChange?.(next);
+  };
+
   const ubahRestockCell = (change: RestockCellChange) => {
-    restockCellChangesRef.current = {
+    setDraftSel({
       ...restockCellChangesRef.current,
       [change.key]: change,
-    };
+    });
   };
 
   const hapusKolomRestock = (columnId: string) => {
@@ -101,7 +115,7 @@ export function useTabelbasePanel({
     Object.entries(next).forEach(([key, change]) => {
       if (change.columnId === columnId) delete next[key];
     });
-    restockCellChangesRef.current = next;
+    setDraftSel(next);
   };
 
   const hapusDraftRestock = (rowKey: string) => {
@@ -109,7 +123,7 @@ export function useTabelbasePanel({
     Object.entries(next).forEach(([key, change]) => {
       if (change.rowKey === rowKey) delete next[key];
     });
-    restockCellChangesRef.current = next;
+    setDraftSel(next);
   };
 
   const bacaDraftRestock = (order: PartOrder, part?: Part) => {
@@ -578,6 +592,15 @@ export function useTabelbasePanel({
     showToast(`Servis ${item.nopol} selesai!`);
   };
 
+  /** Batal: bersihkan seluruh draft area kerja (baris dan edit sel). */
+  const bersihkanDraftAreaKerja = () => {
+    setDraftSel({});
+    partsOrderListRef.current = [];
+    setPartsOrderList([]);
+    setSelectedBottomId(null);
+    setSelectedTopId(null);
+  };
+
   /** Jumlah draft area kerja yang belum masuk tabel atas. */
   const hitungDraftTertunda = () => {
     const barisKosong = new Set(
@@ -685,7 +708,7 @@ export function useTabelbasePanel({
       });
     });
 
-    restockCellChangesRef.current = {};
+    setDraftSel({});
     partsOrderListRef.current = hasil;
     setPartsOrderList(hasil);
     return { orders: hasil, dibuang };
@@ -695,6 +718,7 @@ export function useTabelbasePanel({
     ...state,
     simpanModal,
     bekukanDraftAreaKerja,
+    bersihkanDraftAreaKerja,
     cloneStockRow,
     tambahBarisBaru,
     ubahRestockCell,

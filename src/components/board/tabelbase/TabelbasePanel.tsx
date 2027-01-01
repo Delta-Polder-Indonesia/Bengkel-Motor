@@ -1,12 +1,12 @@
 import {
   useCallback,
-  useRef,
   useState,
   type Dispatch,
   type SetStateAction,
 } from "react";
 import type {
   BerandaColumn,
+  DraftSelStok,
   KolomAreaKerjaSimpanan,
   Part,
   PartOrder,
@@ -32,8 +32,14 @@ interface TabelbasePanelProps {
     orders: PartOrder[];
     skemaAreaKerja: KolomAreaKerjaSimpanan[];
   }) => boolean;
-  /** Skema area kerja yang terakhir disimpan, dipulihkan saat panel dibuka. */
-  skemaAwalAreaKerja?: KolomAreaKerjaSimpanan[];
+  /** Skema kolom area kerja; disimpan di App agar bertahan saat pindah menu. */
+  skemaAreaKerja?: KolomAreaKerjaSimpanan[];
+  onSkemaAreaKerjaChange?: (skema: KolomAreaKerjaSimpanan[]) => void;
+  /** Draft sel area kerja; disimpan di App agar bertahan saat pindah menu. */
+  draftSel?: Record<string, DraftSelStok>;
+  onDraftSelChange?: (next: Record<string, DraftSelStok>) => void;
+  /** Batal: sinkronkan tabel atas dengan data yang ada di Beranda. */
+  onBatalKeBeranda?: () => number;
 }
 
 /** TabelbasePanel existing untuk nav Tambah Produk. */
@@ -44,7 +50,11 @@ export function TabelbasePanel({
   onPartsOrderListChange,
   onStockPublished,
   onSimpanStok,
-  skemaAwalAreaKerja,
+  skemaAreaKerja = [],
+  onSkemaAreaKerjaChange,
+  draftSel,
+  onDraftSelChange,
+  onBatalKeBeranda,
 }: TabelbasePanelProps = {}) {
   const panel = useTabelbasePanel({
     partsMaster: controlledPartsMaster,
@@ -52,27 +62,28 @@ export function TabelbasePanel({
     partsOrderList: controlledPartsOrderList,
     onPartsOrderListChange,
     onTerbitkanBeranda: onStockPublished,
+    draftSel,
+    onDraftSelChange,
   });
-  // Skema area kerja yang sudah di-push ke tabel atas. Draft skema terbaru
-  // disimpan di ref agar aksi baca nilai terbaru tanpa render tambahan.
-  const [appliedRestockColumns, setAppliedRestockColumns] = useState<
-    RestockColumnSnapshot[] | null
-  >(() => (skemaAwalAreaKerja && skemaAwalAreaKerja.length > 0 ? skemaAwalAreaKerja : null));
-  const stockColumnDraftRef = useRef<RestockColumnSnapshot[] | null>(null);
   const [applyRevision, setApplyRevision] = useState(0);
+  // Skema kolom area kerja dimiliki App supaya tidak hilang saat pindah menu.
+  const appliedRestockColumns: RestockColumnSnapshot[] = skemaAreaKerja;
 
-  const ubahRestockColumns = useCallback((columns: RestockColumnSnapshot[]) => {
-    stockColumnDraftRef.current = columns.map((column) => ({ ...column }));
-  }, []);
+  const ubahRestockColumns = useCallback(
+    (columns: RestockColumnSnapshot[]) => {
+      onSkemaAreaKerjaChange?.(columns.map((column) => ({ ...column })));
+    },
+    [onSkemaAreaKerjaChange],
+  );
 
-  /** Simpan skema area kerja; kolom tambahan pengguna ikut terbawa ke Beranda. */
-  const simpanSkemaAreaKerja = (): RestockColumnSnapshot[] => {
-    const draft = stockColumnDraftRef.current;
-    if (!draft) return appliedRestockColumns ?? [];
-    const snapshot = draft.map((column) => ({ ...column }));
-    setAppliedRestockColumns(snapshot);
-    return snapshot;
-  };
+  /** Snapshot skema area kerja terbaru (kolom tambahan ikut ke Beranda). */
+  const simpanSkemaAreaKerja = (): RestockColumnSnapshot[] =>
+    appliedRestockColumns.map((column) => ({ ...column }));
+
+  // Edit sel yang dipulihkan saat panel dibuka kembali setelah pindah menu.
+  const restoredCellEdits: Record<string, string> = Object.fromEntries(
+    Object.entries(draftSel ?? {}).map(([key, change]) => [key, change.value]),
+  );
 
   const handleAddBottom = () => {
     if (panel.activeMain !== "stok") {
@@ -117,6 +128,21 @@ export function TabelbasePanel({
       tersimpan
         ? `Disimpan di memori browser: ${hasil.orders.length} baris area kerja dan ${panel.partsMaster.length} barang tabel atas${hasil.dibuang > 0 ? `; ${hasil.dibuang} baris kosong tidak valid dibuang` : ""}. Belum diterbitkan ke Beranda.`
         : "Gagal menyimpan: memori browser tidak tersedia.",
+    );
+  };
+
+  const handleCancel = () => {
+    if (panel.activeMain !== "stok") {
+      panel.batalSeleksi();
+      return;
+    }
+    // Batal: hapus draft yang belum diterapkan, lalu tabel atas disinkronkan
+    // kembali dengan data yang sekarang tampil di Beranda.
+    panel.bersihkanDraftAreaKerja();
+    setApplyRevision((revision) => revision + 1);
+    const jumlah = onBatalKeBeranda?.() ?? 0;
+    panel.showToast(
+      `Batal: draft area kerja dihapus dan tabel atas disinkronkan dengan Beranda (${jumlah} barang).`,
     );
   };
 
@@ -174,10 +200,11 @@ export function TabelbasePanel({
         onOpenManual={panel.openManualForm}
         onAddRow={panel.tambahBarisBaru}
         onSave={handleSave}
-        onCancel={panel.batalSeleksi}
+        onCancel={handleCancel}
         onApply={handleApply}
         applyLabel={applyLabel}
-        appliedRestockColumns={appliedRestockColumns ?? undefined}
+        appliedRestockColumns={appliedRestockColumns.length > 0 ? appliedRestockColumns : undefined}
+        restoredCellEdits={restoredCellEdits}
         onRestockCellChange={panel.ubahRestockCell}
         onRestockColumnsChange={ubahRestockColumns}
         onRestockColumnDelete={panel.hapusKolomRestock}
