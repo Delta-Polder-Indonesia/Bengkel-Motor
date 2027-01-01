@@ -107,7 +107,9 @@ export function TabelbasePanel({
     onPrint: panel.cetakNota,
   });
 
-  const topColumns = stockTopColumns ?? baseModels.top.columns.map((title, index) => ({
+  // Skema kasir yang diterbitkan ke Beranda mengikuti area kerja bawah,
+  // bukan skema tampilan tabel atas.
+  const publishedColumns = stockTopColumns ?? baseModels.bottom.columns.map((title, index) => ({
     id: `restock-original-${index}`,
     title,
     sourceIndex: index,
@@ -116,24 +118,10 @@ export function TabelbasePanel({
   useEffect(() => {
     if (!publishStockRef.current) return;
     publishStockRef.current = false;
-    onStockPublished?.(panel.partsMaster, topColumns);
-  }, [applyRevision, onStockPublished, panel.partsMaster, topColumns]);
+    onStockPublished?.(panel.partsMaster, publishedColumns);
+  }, [applyRevision, onStockPublished, panel.partsMaster, publishedColumns]);
 
-  const models = panel.activeMain === "stok" ? {
-    ...baseModels,
-    top: {
-      ...baseModels.top,
-      columns: topColumns.map((column) => column.title),
-      rows: baseModels.top.rows.map((row) => ({
-        ...row,
-        cells: topColumns.map((column) =>
-          column.sourceIndex === null
-            ? row.extraCells?.[column.id] ?? null
-            : row.cells[column.sourceIndex] ?? null,
-        ),
-      })),
-    },
-  } : baseModels;
+  const models = baseModels;
 
   const primaryLabel = panel.activeMain === "mekanik" ? "Cari Mekanik" : panel.activeMain === "stok" ? "Cari Barang" : "Cari Data";
   const addBottomLabel = panel.activeMain === "mekanik" ? "Tugaskan ke Pit" : panel.activeMain === "stok" ? "Tambah Stok" : "Tambah";
@@ -164,7 +152,6 @@ export function TabelbasePanel({
         onCancel={panel.batalSeleksi}
         onApply={handleApply}
         appliedRestockColumns={stockTopColumns ?? undefined}
-        restockTopColumns={panel.activeMain === "stok" ? topColumns : undefined}
         onRestockCellChange={panel.ubahRestockCell}
         onRestockColumnsChange={ubahRestockColumns}
         onRestockColumnDelete={panel.hapusKolomRestock}
