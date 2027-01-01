@@ -61,8 +61,9 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
 - Panel Kasir: tabel barang yang dibeli dengan latar putih. Judul dan
   urutan kolomnya sama persis dengan tabel Beranda (No, Kode Part, Nama
   Sparepart, Merk, Tipe Motor, Kategori, Stok, Harga Jual, Rak, plus kolom
-  tambahan pengguna), lalu ditambah empat kolom transaksi khusus kasir:
-  Jumlah, Satuan, Diskon (%), dan Subtotal + Pajak. Barang masuk dengan **mengklik nama barang di
+  tambahan pengguna), lalu ditambah satu kolom khusus kasir: Jumlah.
+  Bengkel motor ini bebas pajak, jadi tidak ada kolom diskon maupun
+  subtotal + pajak; rincian uang tampil di kalkulator dan nota. Barang masuk dengan **mengklik nama barang di
   Beranda**; tidak ada kolom input barang di panel kasir. Setiap klik
   memunculkan notifikasi singkat, menambah lencana jumlah di menu Kasir,
   dan klik nama yang sama menambah qty baris. Panel kanan berisi kalkulator kembalian tunai (total
@@ -70,7 +71,8 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
   qty/hapus item/reset, serta keypad angka), dan footer berisi ringkasan
   item/qty, pilihan mekanik, biaya jasa servis, subtotal, total, serta
   tombol Bayar. Klik baris memilih item, klik dua kali membuka dialog qty
-  dan diskon; pintasan papan ketik F4, F12, Ctrl+D, panah atas/bawah, dan
+  untuk mengubah jumlah barang; pintasan papan ketik F4, F12, Ctrl+D,
+  panah atas/bawah, dan
   Escape mengikuti prototipe kasir.
 - Panel Tabelbase: sidebar folder/kalender/filter, tabel arsip penjualan,
   toolbar tengah, grafik bulanan, dan modal input nota dari referensi HTML.

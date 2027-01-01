@@ -17,17 +17,19 @@ export interface BarisKasir {
   harga: number;
 }
 
-/** Satu baris tagihan: data barang ditambah jumlah beli dan diskon item. */
+/**
+ * Satu baris tagihan: data barang ditambah jumlah beli. Bengkel motor ini
+ * bebas pajak, jadi tidak ada diskon per item maupun kolom pajak.
+ */
 export interface ItemKasir extends BarisKasir {
   qty: number;
-  diskon: number;
   /** Nilai sel per id kolom Beranda, termasuk kolom tambahan pengguna. */
   cells: Record<string, string>;
 }
 
-/** Kolom khusus transaksi yang ditambahkan setelah kolom Beranda. */
+/** Kolom khusus kasir yang ditambahkan setelah kolom Beranda. */
 export interface KolomTransaksiKasir {
-  id: "qty" | "satuan" | "diskon" | "subtotal";
+  id: "qty";
   judul: string;
   /** Perataan isi sel dan judul kolom. */
   rata: "kiri" | "tengah" | "kanan";
@@ -98,7 +100,7 @@ function selBeranda(barang: BarangBeranda): Record<string, string> {
   return sel;
 }
 
-/** Ubah baris Beranda menjadi satu baris tagihan kasir (qty 1, tanpa diskon). */
+/** Ubah baris Beranda menjadi satu baris tagihan kasir dengan jumlah awal 1. */
 export function itemKasirDariBeranda(barang: BarangBeranda): ItemKasir {
   return {
     kode: barang.kode,
@@ -107,7 +109,6 @@ export function itemKasirDariBeranda(barang: BarangBeranda): ItemKasir {
     satuan: satuanDariBeranda(barang),
     harga: barang.harga,
     qty: 1,
-    diskon: 0,
     cells: selBeranda(barang),
   };
 }
@@ -116,18 +117,13 @@ export function itemKasirDariBeranda(barang: BarangBeranda): ItemKasir {
 export const TANPA_SERVIS = "Tanpa Servis";
 
 /**
- * Empat kolom khusus transaksi yang ditambahkan SETELAH kolom Beranda.
- * Kolom 1-9 (No sampai Rak) tidak ditulis di sini: judulnya dibaca langsung
- * dari SKEMA_STOK lewat `KOLOM_BERANDA_AWAL`, jadi tidak mungkin berbeda
- * dengan tabel Beranda. Judul di bawah ini memakai ejaan Indonesia yang
- * sama dengan kolom lain (bukan singkatan "Qty"/"Disc%"/"Tax" warisan
- * prototipe HTML).
+ * Kolom khusus kasir yang ditambahkan SETELAH kolom Beranda. Hanya "Jumlah"
+ * yang perlu tampil: bengkel motor ini bebas pajak, sehingga tidak ada
+ * kolom Diskon maupun Subtotal + Pajak. Kolom 1-9 (No sampai Rak) tidak
+ * ditulis di sini karena judulnya dibaca dari skema Beranda.
  */
 export const kolomTransaksiKasir: KolomTransaksiKasir[] = [
-  { id: "qty", judul: "Jumlah", rata: "tengah", lebar: "66px" },
-  { id: "satuan", judul: "Satuan", rata: "tengah", lebar: "66px" },
-  { id: "diskon", judul: "Diskon (%)", rata: "kanan", lebar: "92px" },
-  { id: "subtotal", judul: "Subtotal + Pajak", rata: "kanan", lebar: "132px" },
+  { id: "qty", judul: "Jumlah", rata: "tengah", lebar: "70px" },
 ];
 
 export const aksiKasir: AksiKasir[] = [
@@ -153,13 +149,6 @@ export const tombolKeypadKasir: TombolKeypadKasir[] = [
   { id: "angka-0", label: "0", nilai: "0" },
   { id: "angka-000", label: "000", nilai: "000" },
 ];
-
-/**
- * Tarif pajak sementara untuk kolom Subtotal+Tax. Nilai ini bukan data
- * bengkel: pengaturan pajak resmi nanti dibaca dari menu Sistem
- * (sub-tab "Pengaturan Pajak") dan dikirim sebagai prop `pajak`.
- */
-export const PAJAK_KASIR = 0.11;
 
 /**
  * Identitas pada nota. Satu-satunya sumber teks nota supaya tidak ada

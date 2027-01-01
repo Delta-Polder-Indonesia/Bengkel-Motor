@@ -1,6 +1,5 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import {
-  PAJAK_KASIR,
   TANPA_SERVIS,
   type BerandaColumn,
   type IdAksiKasir,
@@ -22,7 +21,6 @@ import styles from "./KasirPanel.module.css";
 
 interface ModalQty {
   qty: string;
-  diskon: string;
 }
 
 interface PratinjauStruk {
@@ -42,8 +40,6 @@ interface KasirPanelProps {
   kolomBeranda?: BerandaColumn[];
   /** Nama mekanik dari master data (tanpa "Tanpa Servis"). */
   daftarMekanik?: string[];
-  /** Tarif pajak aktif; sementara memakai PAJAK_KASIR sampai ada pengaturan. */
-  pajak?: number;
 }
 
 /**
@@ -59,7 +55,6 @@ export function KasirPanel({
   onKeranjangChange,
   kolomBeranda,
   daftarMekanik = [],
-  pajak = PAJAK_KASIR,
 }: KasirPanelProps = {}) {
   const keranjang = keranjangApp;
   const [indeksTerpilihState, setIndeksTerpilihState] = useState(0);
@@ -77,8 +72,8 @@ export function KasirPanel({
   const [pesan, setPesan] = useState<string | null>(null);
 
   const pilihanMekanik = [TANPA_SERVIS, ...daftarMekanik];
-  const subtotal = hitungSubtotal(keranjang, pajak);
-  const total = hitungTotal(keranjang, jasaServis, pajak);
+  const subtotal = hitungSubtotal(keranjang);
+  const total = hitungTotal(keranjang, jasaServis);
   const totalQty = hitungTotalQty(keranjang);
 
   const hapusItemTerpilih = () => {
@@ -100,25 +95,19 @@ export function KasirPanel({
       return;
     }
     setIndeksTerpilih(indeks);
-    setModalQty({ qty: String(item.qty), diskon: String(item.diskon) });
+    setModalQty({ qty: String(item.qty) });
   };
 
   const terapkanQty = () => {
     if (!modalQty) return;
     const qtyBaru = Number.parseInt(modalQty.qty, 10);
-    const diskonBaru = Number.parseFloat(modalQty.diskon.replace(",", "."));
     if (!Number.isFinite(qtyBaru) || qtyBaru <= 0) {
-      setPesan("Jumlah qty harus lebih dari nol.");
+      setPesan("Jumlah barang harus lebih dari nol.");
       return;
     }
-    const diskonAman = Number.isFinite(diskonBaru)
-      ? Math.min(100, Math.max(0, diskonBaru))
-      : 0;
     setKeranjang(
       keranjang.map((item, indeks) =>
-        indeks === indeksTerpilih
-          ? { ...item, qty: qtyBaru, diskon: diskonAman }
-          : item,
+        indeks === indeksTerpilih ? { ...item, qty: qtyBaru } : item,
       ),
     );
     setModalQty(null);
@@ -159,7 +148,6 @@ export function KasirPanel({
         tunai,
         mekanik,
         status: "ESTIMASI / CETAK ULANG",
-        pajak,
       }),
       jenis: "estimasi",
     });
@@ -184,7 +172,6 @@ export function KasirPanel({
         tunai,
         mekanik,
         status: "LUNAS",
-        pajak,
       }),
       jenis: "lunas",
     });
@@ -269,7 +256,6 @@ export function KasirPanel({
         <KasirTagihan
           keranjang={keranjang}
           kolomBeranda={kolomBeranda}
-          pajak={pajak}
           indeksTerpilih={indeksTerpilih}
           onPilihBaris={setIndeksTerpilih}
           onUbahQty={bukaModalQty}
@@ -299,7 +285,7 @@ export function KasirPanel({
 
       {modalQty ? (
         <KasirModal
-          judul="UBAH JUMLAH / QTY (F4)"
+          judul="UBAH JUMLAH BARANG (F4)"
           lebar={330}
           onTutup={() => setModalQty(null)}
           aksi={
@@ -327,7 +313,7 @@ export function KasirPanel({
               : "Baris tagihan"}
           </div>
           <label className={styles.barisIsian}>
-            <span>Qty Baru:</span>
+            <span>Jumlah Baru:</span>
             <input
               type="number"
               min={1}
@@ -335,19 +321,6 @@ export function KasirPanel({
               value={modalQty.qty}
               onChange={(event) =>
                 setModalQty({ ...modalQty, qty: event.target.value })
-              }
-            />
-          </label>
-          <label className={styles.barisIsian}>
-            <span>Diskon Item (%):</span>
-            <input
-              type="number"
-              min={0}
-              max={100}
-              className={styles.isianAngka}
-              value={modalQty.diskon}
-              onChange={(event) =>
-                setModalQty({ ...modalQty, diskon: event.target.value })
               }
             />
           </label>
