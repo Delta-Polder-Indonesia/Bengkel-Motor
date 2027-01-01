@@ -25,9 +25,7 @@ export {
 export {
   JUDUL_AREA_KERJA,
   KOLOM_AREA_KERJA,
-  KOLOM_KASIR,
   SKEMA_STOK,
-  URUTAN_KASIR,
   indeksAreaKerja,
   nilaiStok,
 } from "./stock";

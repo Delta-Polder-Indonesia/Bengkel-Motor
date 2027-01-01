@@ -47,28 +47,23 @@ interface RestockColumn {
   sourceIndex: number | null;
 }
 
-// Empat kolom identitas barang pada area kerja bawah sengaja dikunci agar
-// skema halaman kasir (Beranda) tetap stabil dan tidak berubah tak sengaja.
-// "No" ikut dikunci karena hanya nomor baris, bukan data yang dapat diedit.
-const LOCKED_HEADERS = new Set([
-  "No",
-  "Kode Part",
-  "Nama Sparepart",
-  "Merk",
-  "Tipe Motor",
-]);
+// Kolom asli area kerja bawah dikunci berdasarkan identitas kolom
+// (sourceIndex), bukan teks judulnya: mengganti judul tidak boleh membuka
+// kunci, dan kolom tambahan yang diberi judul sama tidak ikut terkunci.
+// Terkunci: No, Kode Part, Nama Sparepart, Merk, Tipe Motor.
+const LOCKED_SOURCE_INDICES = new Set([0, 1, 2, 3, 4]);
 
-// Kolom yang selnya tidak boleh diedit: nomor baris milik tabel.
-const READ_ONLY_HEADERS = new Set(["No"]);
+// Kolom asli nomor 0 ("No") hanya nomor baris sehingga selnya read-only.
+const READ_ONLY_SOURCE_INDEX = 0;
 
 const isBottomHeaderLocked = (column: RestockColumn | undefined) => {
-  if (!column) return false;
-  return LOCKED_HEADERS.has(column.title);
+  if (!column || column.sourceIndex === null) return false;
+  return LOCKED_SOURCE_INDICES.has(column.sourceIndex);
 };
 
 const isBottomCellReadOnly = (column: RestockColumn | undefined) => {
-  if (!column) return false;
-  return READ_ONLY_HEADERS.has(column.title);
+  if (!column || column.sourceIndex === null) return false;
+  return column.sourceIndex === READ_ONLY_SOURCE_INDEX;
 };
 
 interface MenuPosition {
@@ -486,7 +481,7 @@ export const TabelbaseDataTable = forwardRef<TabelbaseDataTableHandle, Tabelbase
     if (!column || isBottomHeaderLocked(column)) return;
 
     const nama = value.replace(/\r?\n|\r/g, "").trim();
-    if (nama && !LOCKED_HEADERS.has(nama)) {
+    if (nama) {
       const nextColumns = columns.map((item) =>
         item.id === id ? { ...item, title: nama } : item,
       );

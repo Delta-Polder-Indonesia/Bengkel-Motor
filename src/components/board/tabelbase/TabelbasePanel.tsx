@@ -105,6 +105,9 @@ export function TabelbasePanel({
     onDeleteBottom: panel.hapusBarisBawah,
     onFinishService: panel.selesaikanServis,
     onPrint: panel.cetakNota,
+    stockExtraColumns: (appliedRestockColumns ?? []).filter(
+      (kolom) => kolom.sourceIndex === null,
+    ),
   });
 
   const primaryLabel = panel.activeMain === "mekanik" ? "Cari Mekanik" : panel.activeMain === "stok" ? "Cari Barang" : "Cari Data";

@@ -46,10 +46,11 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
   disembunyikan; pencarian barang berada di panel Beranda sendiri.
 - Area konten Beranda (halaman kasir): form pencarian sparepart (kategori,
   merk, tipe motor, nama/kode barang) di bagian atas dan tabel inventaris
-  (Kode Part, Nama Sparepart, Merk, Tipe Motor, Harga Jual, Stok) di bawah.
-  Beranda bukan katalog terpisah: baris dan nilainya berasal dari tabel atas
-  tab Stok Barang (Tambah produk), sehingga data yang tampil di Beranda sama
-  dengan data yang sedang direview di tabel atas.
+  dengan kolom yang sama seperti tabel atas Stok Barang: No, Kode Part,
+  Nama Sparepart, Merk, Tipe Motor, Kategori, Stok, Harga Jual, Rak.
+  Beranda bukan katalog terpisah: baris, kolom, dan nilainya berasal dari
+  tabel atas tab Stok Barang (Tambah produk), termasuk kolom tambahan
+  buatan pengguna.
 - Panel Pembukuan: dialog absensi mekanik, daftar nama harian di panel kiri,
   dan tabel jadwal 10 kolom. Memilih nama menampilkan pekerjaan personal
   mekanik tersebut di panel kanan. Saat ada absensi, tombol absensi mengisi
