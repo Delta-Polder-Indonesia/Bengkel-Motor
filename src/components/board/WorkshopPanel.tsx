@@ -13,6 +13,10 @@ interface WorkshopPanelProps {
   onKataKunciChange: (value: string) => void;
   barang?: BarangBeranda[];
   columns?: BerandaColumn[];
+  /** Klik nama barang menambahkan barang ke tabel kasir. */
+  onTambahKeKasir?: (barang: BarangBeranda) => void;
+  /** Jumlah barang yang sudah menunggu di tabel kasir. */
+  jumlahKasir?: number;
 }
 
 /** Beranda: pencarian harga dan stok sparepart bengkel. */
@@ -21,6 +25,8 @@ export function WorkshopPanel({
   onKataKunciChange,
   barang = [],
   columns = KOLOM_BERANDA_AWAL,
+  onTambahKeKasir,
+  jumlahKasir = 0,
 }: WorkshopPanelProps) {
   const [kategori, setKategori] = useState("");
   const [merk, setMerk] = useState("");
@@ -131,12 +137,18 @@ export function WorkshopPanel({
             columns={columns}
             selectedCode={kodeTerpilih}
             onSelect={pilihBarang}
+            onTambahKeKasir={onTambahKeKasir}
           />
         </div>
 
         <div
           className={`${styles.footerBar} ${itemTerpilih ? "" : styles.footerBarEmpty}`}
         >
+          <div className={styles.petunjukKasir}>
+            {jumlahKasir > 0
+              ? `${jumlahKasir} barang di tabel Kasir. Klik nama barang untuk menambah.`
+              : "Klik nama barang untuk memasukkannya ke tabel Kasir."}
+          </div>
           <div
             className={`${styles.highlightPriceBox} ${itemTerpilih ? "" : styles.previewHidden}`}
             aria-hidden={!itemTerpilih}

@@ -59,14 +59,17 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
   lebar panel dan berada di bawahnya. Absensi disimpan sementara di state
   panel; nama dan hasil pekerjaan contoh hanya untuk pratinjau desain.
 - Panel Kasir: tabel barang yang dibeli (No, Kode Part, Nama Barang,
-  Kategori, Qty, Satuan, Harga, Disc%, Subtotal+Tax) dengan input cepat
-  sparepart di atasnya, kalkulator kembalian tunai di kolom kanan (total
+  Kategori, Qty, Satuan, Harga, Disc%, Subtotal+Tax) dengan latar putih.
+  Barang masuk ke tabel ini dengan **mengklik nama barang di Beranda**;
+  tidak ada kolom input barang di panel kasir. Klik nama yang sama lagi
+  menambah qty baris, dan footer Beranda menampilkan jumlah barang yang
+  sudah menunggu di kasir. Panel kanan berisi kalkulator kembalian tunai (total
   tagihan, input tunai, aksi cepat print nota/buka laci/uang pas/edit
   qty/hapus item/reset, serta keypad angka), dan footer berisi ringkasan
   item/qty, pilihan mekanik, biaya jasa servis, subtotal, total, serta
   tombol Bayar. Klik baris memilih item, klik dua kali membuka dialog qty
-  dan diskon; pintasan papan ketik F1, F4, F12, Ctrl+D, panah atas/bawah,
-  dan Escape mengikuti prototipe kasir.
+  dan diskon; pintasan papan ketik F4, F12, Ctrl+D, panah atas/bawah, dan
+  Escape mengikuti prototipe kasir.
 - Panel Tabelbase: sidebar folder/kalender/filter, tabel arsip penjualan,
   toolbar tengah, grafik bulanan, dan modal input nota dari referensi HTML.
 - Panel Tambah Produk (panel Tabelbase existing): tab Mekanik, Servis, Transaksi,

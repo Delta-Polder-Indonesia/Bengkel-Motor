@@ -6,6 +6,8 @@ interface BerandaStockTableProps {
   columns: BerandaColumn[];
   selectedCode: string | null;
   onSelect: (item: BarangBeranda) => void;
+  /** Klik nama barang menambahkan barang tersebut ke tabel kasir. */
+  onTambahKeKasir?: (item: BarangBeranda) => void;
 }
 
 const DEFAULT_COLUMN_WEIGHT = 0.12;
@@ -24,6 +26,7 @@ export function BerandaStockTable({
   columns,
   selectedCode,
   onSelect,
+  onTambahKeKasir,
 }: BerandaStockTableProps) {
   const totalWeight = columns.reduce((total, column) => total + columnWeight(column), 0);
 
@@ -91,15 +94,24 @@ export function BerandaStockTable({
                           ? styles.priceCell
                           : undefined;
                     return (
-                      <td
-                        key={column.id}
-                        role="cell"
-                        className={cellClass}
-                        title={column.field === "name" ? value : undefined}
-                      >
-                        {column.field === "code"
-                          ? <span className={styles.kodeBadge}>{value}</span>
-                          : value}
+                      <td key={column.id} role="cell" className={cellClass}>
+                        {column.field === "name" ? (
+                          <button
+                            type="button"
+                            className={styles.tombolNama}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              onSelect(item);
+                              onTambahKeKasir?.(item);
+                            }}
+                          >
+                            {value}
+                          </button>
+                        ) : column.field === "code" ? (
+                          <span className={styles.kodeBadge}>{value}</span>
+                        ) : (
+                          value
+                        )}
                       </td>
                     );
                   })}

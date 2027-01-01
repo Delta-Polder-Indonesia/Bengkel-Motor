@@ -162,3 +162,29 @@
     transition: none;
   }
 }
+
+/* Nama barang adalah tombol: klik nama = masukkan ke tabel kasir. */
+.tombolNama {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #1d4ed8;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tombolNama:hover {
+  text-decoration: underline;
+}
+
+.tombolNama:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}

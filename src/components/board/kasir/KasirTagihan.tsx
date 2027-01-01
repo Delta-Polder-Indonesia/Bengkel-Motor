@@ -1,8 +1,7 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { formatNominal, subtotalBaris } from "./kasir.utils";
 import {
   kolomTagihanKasir,
-  katalogKasirContoh,
   type ItemKasir,
   type KolomTagihanKasir,
 } from "../../../data";
@@ -17,36 +16,20 @@ const KELAS_RATA: Record<KolomTagihanKasir["rata"], string | undefined> = {
 interface KasirTagihanProps {
   keranjang: ItemKasir[];
   indeksTerpilih: number;
-  onTambah: (kode: string) => void;
   onPilihBaris: (indeks: number) => void;
   onUbahQty: (indeks: number) => void;
 }
 
 /**
- * Tabel tagihan kasir (kolom kiri) beserta baris input cepat di atasnya.
- * Memilih sparepart pada dropdown langsung menambahkannya ke tagihan,
- * sama seperti prototipe kasir.
+ * Tabel tagihan kasir (kolom kiri). Barang masuk ke daftar ini dengan
+ * mengklik nama barang di Beranda, bukan dari input di panel kasir.
  */
 export function KasirTagihan({
   keranjang,
   indeksTerpilih,
-  onTambah,
   onPilihBaris,
   onUbahQty,
 }: KasirTagihanProps) {
-  const selectRef = useRef<HTMLSelectElement>(null);
-
-  // F1 memfokuskan dropdown pencarian barang, seperti prototipe.
-  useEffect(() => {
-    const padaTombol = (event: KeyboardEvent) => {
-      if (event.key !== "F1") return;
-      event.preventDefault();
-      selectRef.current?.focus();
-    };
-    window.addEventListener("keydown", padaTombol);
-    return () => window.removeEventListener("keydown", padaTombol);
-  }, []);
-
   const isiKolom = (
     kolom: KolomTagihanKasir,
     item: ItemKasir,
@@ -77,40 +60,10 @@ export function KasirTagihan({
   };
 
   return (
-    <section className={styles.wadahTabel} aria-label="Daftar barang yang dibeli">
-      <div className={styles.barisCepat}>
-        <label className={styles.labelCepat} htmlFor="kasir-pilih-barang">
-          TAMBAH BARANG (F1):
-        </label>
-        <select
-          id="kasir-pilih-barang"
-          ref={selectRef}
-          className={styles.pilihBarang}
-          value=""
-          onChange={(event) => {
-            const kode = event.target.value;
-            if (kode) onTambah(kode);
-          }}
-        >
-          <option value="">-- Pilih Sparepart yang Dibeli --</option>
-          {katalogKasirContoh.map((item) => (
-            <option key={item.kode} value={item.kode}>
-              {`${item.kode} - ${item.nama} (Rp ${formatNominal(item.harga)})`}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          className={styles.tombolTambah}
-          onClick={() => {
-            const kode = selectRef.current?.value ?? "";
-            if (kode) onTambah(kode);
-          }}
-        >
-          + Tambah
-        </button>
-      </div>
-
+    <section
+      className={styles.wadahTabel}
+      aria-label="Daftar barang yang dibeli"
+    >
       <div className={styles.gulirTabel}>
         <table className={styles.tabel}>
           <colgroup>
@@ -121,11 +74,7 @@ export function KasirTagihan({
           <thead>
             <tr>
               {kolomTagihanKasir.map((kolom) => (
-                <th
-                  key={kolom.id}
-                  scope="col"
-                  className={KELAS_RATA[kolom.rata]}
-                >
+                <th key={kolom.id} scope="col" className={KELAS_RATA[kolom.rata]}>
                   {kolom.judul}
                 </th>
               ))}
@@ -135,7 +84,8 @@ export function KasirTagihan({
             {keranjang.length === 0 ? (
               <tr className={styles.barisKosong}>
                 <td colSpan={kolomTagihanKasir.length}>
-                  Belum ada barang. Pilih sparepart pada daftar di atas.
+                  Belum ada barang. Klik nama barang di Beranda untuk
+                  memasukkannya ke tabel kasir.
                 </td>
               </tr>
             ) : (

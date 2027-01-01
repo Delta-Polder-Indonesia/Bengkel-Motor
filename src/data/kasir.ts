@@ -1,11 +1,11 @@
 /**
- * Data halaman Kasir (POS): katalog contoh, kolom tagihan, tombol keypad,
- * dan aksi cepat kalkulator.
+ * Data halaman Kasir (POS): kolom tagihan, tombol keypad, aksi cepat
+ * kalkulator, dan pemetaan barang Beranda menjadi baris tagihan.
  *
- * Catatan integrasi: katalog di bawah masih data contoh untuk pratinjau
- * tata letak. Penyambungan ke master Stok Barang dan proses pembayaran
- * dikerjakan bertahap pada tahap berikutnya.
+ * Barang masuk ke kasir dengan mengklik nama barang di Beranda, sehingga
+ * sumber datanya sama dengan tabel yang diterbitkan ke Beranda.
  */
+import type { BarangBeranda } from "./beranda";
 import { mekanikMasterContoh } from "./tabelbase";
 
 /** Satu baris katalog sparepart yang bisa dijual di kasir. */
@@ -58,15 +58,25 @@ export interface TombolKeypadKasir {
   jenis?: "hapus";
 }
 
-export const katalogKasirContoh: ItemKatalogKasir[] = [
-  { kode: "OLI-001", nama: "OLI AHM MPX2 0.8L", kategori: "PART", satuan: "BTL", harga: 54000 },
-  { kode: "OLI-002", nama: "OLI GARDAN / TRANSMISI MATIC", kategori: "PART", satuan: "BTL", harga: 18000 },
-  { kode: "PRT-001", nama: "KAMPAS REM DEPAN CAKRAM", kategori: "PART", satuan: "SET", harga: 48000 },
-  { kode: "PRT-002", nama: "V-BELT + ROLLER KIT ORIGINAL", kategori: "PART", satuan: "SET", harga: 145000 },
-  { kode: "PRT-003", nama: "BUSI NGK CPR9EA-9", kategori: "PART", satuan: "PCS", harga: 22000 },
-  { kode: "PRT-004", nama: "FILTER UDARA MATIC", kategori: "PART", satuan: "PCS", harga: 42000 },
-  { kode: "PRT-005", nama: "AKI KERING GTZ5S 12V", kategori: "PART", satuan: "PCS", harga: 210000 },
-];
+/** Satuan diambil dari teks stok Beranda, mis. "8 pcs" menjadi "pcs". */
+export function satuanDariBeranda(barang: BarangBeranda): string {
+  const teksStok = barang.cells?.["stok-stock"] ?? "";
+  const cocok = teksStok.match(/\d[\d.,]*\s*([A-Za-z]+)/);
+  return cocok ? cocok[1] : "pcs";
+}
+
+/** Ubah baris Beranda menjadi satu baris tagihan kasir (qty 1, tanpa diskon). */
+export function itemKasirDariBeranda(barang: BarangBeranda): ItemKasir {
+  return {
+    kode: barang.kode,
+    nama: barang.nama,
+    kategori: barang.kategori,
+    satuan: satuanDariBeranda(barang),
+    harga: barang.harga,
+    qty: 1,
+    diskon: 0,
+  };
+}
 
 /** Pilihan mekanik pada footer; "Tanpa Servis" berarti tanpa biaya jasa. */
 export const TANPA_SERVIS = "Tanpa Servis";

@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import {
-  katalogKasirContoh,
   mekanikKasirContoh,
   TANPA_SERVIS,
   type IdAksiKasir,
@@ -31,17 +30,35 @@ interface PratinjauStruk {
   jenis: "estimasi" | "lunas";
 }
 
+interface KasirPanelProps {
+  /**
+   * Baris tagihan milik App supaya nama barang yang diklik di Beranda bisa
+   * langsung masuk ke tabel kasir walau panel kasir sedang tidak dibuka.
+   */
+  keranjang?: ItemKasir[];
+  onKeranjangChange?: Dispatch<SetStateAction<ItemKasir[]>>;
+}
+
 /**
  * Halaman Kasir (POS): daftar barang yang dibeli di kiri, kalkulator
  * kembalian tunai di kanan, dan ringkasan pembayaran di footer.
  *
- * Tahap ini masih memakai katalog contoh dan belum menyambung ke master
- * Stok Barang, Pembukuan, maupun Beranda; penyambungannya dikerjakan
- * bertahap setelah tata letak disepakati.
+ * Barang masuk ke tagihan lewat klik nama barang di Beranda. Tahap ini
+ * belum menyambung ke master Stok Barang, Pembukuan, maupun penyimpanan
+ * transaksi; penyambungannya dikerjakan bertahap.
  */
-export function KasirPanel() {
-  const [keranjang, setKeranjang] = useState<ItemKasir[]>([]);
-  const [indeksTerpilih, setIndeksTerpilih] = useState(0);
+export function KasirPanel({
+  keranjang: keranjangApp = [],
+  onKeranjangChange,
+}: KasirPanelProps = {}) {
+  const keranjang = keranjangApp;
+  const [indeksTerpilihState, setIndeksTerpilihState] = useState(0);
+  const indeksTerpilih = Math.min(
+    indeksTerpilihState,
+    Math.max(0, keranjang.length - 1),
+  );
+  const setIndeksTerpilih = setIndeksTerpilihState;
+  const setKeranjang = (next: ItemKasir[]) => onKeranjangChange?.(next);
   const [tunai, setTunai] = useState(0);
   const [mekanik, setMekanik] = useState<string>(
     mekanikKasirContoh[0] ?? TANPA_SERVIS,
@@ -55,26 +72,11 @@ export function KasirPanel() {
   const total = hitungTotal(keranjang, jasaServis);
   const totalQty = hitungTotalQty(keranjang);
 
-  const tambahBarang = (kode: string) => {
-    const katalog = katalogKasirContoh.find((item) => item.kode === kode);
-    if (!katalog) return;
-    const posisi = keranjang.findIndex((item) => item.kode === kode);
-    if (posisi >= 0) {
-      setKeranjang(
-        keranjang.map((item, indeks) =>
-          indeks === posisi ? { ...item, qty: item.qty + 1 } : item,
-        ),
-      );
-      setIndeksTerpilih(posisi);
-      return;
-    }
-    setKeranjang([...keranjang, { ...katalog, qty: 1, diskon: 0 }]);
-    setIndeksTerpilih(keranjang.length);
-  };
-
   const hapusItemTerpilih = () => {
     if (keranjang.length === 0) {
-      setPesan("Belum ada barang pada daftar tagihan.");
+      setPesan(
+        "Belum ada barang pada daftar tagihan. Klik nama barang di Beranda untuk menambahkannya.",
+      );
       return;
     }
     const sisa = keranjang.filter((_, indeks) => indeks !== indeksTerpilih);
@@ -250,7 +252,6 @@ export function KasirPanel() {
         <KasirTagihan
           keranjang={keranjang}
           indeksTerpilih={indeksTerpilih}
-          onTambah={tambahBarang}
           onPilihBaris={setIndeksTerpilih}
           onUbahQty={bukaModalQty}
         />
