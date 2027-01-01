@@ -14,21 +14,23 @@ masih berupa **data contoh**, bukan data bengkel nyata.
   toolbar tengah, grafik bulanan, dan modal input transaksi.
 - **Panel existing Tambah Produk** memuat tabel atas dan panel bawah untuk data
   mekanik, servis, stok, dan sistem.
-- **Tabel atas** menampilkan data aktif yang dapat dipilih pengguna.
-- **Panel bawah** digunakan untuk menambah atau mengedit data yang berasal
-  dari tabel atas. Judul kolomnya mengikuti skema data tabel atas (No, Kode
-  Part, Nama Sparepart / Barang, Kategori, Stok, Harga Jual, Rak) sehingga
-  label selalu sesuai dengan isi selnya. Lima header pertama terkunci dan
-  tidak dapat diganti nama maupun dihapus.
+- **Tabel atas** menampilkan master stok (No, Kode Part, Nama Sparepart /
+  Barang, Kategori, Stok, Harga Jual, Rak) yang dapat dipilih pengguna.
+- **Panel bawah** adalah area kerja berbasis skema kasir: Kode Part, Nama
+  Sparepart, Merk, Tipe Motor, Harga Jual, Stok. Empat kolom identitas
+  (Kode Part, Nama Sparepart, Merk, Tipe Motor) sengaja dikunci agar skema
+  halaman kasir tidak berubah tak sengaja; Harga Jual dan Stok bebas
+  diedit dan pengguna dapat menambah kolom sendiri.
 - **Baris kosong** pada panel bawah adalah area input untuk membuat draft
-  barang baru; kolom "No" tetap read-only. Draft baris kosong dikonsumsi oleh
-  tombol **Terapkan** maupun **Tambah Stok**: draft valid diterapkan ke tabel
-  atas, sedangkan draft tidak valid dibuang (perlu diketik ulang).
+  barang baru. Draft baris kosong dikonsumsi oleh tombol **Terapkan**
+  maupun **Tambah Stok**: draft valid diterapkan ke tabel atas, sedangkan
+  draft tidak valid dibuang (perlu diketik ulang).
 - **Tombol Simpan** menyimpan perubahan data di state Tabelbase.
-- **Tombol Terapkan** pada tab **STOK BARANG** menerbitkan seluruh katalog
-  spare part ke Beranda beserta skema kolomnya, sehingga header dan sel data
-  tetap sinkron. Jasa servis tidak diterbitkan ke Beranda; publikasi jasa
-  servis ke Pembukuan belum diimplementasikan.
+- **Tombol Terapkan** pada tab **STOK BARANG** menerapkan draft ke tabel
+  atas lalu menerbitkan katalog spare part ke content Beranda (halaman
+  kasir) beserta skema kolom kasirnya, sehingga kasir mudah mencari nama
+  barang, harga, dan tipe motor. Jasa servis tidak diterbitkan ke Beranda;
+  publikasi jasa servis ke Pembukuan belum diimplementasikan.
 
 ## Alur interaksi yang dicatat
 
@@ -38,8 +40,8 @@ masih berupa **data contoh**, bukan data bengkel nyata.
    bawah ke tabel atas.
 4. Tombol **Simpan** menyimpan perubahan sebelum data diterbitkan.
 5. Tombol **Terapkan** pada tab **STOK BARANG** menerapkan seluruh draft
-   (termasuk baris kosong) ke tabel atas dan meneruskan katalog stok ke
-   Beranda.
+   (termasuk baris kosong) ke tabel atas, lalu meneruskan katalog dan skema
+   kolom kasir ke content Beranda.
 
 ## Catatan implementasi dan mode offline
 
