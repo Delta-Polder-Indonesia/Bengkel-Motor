@@ -89,3 +89,31 @@ jobs:
 
       - name: Typecheck & build
         run: npm run build
+
+      - name: Bundel API
+        run: npm run api:build
+
+  api:
+    name: API, Migrasi & Mode Lokal
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Uji integrasi memakai PostgreSQL tertanam (embedded-postgres), jadi
+      # tidak perlu service database terpisah di runner.
+      - name: Uji integrasi API dan migrasi
+        run: npm run uji:api
+
+      - name: Uji regresi mode lokal
+        run: npm run uji:lokal
