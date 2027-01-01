@@ -66,7 +66,10 @@ Pada tahap saat ini, repository sudah menyediakan fondasi antarmuka:
   subtotal + pajak; rincian uang tampil di kalkulator dan nota. Barang masuk dengan **mengklik nama barang di
   Beranda**; tidak ada kolom input barang di panel kasir. Setiap klik
   memunculkan notifikasi singkat, menambah lencana jumlah di menu Kasir,
-  dan klik nama yang sama menambah qty baris. Panel kanan berisi kalkulator kembalian tunai (total
+  dan klik nama yang sama menambah qty baris. Jumlah yang melebihi stok
+  Beranda ditolak. Saat BAYAR berhasil, stok Beranda dan master tabel atas
+  berkurang sesuai jumlah beli, lalu simpanan `bengkel.stok-barang.v1`
+  ikut diperbarui sehingga reload memakai stok terbaru. Panel kanan berisi kalkulator kembalian tunai (total
   tagihan, input tunai, aksi cepat print nota/buka laci/uang pas/edit
   qty/hapus item/reset, serta keypad angka), dan footer berisi ringkasan
   item/qty, pilihan mekanik, biaya jasa servis, subtotal, total, serta
@@ -138,8 +141,8 @@ tahap berikutnya dimulai.
 | --- | --- | --- |
 | 1 | Kerangka halaman Kasir: tabel tagihan, kalkulator tunai, footer, nota, dan penambahan barang lewat klik nama di Beranda | selesai |
 | 2 | Penyeragaman header kasir dengan Beranda dan aturan bebas pajak (tanpa diskon, tanpa kolom pajak) | selesai |
-| 3 | Kasir memotong stok: bayar mengurangi stok Beranda, Batal/Reset mengembalikannya, dan simpanan browser ikut diperbarui | berikutnya |
-| 4 | Penyimpanan transaksi kasir: nomor nota, riwayat nota harian, cetak ulang | belum |
+| 3 | Kasir memotong stok: validasi jumlah terhadap stok Beranda, potong sekali saat lunas, simpanan browser ikut diperbarui | selesai |
+| 4 | Penyimpanan transaksi kasir: nomor nota, riwayat nota harian, cetak ulang | berikutnya |
 | 5 | Kasir menulis ke Pembukuan (kas masuk) dan Arsip penjualan | belum |
 | 6 | Tab Mekanik pada Tambah produk: data mekanik, absensi dan shift, komisi servis | belum |
 | 7 | Tab Servis pada Tambah produk: antrian, status pengerjaan, estimasi biaya | belum |

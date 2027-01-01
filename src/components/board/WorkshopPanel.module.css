@@ -391,6 +391,13 @@
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
 }
 
+/* Varian merah: penambahan ditolak karena stok tidak mencukupi. */
+.notifikasiKasirGagal {
+  border-color: #9e0b0f;
+  background: #fde9ea;
+  color: #7d080b;
+}
+
 @media (max-width: 640px) {
   .notifikasiKasir {
     right: 12px;

@@ -1,5 +1,6 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import {
+  cekStok,
   TANPA_SERVIS,
   type BerandaColumn,
   type IdAksiKasir,
@@ -40,6 +41,13 @@ interface KasirPanelProps {
   kolomBeranda?: BerandaColumn[];
   /** Nama mekanik dari master data (tanpa "Tanpa Servis"). */
   daftarMekanik?: string[];
+  /** Stok aktif Beranda per kode part; dipakai memvalidasi jumlah. */
+  stokBeranda?: Record<string, number>;
+  /**
+   * Dipanggil tepat satu kali setelah BAYAR berhasil. App yang memotong
+   * stok dan menyimpan ke memori browser.
+   */
+  onBayarSukses?: (keranjang: ItemKasir[]) => void;
 }
 
 /**
@@ -55,6 +63,8 @@ export function KasirPanel({
   onKeranjangChange,
   kolomBeranda,
   daftarMekanik = [],
+  stokBeranda = {},
+  onBayarSukses,
 }: KasirPanelProps = {}) {
   const keranjang = keranjangApp;
   const [indeksTerpilihState, setIndeksTerpilihState] = useState(0);
@@ -70,11 +80,29 @@ export function KasirPanel({
   const [modalQty, setModalQty] = useState<ModalQty | null>(null);
   const [struk, setStruk] = useState<PratinjauStruk | null>(null);
   const [pesan, setPesan] = useState<string | null>(null);
+  // Kunci transaksi: setelah LUNAS, keranjang dikosongkan dan stok sudah
+  // terpotong, sehingga BAYAR berikutnya tidak boleh memotong lagi.
+  const [sudahBayar, setSudahBayar] = useState(false);
 
   const pilihanMekanik = [TANPA_SERVIS, ...daftarMekanik];
+  // Barang baru yang masuk keranjang berarti transaksi baru: buka kembali
+  // kemungkinan bayar setelah nota LUNAS sebelumnya ditutup.
+  useEffect(() => {
+    if (keranjang.length > 0) setSudahBayar(false);
+  }, [keranjang.length]);
   const subtotal = hitungSubtotal(keranjang);
   const total = hitungTotal(keranjang, jasaServis);
   const totalQty = hitungTotalQty(keranjang);
+
+  /** Validasi stok untuk satu baris keranjang; null berarti lolos. */
+  const pesanStokTidakCukup = (item: ItemKasir, qtyDiminta: number) => {
+    const cek = cekStok({
+      nama: item.nama,
+      qtyDiminta,
+      stokTersedia: stokBeranda[item.kode],
+    });
+    return cek.boleh ? null : (cek.pesan ?? `Stok ${item.nama} tidak mencukupi.`);
+  };
 
   const hapusItemTerpilih = () => {
     if (keranjang.length === 0) {
@@ -105,20 +133,35 @@ export function KasirPanel({
       setPesan("Jumlah barang harus lebih dari nol.");
       return;
     }
+    const item = keranjang[indeksTerpilih];
+    if (!item) {
+      setModalQty(null);
+      return;
+    }
+    const tolakan = pesanStokTidakCukup(item, qtyBaru);
+    if (tolakan) {
+      // Tutup dialog jumlah supaya pesan penolakan tampil sendirian.
+      setModalQty(null);
+      setPesan(tolakan);
+      return;
+    }
     setKeranjang(
-      keranjang.map((item, indeks) =>
-        indeks === indeksTerpilih ? { ...item, qty: qtyBaru } : item,
+      keranjang.map((baris, indeks) =>
+        indeks === indeksTerpilih ? { ...baris, qty: qtyBaru } : baris,
       ),
     );
     setModalQty(null);
   };
 
   const resetTransaksi = () => {
+    // Hanya membersihkan keranjang dan kas. Stok Beranda tidak dikembalikan
+    // karena pemotongan baru terjadi saat BAYAR berhasil.
     setKeranjang([]);
     setIndeksTerpilih(0);
     setTunai(0);
     setJasaServis(0);
     setMekanik(TANPA_SERVIS);
+    setSudahBayar(false);
   };
 
   const ubahTunai = (teks: string) => setTunai(ambilDigit(teks));
@@ -154,6 +197,15 @@ export function KasirPanel({
   };
 
   const prosesBayar = () => {
+    if (sudahBayar) {
+      // Nota LUNAS masih terbuka: biarkan pengguna menutupnya dulu.
+      if (!struk) {
+        setPesan(
+          "Transaksi ini sudah lunas dan stoknya sudah dipotong. Tekan Transaksi Baru untuk mulai lagi.",
+        );
+      }
+      return;
+    }
     if (keranjang.length === 0 && jasaServis <= 0) {
       setPesan("Belum ada barang yang dibeli atau biaya jasa servis.");
       return;
@@ -164,15 +216,30 @@ export function KasirPanel({
       );
       return;
     }
+    // Validasi ulang seluruh baris: stok bisa berubah setelah barang masuk
+    // ke keranjang.
+    for (const item of keranjang) {
+      const tolakan = pesanStokTidakCukup(item, item.qty);
+      if (tolakan) {
+        setPesan(tolakan);
+        return;
+      }
+    }
+    const isiStruk = buatStruk({
+      keranjang,
+      jasaServis,
+      tunai,
+      mekanik,
+      status: "LUNAS",
+    });
+    // Potong stok sekali di App, lalu kosongkan keranjang dan kunci nota.
+    onBayarSukses?.(keranjang);
+    setKeranjang([]);
+    setIndeksTerpilih(0);
+    setSudahBayar(true);
     setStruk({
       judul: "NOTA TRANSAKSI BENGKEL",
-      isi: buatStruk({
-        keranjang,
-        jasaServis,
-        tunai,
-        mekanik,
-        status: "LUNAS",
-      }),
+      isi: isiStruk,
       jenis: "lunas",
     });
   };
@@ -330,7 +397,13 @@ export function KasirPanel({
       {struk ? (
         <KasirModal
           judul={struk.judul}
-          onTutup={() => setStruk(null)}
+          onTutup={() => {
+            const lunas = struk.jenis === "lunas";
+            setStruk(null);
+            // Menutup nota LUNAS mengakhiri transaksi, sama seperti tombol
+            // Transaksi Baru, supaya kas dan jasa servis tidak tertinggal.
+            if (lunas) resetTransaksi();
+          }}
           aksi={
             <>
               <button

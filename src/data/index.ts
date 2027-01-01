@@ -8,6 +8,7 @@ export type { DraftSelStok, KolomStok, StokField } from "./stock";
 export type { KolomAreaKerjaSimpanan, SimpananStok } from "./stockStorage";
 export type { AbsensiMekanik, JadwalPembukuan } from "./pembukuan";
 export type { ArsipTransaksi, KategoriArsip } from "./arsip";
+export type { HasilCekStok, HasilTambahKasir } from "./kasirStok";
 export type {
   AksiKasir,
   BarisKasir,
@@ -61,6 +62,7 @@ export {
   tanggalHariIni,
 } from "./pembukuan";
 export { arsipPenjualanContoh } from "./arsip";
+export { cekStok, kurangiStok, petaStokBeranda } from "./kasirStok";
 export {
   aksiKasir,
   IDENTITAS_NOTA,

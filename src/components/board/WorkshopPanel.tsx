@@ -4,6 +4,7 @@ import {
   KOLOM_BERANDA_AWAL,
   type BarangBeranda,
   type BerandaColumn,
+  type HasilTambahKasir,
 } from "../../data";
 import { BerandaStockTable } from "./BerandaStockTable";
 import styles from "./WorkshopPanel.module.css";
@@ -14,7 +15,7 @@ interface WorkshopPanelProps {
   barang?: BarangBeranda[];
   columns?: BerandaColumn[];
   /** Klik nama barang menambahkan barang ke tabel kasir. */
-  onTambahKeKasir?: (barang: BarangBeranda) => void;
+  onTambahKeKasir?: (barang: BarangBeranda) => HasilTambahKasir | void;
   /** Jumlah barang yang sudah menunggu di tabel kasir. */
   jumlahKasir?: number;
 }
@@ -32,7 +33,10 @@ export function WorkshopPanel({
   const [merk, setMerk] = useState("");
   const [motor, setMotor] = useState("");
   const [kodeTerpilih, setKodeTerpilih] = useState<string | null>(null);
-  const [notifikasiKasir, setNotifikasiKasir] = useState<string | null>(null);
+  const [notifikasiKasir, setNotifikasiKasir] = useState<{
+    teks: string;
+    gagal: boolean;
+  } | null>(null);
 
   const kategoriOptions = useMemo(
     () => Array.from(new Set(barang.map((item) => item.kategori).filter(Boolean))),
@@ -72,8 +76,15 @@ export function WorkshopPanel({
 
   /** Klik nama barang: pilih baris untuk pratinjau harga sekaligus kirim ke kasir. */
   const kirimKeKasir = (item: BarangBeranda) => {
-    onTambahKeKasir?.(item);
-    setNotifikasiKasir(`${item.nama} masuk ke tabel Kasir.`);
+    const hasil = onTambahKeKasir?.(item);
+    if (hasil && !hasil.berhasil) {
+      setNotifikasiKasir({ teks: hasil.pesan, gagal: true });
+      return;
+    }
+    setNotifikasiKasir({
+      teks: hasil?.pesan ?? `${item.nama} masuk ke tabel Kasir.`,
+      gagal: false,
+    });
   };
 
   useEffect(() => {
@@ -163,8 +174,15 @@ export function WorkshopPanel({
               : "Klik nama barang untuk memasukkannya ke tabel Kasir."}
           </div>
           {notifikasiKasir ? (
-            <div className={styles.notifikasiKasir} role="status">
-              {notifikasiKasir}
+            <div
+              className={
+                notifikasiKasir.gagal
+                  ? `${styles.notifikasiKasir} ${styles.notifikasiKasirGagal}`
+                  : styles.notifikasiKasir
+              }
+              role="status"
+            >
+              {notifikasiKasir.teks}
             </div>
           ) : null}
           <div
