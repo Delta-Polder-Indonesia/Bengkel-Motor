@@ -1,0 +1,260 @@
+/* Isi tab Servis: antrian servis, status pengerjaan, dan estimasi biaya. */
+
+.judulBagian {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #18181b;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.judulBagian::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #d4d4d8;
+}
+
+.form {
+  flex-shrink: 0;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  background: #fafafa;
+}
+
+.formJudul {
+  margin-bottom: 6px;
+  color: #18181b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.formBaris {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.isian {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 120px;
+  min-width: 0;
+  color: #3f3f46;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.isianLebar {
+  flex: 2 1 180px;
+}
+
+.kolomInput {
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid #c7c7cc;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.formAksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.tombol,
+.tombolUtama,
+.tombolKirim {
+  padding: 5px 12px;
+  border: 1px solid #b9bdc2;
+  border-radius: 3px;
+  background: #f4f4f5;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tombol:hover {
+  background: #e4e4e7;
+}
+
+.tombolUtama {
+  border-color: #3f6b21;
+  background: #81b64c;
+  color: #14260a;
+}
+
+.tombolUtama:hover {
+  background: #93c860;
+}
+
+.tombolKirim {
+  border-color: #5b85c7;
+  background: #d0e2ff;
+  color: #0d3b82;
+}
+
+.tombolKirim:hover {
+  background: #b8d3ff;
+}
+
+.tombolBahaya {
+  color: #9e0b0f;
+}
+
+.tombolBahaya:hover {
+  background: #f8d7da;
+  border-color: #b83236;
+}
+
+.bilahAtas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  background: #fafafa;
+}
+
+.ringkasan {
+  color: #3f6b21;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bungkusTabel {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  background: #ffffff;
+  scrollbar-width: thin;
+  scrollbar-color: #d4d4d8 transparent;
+}
+
+.tabel {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: #18181b;
+  font-size: 12px;
+  text-align: left;
+}
+
+.tabel thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 7px 8px;
+  background: #f4f4f5;
+  border-bottom: 1px solid #d4d4d8;
+  color: #3f3f46;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tabel tbody td {
+  padding: 5px 8px;
+  border-bottom: 1px solid #f1f1f3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tabel tbody tr:nth-child(even) {
+  background: #fafafa;
+}
+
+.kosong {
+  padding: 18px 8px;
+  color: #71717a;
+  font-weight: 600;
+  text-align: center;
+  white-space: normal;
+}
+
+.kode {
+  font-family: "Courier New", Courier, monospace;
+  font-weight: 700;
+}
+
+.lencanaTerkirim {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border: 1px solid #5b85c7;
+  border-radius: 9999px;
+  background: #d0e2ff;
+  color: #0d3b82;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.selAksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.catatan {
+  flex-shrink: 0;
+  margin: 8px 0 0;
+  color: #71717a;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.kosongBagian {
+  flex: 1;
+  min-height: 0;
+  padding: 18px;
+  border: 1px dashed #d4d4d8;
+  border-radius: 6px;
+  background: #fafafa;
+}
+
+.kosongJudul {
+  margin-bottom: 6px;
+  color: #18181b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .isian {
+    flex: 1 1 140px;
+  }
+}
+
+@media (max-width: 390px) {
+  .form,
+  .bilahAtas {
+    padding: 6px;
+  }
+
+  .tabel {
+    min-width: 820px;
+  }
+}

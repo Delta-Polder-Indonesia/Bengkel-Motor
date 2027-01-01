@@ -72,6 +72,13 @@
   cursor: not-allowed;
 }
 
+.catatanAbsensi {
+  margin: 2px 0 0;
+  font-size: 10px;
+  line-height: 1.45;
+  color: #71717a;
+}
+
 .rataKiri {
   text-align: left;
 }

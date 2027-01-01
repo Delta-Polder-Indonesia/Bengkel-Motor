@@ -1,0 +1,176 @@
+/* Riwayat nota harian di dalam jendela modal kasir. */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bilahFilter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border: 1px solid #d5d8dc;
+  background: #fafbfc;
+}
+
+.label {
+  color: #222222;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.inputTanggal {
+  padding: 4px 6px;
+  border: 1px solid #b9bdc2;
+  border-radius: 2px;
+  background: #ffffff;
+  color: #111111;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tombolKecil {
+  padding: 4px 9px;
+  border: 1px solid #b9bdc2;
+  border-radius: 2px;
+  background: #eef1f4;
+  color: #111111;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tombolKecil:hover {
+  background: #dfe4e9;
+}
+
+.ringkasan {
+  margin-left: auto;
+  color: #9e0b0f;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bungkusTabel {
+  max-height: 46vh;
+  overflow: auto;
+  border: 1px solid #c9ccd0;
+  background: #ffffff;
+}
+
+.tabel {
+  width: 100%;
+  min-width: 660px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12px;
+}
+
+.tabel thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px;
+  background: #9e0b0f;
+  color: #ffffff;
+  border-right: 1px solid #b83236;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tabel tbody tr {
+  border-bottom: 1px solid #eceef0;
+  background: #ffffff;
+}
+
+.tabel tbody tr:nth-child(even) {
+  background: #fafbfc;
+}
+
+.tabel td {
+  padding: 5px 6px;
+  border-right: 1px solid #eceef0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nomor {
+  color: #111111;
+  font-family: "Courier New", Courier, monospace;
+  font-weight: 700;
+}
+
+.mekanik {
+  color: #222222;
+}
+
+.barisKosong td {
+  padding: 16px 8px;
+  background: #ffffff;
+  color: #5a5f66;
+  font-weight: 600;
+  text-align: center;
+  white-space: normal;
+}
+
+.selAksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tombolAksi {
+  padding: 3px 8px;
+  border: 1px solid #b9bdc2;
+  border-radius: 2px;
+  background: #f7f8f9;
+  color: #111111;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tombolAksi:hover {
+  background: #dfe4e9;
+}
+
+.tombolCetak {
+  border-color: #5b85c7;
+  background: #d0e2ff;
+  color: #0d3b82;
+}
+
+.tombolCetak:hover {
+  background: #b8d3ff;
+}
+
+.catatan {
+  margin: 0;
+  color: #5a5f66;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.tengah {
+  text-align: center;
+}
+
+.kanan {
+  text-align: right;
+}
+
+@media (max-width: 390px) {
+  .ringkasan {
+    margin-left: 0;
+  }
+}

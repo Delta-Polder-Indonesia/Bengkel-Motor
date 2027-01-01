@@ -53,6 +53,8 @@ interface NavButtonProps {
   isExpanded: boolean;
   /** Jumlah barang yang menunggu di tabel kasir. */
   jumlahKasir: number;
+  /** Jumlah motor yang masih dikerjakan di toko. */
+  jumlahNotifikasi: number;
   onSelect: (id: NavItemId) => void;
 }
 
@@ -61,12 +63,22 @@ function NavButton({
   isActive,
   isExpanded,
   jumlahKasir,
+  jumlahNotifikasi,
   onSelect,
 }: NavButtonProps) {
   const NavIcon = item.Icon;
-  const jumlahLencana = item.id === "kasir" ? jumlahKasir : 0;
+  const jumlahLencana =
+    item.id === "kasir"
+      ? jumlahKasir
+      : item.id === "updates"
+        ? jumlahNotifikasi
+        : 0;
   const labelTooltip =
-    jumlahLencana > 0 ? `${item.title} (${jumlahLencana} barang)` : item.title;
+    item.id === "kasir" && jumlahLencana > 0
+      ? `${item.title} (${jumlahLencana} barang)`
+      : item.id === "updates" && jumlahLencana > 0
+        ? `${item.title} (${jumlahLencana} motor di toko)`
+        : item.title;
   const className = [
     styles.navBtn,
     isExpanded ? styles.navBtnExpanded : undefined,
@@ -110,6 +122,8 @@ export interface SidebarProps {
   isExpanded: boolean;
   /** Jumlah barang yang sudah menunggu di tabel kasir. */
   jumlahKasir?: number;
+  /** Jumlah motor yang masih dikerjakan di toko, tampil pada ikon lonceng. */
+  jumlahNotifikasi?: number;
   onToggle: () => void;
   /** Memberi tahu App panel konten yang dipilih tanpa memindahkan state aktif. */
   onNavigate?: (id: NavItemId) => void;
@@ -118,6 +132,7 @@ export interface SidebarProps {
 export function Sidebar({
   isExpanded: isPinnedOpen,
   jumlahKasir = 0,
+  jumlahNotifikasi = 0,
   onNavigate,
 }: SidebarProps) {
   const [activeNavId, setActiveNavId] = useState<NavItemId>("home");
@@ -188,6 +203,7 @@ export function Sidebar({
             isActive={item.id === activeNavId}
             isExpanded={isExpanded}
             jumlahKasir={jumlahKasir}
+            jumlahNotifikasi={jumlahNotifikasi}
             onSelect={pilihNav}
           />
         ))}
@@ -199,6 +215,7 @@ export function Sidebar({
           isActive={BOTTOM_NAV_ITEM.id === activeNavId}
           isExpanded={isExpanded}
           jumlahKasir={jumlahKasir}
+          jumlahNotifikasi={jumlahNotifikasi}
           onSelect={pilihNav}
         />
       </div>

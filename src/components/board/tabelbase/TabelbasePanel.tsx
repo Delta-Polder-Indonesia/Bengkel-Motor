@@ -1,16 +1,28 @@
 import {
   useCallback,
+  useEffect,
   useState,
   type Dispatch,
   type SetStateAction,
 } from "react";
 import type {
+  AbsensiShift,
+  AntrianServis,
   BerandaColumn,
   DraftSelStok,
   KolomAreaKerjaSimpanan,
+  MekanikBengkel,
+  NotaKasir,
   Part,
   PartOrder,
+  PengaturanSistem,
+  TabelbaseTabId,
 } from "../../../data";
+import { menuConfig, PENGATURAN_AWAL } from "../../../data";
+import { MekanikPanel } from "./mekanik/MekanikPanel";
+import { ServisPanel } from "./servis/ServisPanel";
+import { SistemPanel } from "./sistem/SistemPanel";
+import { TransaksiPanel } from "./transaksi/TransaksiPanel";
 import { TabelbaseModal } from "./TabelbaseModal";
 import { TabelbaseToast } from "./TabelbaseToast";
 import { TabelbaseWorkspace } from "./TabelbaseWorkspace";
@@ -40,6 +52,36 @@ interface TabelbasePanelProps {
   onDraftSelChange?: (next: Record<string, DraftSelStok>) => void;
   /** Batal: sinkronkan tabel atas dengan data yang ada di Beranda. */
   onBatalKeBeranda?: () => number;
+  /** Daftar mekanik aktif/cuti yang dipakai tab Mekanik dan dropdown Kasir. */
+  mekanikList?: MekanikBengkel[];
+  /** Absensi dan shift harian mekanik. */
+  absensiShift?: AbsensiShift[];
+  /** Riwayat nota lunas untuk menghitung komisi servis. */
+  catatanNota?: NotaKasir[];
+  /** Menyimpan daftar mekanik dan absensi ke memori browser. */
+  onSimpanMekanik?: (
+    mekanik: MekanikBengkel[],
+    absensi: AbsensiShift[],
+  ) => void;
+  /** Antrian servis dari modul Servis (bengkel.servis.v1). */
+  antrianServis?: AntrianServis[];
+  /** Menyimpan antrian servis ke memori browser. */
+  onSimpanServis?: (antrian: AntrianServis[]) => void;
+  /** Kirim antrian Selesai ke Kasir: hanya mekanik dan biaya jasa. */
+  onKirimServisKeKasir?: (antrian: AntrianServis) => void;
+  /** Profil bengkel dan ukuran kertas nota (bengkel.sistem.v1). */
+  pengaturanSistem?: PengaturanSistem;
+  onSimpanSistem?: (pengaturan: PengaturanSistem) => void;
+  /** Reset seluruh data demo di memori browser. */
+  onResetData?: () => void;
+  /**
+   * Permintaan membuka main tab tertentu dari panel lain, misalnya tombol
+   * Buka Tab Servis di Notifikasi. Token membuat permintaan yang sama bisa
+   * dikirim berulang kali.
+   */
+  permintaanTab?: { tab: TabelbaseTabId; token: number } | null;
+  /** Dipanggil setelah permintaan tab dipakai supaya tidak diulang. */
+  onPermintaanTabDipakai?: () => void;
 }
 
 /** TabelbasePanel existing untuk nav Tambah Produk. */
@@ -55,6 +97,18 @@ export function TabelbasePanel({
   draftSel,
   onDraftSelChange,
   onBatalKeBeranda,
+  mekanikList = [],
+  absensiShift = [],
+  catatanNota = [],
+  onSimpanMekanik,
+  antrianServis = [],
+  onSimpanServis,
+  onKirimServisKeKasir,
+  pengaturanSistem = PENGATURAN_AWAL,
+  onSimpanSistem,
+  onResetData,
+  permintaanTab = null,
+  onPermintaanTabDipakai,
 }: TabelbasePanelProps = {}) {
   const panel = useTabelbasePanel({
     partsMaster: controlledPartsMaster,
@@ -66,6 +120,15 @@ export function TabelbasePanel({
     onDraftSelChange,
   });
   const [applyRevision, setApplyRevision] = useState(0);
+
+  // Permintaan dari panel lain (misalnya Notifikasi) membuka main tab Servis.
+  useEffect(() => {
+    if (!permintaanTab) return;
+    panel.setActiveMain(permintaanTab.tab);
+    panel.setActiveSide(menuConfig[permintaanTab.tab].sideItems[0]);
+    onPermintaanTabDipakai?.();
+    // Token sengaja menjadi pemicu agar permintaan berulang tetap dijalankan.
+  }, [permintaanTab?.token]);
   // Skema kolom area kerja dimiliki App supaya tidak hilang saat pindah menu.
   const appliedRestockColumns: RestockColumnSnapshot[] = skemaAreaKerja;
 
@@ -180,6 +243,51 @@ export function TabelbasePanel({
 
   return (
     <main className={styles.tabelbasePage} aria-label="Tabelbase bengkel">
+      {panel.activeMain === "mekanik" ? (
+        <MekanikPanel
+          daftar={mekanikList}
+          absensi={absensiShift}
+          nota={catatanNota}
+          activeSide={panel.activeSide}
+          config={panel.config}
+          onSelectMain={panel.pilihMainTab}
+          onSelectSide={panel.pilihSide}
+          onSimpan={(mekanik, absensi) => onSimpanMekanik?.(mekanik, absensi)}
+          onToast={panel.showToast}
+        />
+      ) : panel.activeMain === "servis" ? (
+        <ServisPanel
+          antrian={antrianServis}
+          mekanik={mekanikList}
+          activeSide={panel.activeSide}
+          config={panel.config}
+          onSelectMain={panel.pilihMainTab}
+          onSelectSide={panel.pilihSide}
+          onSimpan={(antrian) => onSimpanServis?.(antrian)}
+          onKirimKeKasir={(antrian) => onKirimServisKeKasir?.(antrian)}
+          onToast={panel.showToast}
+        />
+      ) : panel.activeMain === "transaksi" ? (
+        <TransaksiPanel
+          nota={catatanNota}
+          activeSide={panel.activeSide}
+          config={panel.config}
+          onSelectMain={panel.pilihMainTab}
+          onSelectSide={panel.pilihSide}
+          onToast={panel.showToast}
+        />
+      ) : panel.activeMain === "sistem" ? (
+        <SistemPanel
+          pengaturan={pengaturanSistem}
+          onSimpan={(pengaturan) => onSimpanSistem?.(pengaturan)}
+          onResetData={() => onResetData?.()}
+          activeSide={panel.activeSide}
+          config={panel.config}
+          onSelectMain={panel.pilihMainTab}
+          onSelectSide={panel.pilihSide}
+          onToast={panel.showToast}
+        />
+      ) : (
       <TabelbaseWorkspace
         activeMain={panel.activeMain}
         activeSide={panel.activeSide}
@@ -211,6 +319,7 @@ export function TabelbasePanel({
         onRestockRowDelete={panel.hapusBarisBawah}
         restockApplyRevision={applyRevision}
       />
+      )}
 
       {panel.modal && (
         <TabelbaseModal

@@ -3,7 +3,7 @@ import type { IconProps } from "./icon.types";
 /**
  * SearchIcon — ikon kaca pembesar di kotak pencarian header,
  * disalin persis dari HTML asli. className-nya ("search-icon")
- * dipasang dari TopHeader, bukan dari dalam file ini.
+ * dipasang dari komponen pemiliknya, bukan dari dalam file ini.
  * Hanya penyesuaian JSX: `stroke-width` -> `strokeWidth`,
  * `stroke-linecap` -> `strokeLinecap`, `stroke-linejoin` -> `strokeLinejoin`.
  */

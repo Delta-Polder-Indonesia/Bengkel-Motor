@@ -2,7 +2,7 @@
  * PINTU IKON (barrel file)
  * -------------------------
  * Semua ikon di folder ini HANYA boleh dipanggil melalui file ini.
- * Komponen lain tidak import langsung ke "LogoIcon.tsx", "HomeIcon.tsx", dst.
+ * Komponen lain tidak import langsung ke "HomeIcon.tsx", "SearchIcon.tsx", dst.
  *
  * Cara menambah ikon baru:
  * 1. Buat file komponennya di folder ini (salin SVG-nya persis).
@@ -12,7 +12,6 @@
 
 export type { IconProps } from "./icon.types";
 
-export { LogoIcon } from "./LogoIcon";
 export { HomeIcon } from "./HomeIcon";
 export { ExploreIcon } from "./ExploreIcon";
 export { BoardIcon } from "./BoardIcon";
@@ -28,10 +27,8 @@ export { CategoryLeafIcon } from "./CategoryLeafIcon";
 export { DatabaseIcon } from "./DatabaseIcon";
 export { FolderIcon } from "./FolderIcon";
 export { DocumentIcon } from "./DocumentIcon";
-export { CameraSearchIcon } from "./CameraSearchIcon";
 export { ChevronDownIcon } from "./ChevronDownIcon";
 export { ChevronRightIcon } from "./ChevronRightIcon";
-export { MoreHorizontalIcon } from "./MoreHorizontalIcon";
 export { MechanicIcon } from "./MechanicIcon";
 export { ServiceMotorIcon } from "./ServiceMotorIcon";
 export { TransactionIcon } from "./TransactionIcon";
@@ -46,3 +43,4 @@ export { CashDrawerIcon } from "./CashDrawerIcon";
 export { ExactMoneyIcon } from "./ExactMoneyIcon";
 export { EditQtyIcon } from "./EditQtyIcon";
 export { ResetIcon } from "./ResetIcon";
+export { ReceiptHistoryIcon } from "./ReceiptHistoryIcon";

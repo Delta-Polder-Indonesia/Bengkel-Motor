@@ -9,12 +9,17 @@ interface KasirFooterProps {
   subtotal: number;
   total: number;
   mekanik: string;
-  /** Pilihan mekanik dari master data, sudah termasuk "Tanpa Servis". */
+  /**
+   * Pilihan mekanik, sudah termasuk "Tanpa Servis". Isinya hanya mekanik
+   * aktif yang sudah absen hari ini.
+   */
   pilihanMekanik: string[];
   jasaServis: number;
   onUbahMekanik: (nama: string) => void;
   onUbahJasaServis: (teks: string) => void;
   onBayar: () => void;
+  /** Mode server menunggu jawaban; tombol dikunci selama proses. */
+  memproses?: boolean;
 }
 
 /**
@@ -32,6 +37,7 @@ export function KasirFooter({
   onUbahMekanik,
   onUbahJasaServis,
   onBayar,
+  memproses = false,
 }: KasirFooterProps) {
   const tanpaServis = mekanik === TANPA_SERVIS;
 
@@ -91,9 +97,14 @@ export function KasirFooter({
         </div>
       </div>
 
-      <button type="button" className={styles.tombolBayar} onClick={onBayar}>
+      <button
+        type="button"
+        className={styles.tombolBayar}
+        onClick={() => void onBayar()}
+        disabled={memproses}
+      >
         <CartIcon />
-        <span>BAYAR (F12)</span>
+        <span>{memproses ? "MEMPROSES..." : "BAYAR (F12)"}</span>
       </button>
     </footer>
   );

@@ -99,7 +99,7 @@ export const kategoriPartForm = [
 
 export const menuConfig: Record<TabelbaseTabId, TabelbaseMenuConfig> = {
   mekanik: {
-    sideItems: ["DATA MEKANIK", "ABSENSI & SHIFT", "KOMISI SERVIS", "SPESIALISASI"],
+    sideItems: ["DATA MEKANIK", "ABSENSI & SHIFT", "PENDAPATAN JASA", "SPESIALISASI"],
     subTabs: ["Daftar Mekanik", "Penempatan Pit", "Jadwal Kerja", "Evaluasi"],
     filters: [
       { val: "ALL", label: "Semua Spesialisasi" },
@@ -121,8 +121,8 @@ export const menuConfig: Record<TabelbaseTabId, TabelbaseMenuConfig> = {
     bottomTitle: "Daftar Penambahan Stok Barang (Restock)",
   },
   servis: {
-    sideItems: ["ANTRIAN SERVIS", "PAKET SERVIS", "DATA MOTOR", "ESTIMASI BIAYA"],
-    subTabs: ["Antrian Aktif", "Sedang Dikerjakan", "Selesai Servis", "Booking"],
+    sideItems: ["MOTOR MASUK", "MOTOR DI TOKO", "SELESAI & KELUAR", "JASA MENGINAP"],
+    subTabs: ["Semua Motor", "Sedang Dikerjakan", "Selesai & Keluar"],
     filters: [
       { val: "ALL", label: "Semua Status" },
       { val: "Dikerjakan", label: "Sedang Dikerjakan" },
@@ -138,7 +138,7 @@ export const menuConfig: Record<TabelbaseTabId, TabelbaseMenuConfig> = {
   },
   sistem: {
     sideItems: ["PROFIL BENGKEL", "AKSES USER", "BACKUP DATA", "PRINTER NOTA"],
-    subTabs: ["Info Bengkel", "Pengaturan Pajak", "Cetak Struk", "Reset"],
+    subTabs: ["Info Bengkel", "Cetak Struk", "Reset"],
     filters: [{ val: "ALL", label: "Default" }],
     bottomTitle: "Log Aktivitas Sistem",
   },

@@ -1,88 +1,110 @@
 import {
   formatRupiah,
-  kolomJadwal,
-  type JadwalPembukuan,
+  KOLOM_SERVIS_MEKANIK,
+  type TabelServisMekanik,
 } from "../../../data";
 import { DatabaseIcon } from "../../icons";
 import styles from "./PembukuanTable.module.css";
 
 interface PembukuanTableProps {
-  namaTerpilih: string | null;
-  pekerjaanTerpilih: JadwalPembukuan[];
+  /**
+   * Tabel milik mekanik yang sedang dipilih di panel kiri. Satu panel hanya
+   * berisi satu tabel; tabel mekanik lain tidak pernah ikut tampil.
+   */
+  tabel: TabelServisMekanik | null;
 }
 
-/** Tabel jadwal 10 kolom dan keadaan kosong per mekanik. */
-export function PembukuanTable({ namaTerpilih, pekerjaanTerpilih }: PembukuanTableProps) {
+/**
+ * Panel tabel servis milik satu mekanik. Header tetap: No., Tanggal, Jam
+ * Selesai, Sparepart Terpakai, Biaya Jasa, ditutup baris "Jumlah total"
+ * berisi penjumlahan Biaya Jasa mekanik itu pada tanggal yang sedang dibuka.
+ * Bila belum ada mekanik yang dipilih (belum ada absensi), panel hanya
+ * menampilkan label singkat.
+ */
+export function PembukuanTable({ tabel }: PembukuanTableProps) {
+  if (!tabel) {
+    return (
+      <section
+        className={styles.emptyPanel}
+        aria-label="Belum ada tabel servis"
+      >
+        <DatabaseIcon className={styles.dbIcon} aria-hidden="true" />
+        <div className={styles.emptyTitle}>Belum Ada Mekanik</div>
+      </section>
+    );
+  }
+
   return (
-    <section
-      className={styles.mainPanel}
-      aria-label={
-        namaTerpilih
-          ? `Daftar pekerjaan ${namaTerpilih}`
-          : "Pilih mekanik untuk melihat pekerjaan"
-      }
-    >
-      <div className={styles.tableViewport}>
-        <table className={styles.jadwalTable}>
-          <caption className={styles.tableCaption}>
-            {namaTerpilih
-              ? `Daftar pekerjaan ${namaTerpilih}`
-              : "Pilih nama mekanik untuk melihat pekerjaan"}
-          </caption>
-          <colgroup>
-            {kolomJadwal.map((kolom) => (
-              <col key={kolom.label} style={{ width: kolom.lebar }} />
-            ))}
-          </colgroup>
-          <thead>
-            <tr>
-              {kolomJadwal.map((kolom) => (
-                <th key={kolom.label} scope="col">
-                  {kolom.label}
-                </th>
+    <div className={styles.daftarTabel} aria-label="Panel tabel servis mekanik">
+      <section
+        className={styles.kartu}
+        aria-label={`Tabel servis ${tabel.namaMekanik}`}
+      >
+        <div className={styles.kepalaKartu}>
+          <h2 className={styles.judul}>{tabel.namaMekanik}</h2>
+          <span className={styles.kode}>{tabel.mekanikId || "Tanpa kode"}</span>
+          <span className={styles.pil}>{tabel.baris.length} servis hari ini</span>
+          {tabel.baris.some((baris) => baris.demo) ? (
+            <span className={styles.pil}>Demo</span>
+          ) : null}
+        </div>
+
+        <div className={styles.viewport}>
+          <table className={styles.tabelServis}>
+            <caption className={styles.tableCaption}>
+              {`Tabel servis ${tabel.namaMekanik}`}
+            </caption>
+            <colgroup>
+              {KOLOM_SERVIS_MEKANIK.map((kolom) => (
+                <col key={kolom.label} style={{ width: kolom.lebar }} />
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {!namaTerpilih ? (
+            </colgroup>
+            <thead>
               <tr>
-                <td className={styles.emptyCell} colSpan={kolomJadwal.length}>
-                  <DatabaseIcon className={styles.dbIcon} aria-hidden="true" />
-                  <div className={styles.emptyTitle}>Pilih Nama Mekanik</div>
-                  <div className={styles.emptyDesc}>
-                    Pilih nama di panel kiri untuk melihat pekerjaan.
-                  </div>
-                </td>
+                {KOLOM_SERVIS_MEKANIK.map((kolom) => (
+                  <th key={kolom.label} scope="col">
+                    {kolom.label}
+                  </th>
+                ))}
               </tr>
-            ) : pekerjaanTerpilih.length === 0 ? (
-              <tr>
-                <td className={styles.emptyCell} colSpan={kolomJadwal.length}>
-                  <DatabaseIcon className={styles.dbIcon} aria-hidden="true" />
-                  <div className={styles.emptyTitle}>Belum Ada Pekerjaan</div>
-                  <div className={styles.emptyDesc}>
-                    {namaTerpilih} belum memiliki pekerjaan.
-                  </div>
-                </td>
-              </tr>
-            ) : (
-              pekerjaanTerpilih.map((jadwal, indeks) => (
-                <tr key={jadwal.id}>
-                  <td>{indeks + 1}</td>
-                  <td>{jadwal.tanggal}</td>
-                  <td>{jadwal.jamMasuk}</td>
-                  <td>{jadwal.jamSelesai}</td>
-                  <td>{jadwal.namaMekanik}</td>
-                  <td>{jadwal.noPolisi}</td>
-                  <td>{jadwal.pekerjaan}</td>
-                  <td>{jadwal.sparepart}</td>
-                  <td>{formatRupiah(jadwal.biayaJasa)}</td>
-                  <td>{jadwal.status}</td>
+            </thead>
+            <tbody>
+              {tabel.baris.length === 0 ? (
+                <tr>
+                  <td
+                    className={styles.kosong}
+                    colSpan={KOLOM_SERVIS_MEKANIK.length}
+                  >
+                    Belum ada servis.
+                  </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </section>
+              ) : (
+                tabel.baris.map((baris, indeks) => (
+                  <tr key={baris.id}>
+                    <td className={styles.nomor}>{indeks + 1}</td>
+                    <td>{baris.tanggal}</td>
+                    <td>{baris.jamSelesai}</td>
+                    <td className={styles.sparepart}>{baris.sparepart}</td>
+                    <td className={styles.kanan}>
+                      {formatRupiah(baris.biayaJasa)}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colSpan={KOLOM_SERVIS_MEKANIK.length - 1}>
+                  <strong>Jumlah total</strong>
+                </td>
+                <td className={styles.kanan}>
+                  <strong>{formatRupiah(tabel.totalBiayaJasa)}</strong>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+    </div>
   );
 }

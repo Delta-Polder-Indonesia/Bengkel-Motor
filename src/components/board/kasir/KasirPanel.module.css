@@ -53,6 +53,12 @@
   text-align: right;
 }
 
+.lembarCetak {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
 .pratinjauNota {
   max-height: 320px;
   padding: 12px;
@@ -98,6 +104,23 @@
 
 .tombolPrimer:hover {
   background: #b80d12;
+}
+
+/* Saat dicetak, nota memakai lebar kertas printer dari tab Sistem. */
+@media print {
+  .lembarCetak {
+    width: var(--lebar-nota, 80mm);
+    margin: 0 auto;
+  }
+
+  .pratinjauNota {
+    width: 100%;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    font-size: 9px;
+  }
 }
 
 @media (max-width: 820px) {

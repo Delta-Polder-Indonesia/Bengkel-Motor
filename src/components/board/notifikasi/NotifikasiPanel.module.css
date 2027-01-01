@@ -1,0 +1,131 @@
+/* Panel Notifikasi: daftar motor yang masih dikerjakan di toko. */
+
+.layar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 100%;
+  padding: 16px;
+  background: #ffffff;
+  color: #18181b;
+}
+
+.kepala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.judul {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.ringkasan {
+  font-size: 12px;
+  color: #52525b;
+}
+
+.aksiAtas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tombol {
+  padding: 6px 10px;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #18181b;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tombol:hover {
+  background: #f4f4f5;
+}
+
+.tombolUtama {
+  padding: 6px 10px;
+  border: 1px solid #18181b;
+  border-radius: 6px;
+  background: #18181b;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bungkusTabel {
+  overflow-x: auto;
+  border: 1px solid #d4d4d8;
+  border-radius: 8px;
+}
+
+.tabel {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.tabel th,
+.tabel td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #e4e4e7;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tabel thead th {
+  background: #fafafa;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: #3f3f46;
+}
+
+.tabel tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.kode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: #3f3f46;
+}
+
+.kosong {
+  padding: 16px 10px;
+  border: 1px dashed #d4d4d8;
+  border-radius: 8px;
+  color: #52525b;
+  font-size: 12px;
+  text-align: center;
+}
+
+.catatan {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #52525b;
+}
+
+@media (max-width: 480px) {
+  .layar {
+    padding: 12px;
+  }
+
+  .tabel th,
+  .tabel td {
+    padding: 6px;
+    font-size: 11px;
+  }
+}

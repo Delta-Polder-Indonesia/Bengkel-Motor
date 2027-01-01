@@ -1,0 +1,32 @@
+/* Panel informasi: halaman yang belum punya data nyata. */
+
+.layar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: #ffffff;
+  color: #18181b;
+}
+
+.judul {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.keterangan {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #52525b;
+}
+
+@media (max-width: 480px) {
+  .layar {
+    padding: 12px;
+  }
+}
