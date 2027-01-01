@@ -12,6 +12,7 @@ import {
 import {
   bacaSimpananStok,
   KOLOM_BERANDA_AWAL,
+  mekanikMasterContoh,
   partMasterContoh,
   partOrderContoh,
   petakanStockKeBeranda,
@@ -182,6 +183,7 @@ export default function App() {
             keranjang={keranjangKasir}
             onKeranjangChange={setKeranjangKasir}
             kolomBeranda={berandaColumns}
+            daftarMekanik={mekanikMasterContoh.map((mekanik) => mekanik.name)}
           />
         ) : tabelbaseAktif ? (
           <ArsipPenjualanPanel />

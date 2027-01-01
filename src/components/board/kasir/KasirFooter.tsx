@@ -1,8 +1,5 @@
 import { CartIcon } from "../../icons";
-import {
-  mekanikKasirContoh,
-  TANPA_SERVIS,
-} from "../../../data";
+import { TANPA_SERVIS } from "../../../data";
 import { formatNominal } from "./kasir.utils";
 import styles from "./KasirFooter.module.css";
 
@@ -12,6 +9,8 @@ interface KasirFooterProps {
   subtotal: number;
   total: number;
   mekanik: string;
+  /** Pilihan mekanik dari master data, sudah termasuk "Tanpa Servis". */
+  pilihanMekanik: string[];
   jasaServis: number;
   onUbahMekanik: (nama: string) => void;
   onUbahJasaServis: (teks: string) => void;
@@ -28,6 +27,7 @@ export function KasirFooter({
   subtotal,
   total,
   mekanik,
+  pilihanMekanik,
   jasaServis,
   onUbahMekanik,
   onUbahJasaServis,
@@ -58,7 +58,7 @@ export function KasirFooter({
               value={mekanik}
               onChange={(event) => onUbahMekanik(event.target.value)}
             >
-              {mekanikKasirContoh.map((nama) => (
+              {pilihanMekanik.map((nama) => (
                 <option key={nama} value={nama}>
                   {nama}
                 </option>

@@ -10,9 +10,9 @@ export type { AbsensiMekanik, JadwalPembukuan } from "./pembukuan";
 export type { ArsipTransaksi, KategoriArsip } from "./arsip";
 export type {
   AksiKasir,
+  BarisKasir,
   IdAksiKasir,
   ItemKasir,
-  ItemKatalogKasir,
   KolomTransaksiKasir,
   TombolKeypadKasir,
 } from "./kasir";
@@ -63,12 +63,10 @@ export {
 export { arsipPenjualanContoh } from "./arsip";
 export {
   aksiKasir,
+  IDENTITAS_NOTA,
   itemKasirDariBeranda,
   kolomTransaksiKasir,
-  mekanikKasirContoh,
   PAJAK_KASIR,
-  satuanDariBeranda,
-  selBeranda,
   TANPA_SERVIS,
   tombolKeypadKasir,
 } from "./kasir";

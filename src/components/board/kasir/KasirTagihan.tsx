@@ -3,6 +3,7 @@ import { formatNominal, subtotalBaris } from "./kasir.utils";
 import {
   KOLOM_BERANDA_AWAL,
   kolomTransaksiKasir,
+  PAJAK_KASIR,
   type BerandaColumn,
   type ItemKasir,
   type KolomTransaksiKasir,
@@ -20,6 +21,8 @@ interface KasirTagihanProps {
   indeksTerpilih: number;
   /** Skema kolom Beranda; judul dan urutannya dipakai apa adanya. */
   kolomBeranda?: BerandaColumn[];
+  /** Tarif pajak untuk kolom Subtotal+Tax. */
+  pajak?: number;
   onPilihBaris: (indeks: number) => void;
   onUbahQty: (indeks: number) => void;
 }
@@ -33,6 +36,7 @@ export function KasirTagihan({
   keranjang,
   indeksTerpilih,
   kolomBeranda = KOLOM_BERANDA_AWAL,
+  pajak = PAJAK_KASIR,
   onPilihBaris,
   onUbahQty,
 }: KasirTagihanProps) {
@@ -63,7 +67,7 @@ export function KasirTagihan({
       case "diskon":
         return item.diskon > 0 ? `${item.diskon}%` : "";
       case "subtotal":
-        return formatNominal(subtotalBaris(item));
+        return formatNominal(subtotalBaris(item, pajak));
       default:
         return null;
     }

@@ -7,10 +7,9 @@
  * urutannya), lalu ditambah empat kolom khusus transaksi.
  */
 import { KOLOM_BERANDA_AWAL, type BarangBeranda } from "./beranda";
-import { mekanikMasterContoh } from "./tabelbase";
 
-/** Satu baris katalog sparepart yang bisa dijual di kasir. */
-export interface ItemKatalogKasir {
+/** Data barang yang dibutuhkan satu baris tagihan kasir. */
+export interface BarisKasir {
   kode: string;
   nama: string;
   kategori: string;
@@ -19,7 +18,7 @@ export interface ItemKatalogKasir {
 }
 
 /** Satu baris tagihan: data barang ditambah jumlah beli dan diskon item. */
-export interface ItemKasir extends ItemKatalogKasir {
+export interface ItemKasir extends BarisKasir {
   qty: number;
   diskon: number;
   /** Nilai sel per id kolom Beranda, termasuk kolom tambahan pengguna. */
@@ -62,7 +61,7 @@ export interface TombolKeypadKasir {
 }
 
 /** Satuan diambil dari teks stok Beranda, mis. "8 pcs" menjadi "pcs". */
-export function satuanDariBeranda(barang: BarangBeranda): string {
+function satuanDariBeranda(barang: BarangBeranda): string {
   const teksStok = barang.cells?.["stok-stock"] ?? "";
   const cocok = teksStok.match(/\d[\d.,]*\s*([A-Za-z]+)/);
   return cocok ? cocok[1] : "pcs";
@@ -73,7 +72,7 @@ export function satuanDariBeranda(barang: BarangBeranda): string {
  * nilainya disusun dari skema kolom Beranda awal agar tabel kasir tetap
  * menampilkan kolom yang sama.
  */
-export function selBeranda(barang: BarangBeranda): Record<string, string> {
+function selBeranda(barang: BarangBeranda): Record<string, string> {
   if (barang.cells && Object.keys(barang.cells).length > 0) {
     return { ...barang.cells };
   }
@@ -116,11 +115,6 @@ export function itemKasirDariBeranda(barang: BarangBeranda): ItemKasir {
 /** Pilihan mekanik pada footer; "Tanpa Servis" berarti tanpa biaya jasa. */
 export const TANPA_SERVIS = "Tanpa Servis";
 
-export const mekanikKasirContoh: string[] = [
-  TANPA_SERVIS,
-  ...mekanikMasterContoh.map((mekanik) => mekanik.name),
-];
-
 export const kolomTransaksiKasir: KolomTransaksiKasir[] = [
   { id: "qty", judul: "Qty", rata: "tengah", lebar: "58px" },
   { id: "satuan", judul: "Satuan", rata: "tengah", lebar: "62px" },
@@ -152,5 +146,19 @@ export const tombolKeypadKasir: TombolKeypadKasir[] = [
   { id: "angka-000", label: "000", nilai: "000" },
 ];
 
-/** Tarif pajak yang dipakai kolom Subtotal+Tax (PPN 11%). */
+/**
+ * Tarif pajak sementara untuk kolom Subtotal+Tax. Nilai ini bukan data
+ * bengkel: pengaturan pajak resmi nanti dibaca dari menu Sistem
+ * (sub-tab "Pengaturan Pajak") dan dikirim sebagai prop `pajak`.
+ */
 export const PAJAK_KASIR = 0.11;
+
+/**
+ * Identitas pada nota. Satu-satunya sumber teks nota supaya tidak ada
+ * salinan nama bengkel di dalam komponen kasir. Nanti diisi dari profil
+ * bengkel pada menu Pengaturan.
+ */
+export const IDENTITAS_NOTA = {
+  namaBengkel: "BENGKEL MOTOR",
+  penutup: "Terima kasih atas kepercayaan Anda!",
+};
