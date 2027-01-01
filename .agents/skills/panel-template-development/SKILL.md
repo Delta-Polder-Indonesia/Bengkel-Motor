@@ -9,9 +9,16 @@ description: Mengembangkan dan mengaudit panel template UMKM bengkel motor ini (
 
 Proyek ini adalah template antarmuka panel untuk UMKM bengkel motor.
 Panel kiri mempunyai modul Beranda, Kasir, Pembukuan, Tabelbase, Tambah
-produk, Notifikasi, Pesan, dan Pengaturan. Pada tahap sekarang modul tersebut
-adalah label navigasi dan halaman/data nyatanya belum dibangun — jangan
-mengarang seolah-olah fitur tersebut sudah ada.
+produk, Notifikasi, Pesan, dan Pengaturan. Beranda, Kasir, Pembukuan,
+Tabetbase, Tambah produk, dan Notifikasi sudah berisi data nyata; Pesan dan
+Pengaturan hanya panel penunjuk (`InfoPanel`) tanpa data. Jangan mengarang
+fitur yang belum ada seolah-olah sudah jalan, dan jangan meminjamkan panel
+Beranda untuk menu lain.
+
+Notifikasi berisi motor yang masih dikerjakan di toko (modul Servis motor
+menginap), bukan peringatan stok. Tab Servis memakai hitungan personal:
+jasa servis 100 persen milik mekanik dengan potongan lapak nol sampai pemilik
+punya angka hasil survei lapangan.
 
 ## Aturan inti
 
